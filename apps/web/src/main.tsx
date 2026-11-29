@@ -8,11 +8,14 @@ import { ChatPage } from './pages/ChatPage'
 import { SourcePage } from './pages/SourcePage'
 import { AdminPerformancePage } from './pages/AdminPerformancePage'
 import { AdminLogsPage } from './pages/AdminLogsPage'
+import { AdminRecoveryPage } from './pages/AdminRecoveryPage'
+import { StaffLoginPage } from './pages/StaffLoginPage'
+import { StaffSessionProvider } from './features/admin/StaffSession'
 import './styles.css'
 
 function App() {
   return (
-    <BrowserRouter>
+    <StaffSessionProvider><BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<ChatPage />} />
@@ -49,10 +52,12 @@ function App() {
           />
           <Route path="admin/performance" element={<AdminPerformancePage />} />
           <Route path="admin/logs" element={<AdminLogsPage />} />
+          <Route path="admin/recovery" element={<AdminRecoveryPage />} />
+          <Route path="staff/login" element={<StaffLoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </BrowserRouter></StaffSessionProvider>
   )
 }
 

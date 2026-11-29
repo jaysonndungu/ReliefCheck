@@ -591,3 +591,13 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* US11 recovery uses the shared typography and color tokens. */
+.recovery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1.25rem; }
+.recovery-panel { margin: 1.25rem 0; padding: 1.25rem; border: 1px solid #b9c9cc; border-radius: .75rem; background: #fff; }
+.recovery-panel h2 { margin-top: 0; }
+.recovery-panel code { overflow-wrap: anywhere; font-size: .85em; }
+.recovery-panel label { display: block; font-weight: 600; margin-bottom: .5rem; }
+.recovery-panel input, .recovery-panel select { width: 100%; padding: .7rem; margin-bottom: 1rem; border: 1px solid #667b80; border-radius: .35rem; font: inherit; }
+.recovery-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; }
+.recovery-page button:disabled { opacity: .55; cursor: not-allowed; }
+.recovery-page progress { width: 100%; accent-color: #226b70; }
