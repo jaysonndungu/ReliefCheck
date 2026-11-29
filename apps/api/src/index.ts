@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { createApp } from './app.js'
 import { loadConfig } from './config/env.js'
 import { createPool } from './db/pool.js'
+import { createPgRecovery } from './db/recovery.js'
 import { createPublishedCorpus } from './db/publishedCorpus.js'
 import { createPgReadinessProbe } from './routes/health.js'
 import { createJwtVerifier, createPgStaffRoleRepository } from './middleware/staffAuth.js'
@@ -17,6 +18,7 @@ const corpus = pool ? createPublishedCorpus(pool) : null
 const telemetry = pool ? createRequestTelemetry(createPgRequestEventSink(pool)) : null
 
 const app = createApp({
+  recovery: pool ? createPgRecovery(pool) : null,
   readiness: pool ? createPgReadinessProbe(pool) : null,
   staffAuth:
     pool && config.staffAuth
