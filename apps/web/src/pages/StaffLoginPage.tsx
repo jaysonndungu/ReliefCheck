@@ -25,7 +25,7 @@ export function StaffLoginPage() {
           <input id="staff-email" type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
           <label htmlFor="staff-password">Password</label>
           <input id="staff-password" type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
-          <button disabled={busy} type="submit">{busy ? 'Signing in…' : 'Sign in'}</button>
+          <button className="button button-secondary" disabled={busy} type="submit">{busy ? 'Signing in…' : 'Sign in'}</button>
         </form>}
     {error && <p role="alert">{error}</p>}
   </section>

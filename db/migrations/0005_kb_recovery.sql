@@ -73,8 +73,8 @@ CREATE TRIGGER freeze_release_manifest BEFORE UPDATE ON relief.releases FOR EACH
 
 CREATE FUNCTION relief.recovery_release_valid(target uuid) RETURNS boolean
 LANGUAGE sql STABLE SET search_path = pg_catalog, relief AS $$
- SELECT EXISTS(SELECT 1 FROM relief.releases r JOIN relief.embedding_profiles p ON p.id=r.embedding_profile_id
-   WHERE r.id=target AND p.provider='gemini' AND p.dimensions=768)
+ -- Profile provider/dimensions and vector norms are already enforced by 0002's constraints.
+ SELECT EXISTS(SELECT 1 FROM relief.releases WHERE id=target)
  AND (SELECT count(*) FROM relief.release_sources WHERE release_id=target) BETWEEN 1 AND 100
  AND (SELECT count(*) FROM relief.release_chunks WHERE release_id=target) BETWEEN 1 AND 2000
  AND NOT EXISTS(SELECT 1 FROM relief.disasters d WHERE NOT EXISTS(
@@ -84,8 +84,7 @@ LANGUAGE sql STABLE SET search_path = pg_catalog, relief AS $$
      SELECT 1 FROM relief.release_chunks c WHERE c.release_id=target AND c.source_version_id=v.id)))
  AND NOT EXISTS(SELECT 1 FROM relief.release_chunks c JOIN relief.releases r ON r.id=c.release_id
    WHERE c.release_id=target AND NOT EXISTS(SELECT 1 FROM relief.chunk_embeddings e
-     WHERE e.chunk_id=c.chunk_id AND e.profile_id=r.embedding_profile_id
-       AND abs(extensions.vector_norm(e.embedding)-1)<0.001));
+     WHERE e.chunk_id=c.chunk_id AND e.profile_id=r.embedding_profile_id));
 $$;
 
 CREATE FUNCTION relief.recovery_job_json(j relief.recovery_jobs) RETURNS jsonb
@@ -180,7 +179,9 @@ BEGIN
     SELECT * INTO job FROM relief.recovery_jobs WHERE id=(data->>'jobId')::uuid FOR UPDATE;
     IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='P0011', MESSAGE='NOT_FOUND'; END IF;
     IF operation='claim' THEN
-      IF job.status<>'building' THEN RETURN jsonb_build_object('job',relief.recovery_job_json(job)); END IF;
+      IF job.status<>'building' THEN
+        RETURN jsonb_build_object('epoch',state.epoch,'activeReleaseId',state.active_release_id,'job',relief.recovery_job_json(job));
+      END IF;
       IF job.lease_until>clock_timestamp() THEN
         RAISE EXCEPTION USING ERRCODE='P0011', MESSAGE='JOB_BUSY';
       END IF;

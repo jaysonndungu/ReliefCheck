@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { recoveryStateSchema, recoveryReleasesSchema, recoveryResultSchema, type RecoveryState, type RecoveryReleases } from '@reliefcheck/contracts'
 import { useStaffSession } from '../features/admin/StaffSession'
-import { recoveryRequest } from '../features/admin/recoveryApi'
+import { adminRequest } from '../features/admin/adminApi'
 import { ApiError } from '../lib/api'
 
 type Pending = { path: string; body: Record<string, unknown> }
@@ -21,13 +21,14 @@ export function AdminRecoveryPage() {
   const title = useRef<HTMLHeadingElement>(null)
   const token = auth.token
   const authorized = auth.staff?.role === 'admin'
-  const job = state?.jobs.find(value => value.status === 'building' || value.status === 'ready') ?? state?.jobs[0]
+  const activeJob = state?.jobs.find(value => value.status === 'building' || value.status === 'ready')
+  const job = activeJob ?? state?.jobs[0]
   const selectedRelease = releases.releases.find(value => value.id === selected)
 
   const refresh = useCallback(async (signal?: AbortSignal) => {
     if (!token) return
     const [nextState, nextReleases] = await Promise.all([
-      recoveryRequest(token, 'kb', undefined, signal), recoveryRequest(token, 'releases', undefined, signal),
+      adminRequest(token, '/admin/kb', undefined, signal), adminRequest(token, '/admin/releases', undefined, signal),
     ])
     const parsed = recoveryReleasesSchema.parse(nextReleases)
     setState(recoveryStateSchema.parse(nextState)); setReleases(parsed)
@@ -46,13 +47,18 @@ export function AdminRecoveryPage() {
     if (!token || locked.current) return
     locked.current = true; setBusy(true); setError(''); setPending(intent)
     try {
-      const result = recoveryResultSchema.parse(await recoveryRequest(token, intent.path, intent.body))
+      const result = recoveryResultSchema.parse(await adminRequest(token, intent.path, intent.body))
       setPending(null); setConfirmation('')
       setNotice(result.job?.status === 'failed' ? `Reload stopped: ${result.job.errorCode}. The active corpus was preserved.`
         : result.job?.status === 'ready' ? 'Ready to publish. Review the release, then type PUBLISH.' : 'Action saved. Status refreshed.')
-      if (intent.path === 'kb/reload') setAutomatic(true)
+      if (intent.path === '/admin/kb/reload') setAutomatic(true)
       if (result.job?.status !== 'building') setAutomatic(false)
-      await refresh()
+      const progressedJob = result.job
+      if (intent.path.endsWith('/advance') && progressedJob?.status === 'building') {
+        // The batch response already contains the new progress; history and releases are unchanged.
+        setState(current => current && ({ ...current, epoch: result.epoch, activeReleaseId: result.activeReleaseId,
+          jobs: current.jobs.map(value => value.id === progressedJob.id ? progressedJob : value) }))
+      } else await refresh()
       if (!intent.path.endsWith('/advance')) title.current?.focus()
     } catch (failure) {
       setAutomatic(false)
@@ -68,7 +74,7 @@ export function AdminRecoveryPage() {
   }
   useEffect(() => {
     if (!automatic || busy || pending || job?.status !== 'building') return
-    const timer = window.setTimeout(() => mutate(`jobs/${job.id}/advance`, {}), 300)
+    const timer = window.setTimeout(() => mutate(`/admin/jobs/${job.id}/advance`, {}), 300)
     return () => window.clearTimeout(timer)
   }, [automatic, busy, pending, token, job?.id, job?.completed, job?.status])
 
@@ -76,7 +82,7 @@ export function AdminRecoveryPage() {
     if (!token || !releases.nextCursor || locked.current) return
     locked.current = true; setBusy(true)
     try {
-      const next = recoveryReleasesSchema.parse(await recoveryRequest(token, `releases?cursor=${encodeURIComponent(releases.nextCursor)}`))
+      const next = recoveryReleasesSchema.parse(await adminRequest(token, `/admin/releases?cursor=${encodeURIComponent(releases.nextCursor)}`))
       setReleases(current => ({ releases: [...current.releases, ...next.releases], nextCursor: next.nextCursor }))
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Release history is unavailable.') }
     finally { locked.current = false; setBusy(false) }
@@ -93,10 +99,10 @@ export function AdminRecoveryPage() {
     {error && <p role="alert" className="notice">{error}</p>}
     {notice && <p role="status" className="notice">{notice}</p>}
     <div className="recovery-actions">
-      <button disabled={busy} onClick={() => { setError(''); void refresh().catch(failure => setError(failure instanceof Error ? failure.message : 'Recovery is unavailable.')) }}>Refresh status</button>
-      <button disabled={busy} onClick={() => void auth.signOut()}>Sign out</button>
-      {pending && <button disabled={busy} onClick={() => void execute(pending)}>Retry previous action</button>}
-      {pending && !busy && <button onClick={() => { setPending(null); setNotice('Retry dismissed. Refresh status before starting another action.') }}>Dismiss retry</button>}
+      <button className="button button-secondary" disabled={busy} onClick={() => { setError(''); void refresh().catch(failure => setError(failure instanceof Error ? failure.message : 'Recovery is unavailable.')) }}>Refresh status</button>
+      <button className="button button-secondary" disabled={busy} onClick={() => void auth.signOut()}>Sign out</button>
+      {pending && <button className="button button-secondary" disabled={busy} onClick={() => void execute(pending)}>Retry previous action</button>}
+      {pending && !busy && <button className="button button-secondary" onClick={() => { setPending(null); setNotice('Retry dismissed. Refresh status before starting another action.') }}>Dismiss retry</button>}
     </div>
     {!state ? <p aria-live="polite">{error ? 'Recovery status could not be loaded.' : 'Loading recovery status…'}</p> : <>
       <div className="recovery-grid">
@@ -104,7 +110,7 @@ export function AdminRecoveryPage() {
           <p>Epoch <strong>{state.epoch}</strong></p>
           <p>{state.activeReleaseId ? <>Active release <code>{state.activeReleaseId}</code></> : 'No corpus is published. Public answers are unavailable.'}</p>
           <p>Clear unpublishes evidence. It preserves source files, chunks, embeddings, staff accounts, and audit history.</p>
-          <button disabled={disabled || !state.activeReleaseId || confirmation !== 'CLEAR'} onClick={() => mutate('kb/clear', { expectedEpoch: state.epoch, confirmation: 'CLEAR' })}>Clear published corpus</button>
+          <button className="button button-secondary" disabled={disabled || !state.activeReleaseId || confirmation !== 'CLEAR'} onClick={() => mutate('/admin/kb/clear', { expectedEpoch: state.epoch, confirmation: 'CLEAR' })}>Clear published corpus</button>
         </section>
         <section className="recovery-panel" aria-labelledby="restore-title"><h2 id="restore-title">Restore a retained release</h2>
           <label htmlFor="retained-release">Retained release</label>
@@ -115,9 +121,9 @@ export function AdminRecoveryPage() {
           {selectedRelease && <p>{selectedRelease.sourceCount} sources · {selectedRelease.chunkCount} passages · Created {new Date(selectedRelease.createdAt).toLocaleString()}<br />Manifest <code>{selectedRelease.manifestHash}</code></p>}
           <p>Reload copies reviewed membership and reuses retained embeddings. It does not fetch webpages or activate the build.</p>
           <div className="recovery-actions">
-            <button disabled={disabled || !selectedRelease?.eligible || state.jobs.some(value => ['building', 'ready'].includes(value.status))} onClick={() => mutate('kb/reload', { expectedEpoch: state.epoch, releaseId: selected })}>Start reload</button>
-            <button disabled={disabled || !selectedRelease?.eligible || !['retired', 'published'].includes(selectedRelease.status) || confirmation !== 'ROLLBACK'} onClick={() => mutate('kb/rollback', { expectedEpoch: state.epoch, releaseId: selected, confirmation: 'ROLLBACK' })}>Roll back to selected release</button>
-            {releases.nextCursor && <button disabled={disabled} onClick={() => void loadMore()}>Load older releases</button>}
+            <button className="button button-secondary" disabled={disabled || !selectedRelease?.eligible || !!activeJob} onClick={() => mutate('/admin/kb/reload', { expectedEpoch: state.epoch, releaseId: selected })}>Start reload</button>
+            <button className="button button-secondary" disabled={disabled || !selectedRelease?.eligible || !['retired', 'published'].includes(selectedRelease.status) || confirmation !== 'ROLLBACK'} onClick={() => mutate('/admin/kb/rollback', { expectedEpoch: state.epoch, releaseId: selected, confirmation: 'ROLLBACK' })}>Roll back to selected release</button>
+            {releases.nextCursor && <button className="button button-secondary" disabled={disabled} onClick={() => void loadMore()}>Load older releases</button>}
           </div>
         </section>
       </div>
@@ -128,12 +134,12 @@ export function AdminRecoveryPage() {
           <p>Source <code>{job.sourceReleaseId}</code><br />Build <code>{job.targetReleaseId}</code></p>
           {job.errorCode && <p role="alert">Reload stopped: {job.errorCode}. Cancel or start a new reload against the current evidence.</p>}
           <div className="recovery-actions">
-            {job.status === 'building' && <button disabled={disabled || automatic} onClick={() => setAutomatic(true)}>Resume reload</button>}
-            {automatic && <button disabled={busy} onClick={() => setAutomatic(false)}>Pause advancing</button>}
-            {['building', 'ready'].includes(job.status) && <button disabled={disabled} onClick={() => { setAutomatic(false); mutate(`jobs/${job.id}/cancel`, {}) }}>Cancel build</button>}
-            {job.status === 'ready' && <button disabled={disabled || confirmation !== 'PUBLISH' || job.expectedEpoch !== state.epoch} onClick={() => mutate(`releases/${job.targetReleaseId}/publish`, { expectedEpoch: state.epoch, confirmation: 'PUBLISH' })}>Publish rebuilt release</button>}
+            {job.status === 'building' && <button className="button button-secondary" disabled={disabled || automatic} onClick={() => setAutomatic(true)}>Resume reload</button>}
+            {automatic && <button className="button button-secondary" disabled={busy} onClick={() => setAutomatic(false)}>Pause advancing</button>}
+            {activeJob && <button className="button button-secondary" disabled={disabled} onClick={() => { setAutomatic(false); mutate(`/admin/jobs/${job.id}/cancel`, {}) }}>Cancel build</button>}
+            {job.status === 'ready' && <button className="button button-secondary" disabled={disabled || confirmation !== 'PUBLISH' || job.expectedEpoch !== state.epoch} onClick={() => mutate(`/admin/releases/${job.targetReleaseId}/publish`, { expectedEpoch: state.epoch, confirmation: 'PUBLISH' })}>Publish rebuilt release</button>}
           </div>
-          {['building', 'ready'].includes(job.status) && job.expectedEpoch !== state.epoch && <p role="alert">The epoch changed. Cancel this build and start another reload.</p>}
+          {activeJob && job.expectedEpoch !== state.epoch && <p role="alert">The epoch changed. Cancel this build and start another reload.</p>}
         </>}
       </section>
       <section className="recovery-panel"><label htmlFor="recovery-confirmation">Action confirmation</label>
@@ -141,7 +147,7 @@ export function AdminRecoveryPage() {
         <input id="recovery-confirmation" aria-describedby="confirmation-help" autoComplete="off" disabled={disabled} value={confirmation} onChange={event => setConfirmation(event.target.value)} />
       </section>
       <section className="recovery-panel" aria-labelledby="history-title"><h2 id="history-title">Recent recovery actions</h2>
-        {state.history.length === 0 ? <p>No recovery actions recorded.</p> : <div className="table-scroll"><table><thead><tr><th>Action</th><th>Time</th><th>Epoch</th><th>Administrator</th></tr></thead><tbody>
+        {state.history.length === 0 ? <p>No recovery actions recorded.</p> : <div className="table-scroll"><table className="metrics-table"><thead><tr><th>Action</th><th>Time</th><th>Epoch</th><th>Administrator</th></tr></thead><tbody>
           {state.history.map((entry, index) => <tr key={index}><td>{entry.action}</td><td><time dateTime={entry.occurredAt}>{new Date(entry.occurredAt).toLocaleString()}</time></td><td>{entry.previousEpoch} → {entry.epoch}</td><td><code>{entry.actorId}</code></td></tr>)}
         </tbody></table></div>}
       </section>

@@ -17,11 +17,7 @@ export function createPgRecovery(pool: pg.Pool): RecoveryRepository {
       if (action !== 'advance') return command(action, actor, data)
       // Claim commits before bounded work. No process-local queue or lease state.
       const claim = await command('claim', actor, data)
-      if (typeof claim.epoch === 'number') return claim // completed request replay
-      if (!claim.leaseToken) {
-        const state = await command('state', actor, {})
-        return { epoch: state.epoch, activeReleaseId: state.activeReleaseId, job: claim.job }
-      }
+      if (!claim.leaseToken) return claim // completed request replay or terminal job
       return command('advance', actor, { ...data, leaseToken: claim.leaseToken })
     },
   }

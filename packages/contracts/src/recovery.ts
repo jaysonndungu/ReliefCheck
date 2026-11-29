@@ -39,5 +39,3 @@ export const recoveryResultSchema = z.object({
 export type RecoveryJob = z.infer<typeof recoveryJobSchema>
 export type RecoveryState = z.infer<typeof recoveryStateSchema>
 export type RecoveryReleases = z.infer<typeof recoveryReleasesSchema>
-export type RecoveryMutation = z.infer<typeof recoveryMutationSchema>
-export type RecoveryResult = z.infer<typeof recoveryResultSchema>

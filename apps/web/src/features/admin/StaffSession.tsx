@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { ADMIN_ME_PATH, API_PREFIX, adminMeSchema, type AdminMe } from '@reliefcheck/contracts'
-import { handleResponse } from '../../lib/api'
+import { ADMIN_ME_PATH, adminMeSchema, type AdminMe } from '@reliefcheck/contracts'
+import { adminRequest } from './adminApi'
 
 export type StaffSession = {
   staff: AdminMe | null; token: string | null; configured: boolean
@@ -37,10 +37,7 @@ export function StaffSessionProvider({ children }: { children: ReactNode }) {
 
   async function verify(token: string) {
     const version = ++generation.current
-    const response = await fetch(`${API_PREFIX}${ADMIN_ME_PATH}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }, cache: 'no-store',
-    })
-    const staff = adminMeSchema.parse(await handleResponse(response))
+    const staff = adminMeSchema.parse(await adminRequest(token, ADMIN_ME_PATH))
     if (version === generation.current) setSession({ token, staff })
   }
   useEffect(() => {

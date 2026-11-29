@@ -88,6 +88,22 @@ describe('US11 recovery website', () => {
     expect(screen.getByText('The epoch changed. Cancel this build and start another reload.')).toBeTruthy()
   })
 
+  it('uses batch responses for progress instead of refetching unchanged state and releases', async () => {
+    const state = { ...initial(), jobs: [job({ completed: 0, total: 300 })] }
+    const fetchMock = fixture(state, () => {
+      const current = state.jobs[0]!
+      current.completed += 100
+      if (current.completed === current.total) current.status = 'ready'
+      return Response.json({ epoch: 1, activeReleaseId: RELEASE, job: current })
+    })
+    mount(); const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Resume reload' }))
+    await screen.findByText('Ready to publish', {}, { timeout: 4000 })
+    expect(fetchMock.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(3)
+    // Two initial reads and two final reads; no redundant reads between batches.
+    expect(fetchMock.mock.calls.filter(([, options]) => options?.method === 'GET')).toHaveLength(4)
+  })
+
   it('retries an uncertain mutation with its original request ID', async () => {
     const state = initial(); const ids: unknown[] = []
     fixture(state, (_path, data) => {
