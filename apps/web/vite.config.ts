@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const { PORT = '3000' } = loadEnv(mode, repoRoot, 'PORT')
 
   return {
+    envDir: repoRoot,
     plugins: [react()],
     server: {
       port: 5173,

@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { ApiStatusBanner } from '../features/health/ApiStatusBanner'
 import { useApiStatus } from '../features/health/useApiStatus'
+import { useStaffSession } from '../features/admin/StaffSession'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Ask ReliefCheck', end: true },
@@ -11,6 +12,7 @@ const NAV_ITEMS = [
 ] as const
 
 export function Layout() {
+  const { staff } = useStaffSession()
   const { status, retry } = useApiStatus()
 
   return (
@@ -32,6 +34,7 @@ export function Layout() {
                   </NavLink>
                 </li>
               ))}
+              {staff && <li><NavLink to="/admin/recovery" className="nav-link">Admin</NavLink></li>}
             </ul>
           </nav>
         </div>
@@ -46,6 +49,7 @@ export function Layout() {
         <div className="container">
           ReliefCheck shows documented evidence, not certification. It cannot guarantee that a charity,
           page or payment is safe.
+          {' '}<NavLink to="/staff/login">Staff sign in</NavLink>
         </div>
       </footer>
     </>
