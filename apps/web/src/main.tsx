@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { AdminIngestionPage } from './pages/AdminIngestionPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import './styles.css'
 
@@ -51,6 +52,7 @@ function App() {
               />
             }
           />
+          <Route path="admin/ingestion" element={<AdminIngestionPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -4,6 +4,7 @@ export const API_PREFIX = '/api/v1'
 export const LIVENESS_PATH = '/health/live'
 export const READINESS_PATH = '/health/ready'
 export const ADMIN_ME_PATH = '/admin/me'
+export const ADMIN_INGESTIONS_FILE_PATH = '/admin/ingestions/file'
 
 export const livenessSchema = z.object({ status: z.literal('ok') })
 
@@ -44,3 +45,21 @@ export const adminMeSchema = z.object({
   capabilities: z.array(z.string().min(1)).max(32),
 })
 export type AdminMe = z.infer<typeof adminMeSchema>
+
+export const ingestionPreviewResponseSchema = z.object({
+  sourceId: z.string().min(1),
+  status: z.literal('awaiting_review'),
+  contentHash: z.string().regex(/^[a-f0-9]{64}$/u),
+  title: z.string().min(1),
+  chunkCount: z.number().int().nonnegative(),
+  needsReview: z.boolean(),
+  flags: z.array(z.string().min(1)),
+  adapterWarnings: z.array(z.string()),
+  preview: z.array(z.object({
+    ordinal: z.number().int().nonnegative(),
+    text: z.string().min(1),
+    page: z.number().int().positive().nullable(),
+    heading: z.string().nullable(),
+  })).max(2000),
+})
+export type IngestionPreviewResponse = z.infer<typeof ingestionPreviewResponseSchema>

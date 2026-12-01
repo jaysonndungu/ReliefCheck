@@ -4,6 +4,7 @@ import { extractTextFile } from '../src/adapters/fileExtract.js'
 import { IngestionInputError } from '../src/adapters/ingestionTypes.js'
 import { fetchApprovedHtml, type WebResponse } from '../src/adapters/webFetch.js'
 import { ingestSource } from '../src/adapters/ingestSource.js'
+import { parseSingleFileMultipart } from '../src/adapters/multipart.js'
 
 test('extracts bounded UTF-8 text files with a raw snapshot hash', () => {
   const bytes = new TextEncoder().encode('# Heading\n\nFirst paragraph.\n\nSecond paragraph.')
@@ -73,4 +74,19 @@ test('dispatches a US05 file source through extraction and US07 preparation', as
   assert.equal(result.document.sourceId, source.id)
   assert.equal(result.preparation.sourceContentHash, result.document.contentHash)
   assert.equal(result.chunks[0]?.sourceId, source.id)
+})
+
+test('parses the source metadata and file fields from a multipart upload', () => {
+  const boundary = 'reliefcheck-test-boundary'
+  const body = Buffer.from([
+    `--${boundary}\r\nContent-Disposition: form-data; name="source"\r\n\r\n{"id":"WEB-01"}\r\n`,
+    `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="source.txt"\r\nContent-Type: text/plain\r\n\r\nApproved source text\r\n`,
+    `--${boundary}--\r\n`,
+  ].join(''))
+  const parts = parseSingleFileMultipart(body, `multipart/form-data; boundary="${boundary}"`)
+  assert.equal(parts[0]?.name, 'source')
+  assert.equal(parts[0]?.data.toString(), '{"id":"WEB-01"}')
+  assert.equal(parts[1]?.filename, 'source.txt')
+  assert.equal(parts[1]?.contentType, 'text/plain')
+  assert.equal(parts[1]?.data.toString(), 'Approved source text')
 })
