@@ -7,7 +7,7 @@ const COPY: Record<ApiStatus, { label: string; detail: string }> = {
     detail:
       'ReliefCheck runs on free hosting that sleeps when idle. Starting it can take up to a minute. This page keeps retrying.',
   },
-  connected: { label: 'Connected', detail: 'The ReliefCheck service is available.' },
+  connected: { label: 'Online', detail: 'ReliefCheck is responding.' },
   unavailable: {
     label: 'Unavailable',
     detail: 'The service did not respond. It may be paused or restarting. Try again in a moment.',
@@ -22,7 +22,7 @@ export function ApiStatusBanner({ status, onRetry }: { status: ApiStatus; onRetr
         <span aria-hidden="true" className="status-icon">
           {status === 'connected' ? '●' : status === 'unavailable' ? '!' : '…'}
         </span>{' '}
-        {status === 'connected' ? 'API connected' : copy.label}
+        {copy.label}
       </span>
       <span className="status-detail">{copy.detail}</span>
       {status === 'unavailable' || status === 'waking' ? (
