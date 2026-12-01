@@ -5,6 +5,9 @@ import { Layout } from './components/Layout'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { AdminIngestionPage } from './pages/AdminIngestionPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ChatPage } from './pages/ChatPage'
+import { SourcePage } from './pages/SourcePage'
+import { AdminPerformancePage } from './pages/AdminPerformancePage'
 import './styles.css'
 
 function App() {
@@ -12,23 +15,15 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<Layout />}>
-          <Route
-            index
-            element={
-              <PlaceholderPage
-                title="Ask ReliefCheck"
-                summary="Ask questions about documented relief channels and published warnings for the Valencia DANA floods and Hurricane Melissa."
-                story="US02–US04"
-              />
-            }
-          />
+          <Route index element={<ChatPage />} />
+          <Route path="sources/:sourceVersionId" element={<SourcePage />} />
           <Route
             path="appeal"
             element={
               <PlaceholderPage
                 title="Check an Appeal"
-                summary="Compare a donation link or appeal message against reviewed official channels and published warnings."
-                story="US13"
+                summary="Compare a donation link or appeal message with reviewed channels and published warnings."
+                story="Sprint 2 (US13)"
               />
             }
           />
@@ -53,6 +48,7 @@ function App() {
             }
           />
           <Route path="admin/ingestion" element={<AdminIngestionPage />} />
+          <Route path="admin/performance" element={<AdminPerformancePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

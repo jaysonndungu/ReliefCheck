@@ -1,17 +1,36 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import express, { type Express } from 'express'
-import { API_PREFIX } from '@reliefcheck/contracts'
+import { API_PREFIX, CORPUS_SNAPSHOT_PATH, DISASTERS_PATH, corpusSnapshotSchema, type DisastersResponse } from '@reliefcheck/contracts'
 import { errorHandler, requestId, sendError } from './http/errors.js'
 import { healthRouter, type ReadinessProbe } from './routes/health.js'
 import { adminRouter } from './routes/admin.js'
+import { sourcesRouter } from './routes/sources.js'
+import { appealsRouter } from './routes/appeals.js'
+import { chatRouter } from './routes/chat.js'
+import type { SourceEvidenceRepository } from './services/sources/sourceEvidence.js'
+import type { AppealRegistryRepository } from './services/registry/reviewAppeal.js'
 import type { StaffAuthDeps } from './middleware/staffAuth.js'
+import type { AnswerDeps } from './services/generation/answerQuestion.js'
+import type { RequestTelemetry } from './services/observability/requestTelemetry.js'
+import type { RequestMetricsRepository } from './services/observability/requestMetrics.js'
 
 export type AppDeps = {
+  listDisasters?: (() => Promise<DisastersResponse>) | null
   /** null when no database is configured: readiness reports DATABASE_UNCONFIGURED. */
   readiness: ReadinessProbe | null
   /** null when auth or the database is not configured: staff routes fail closed. */
   staffAuth: StaffAuthDeps | null
+  /** Null until a reviewed published source repository is connected. */
+  sourceEvidence?: SourceEvidenceRepository | null
+  /** Null until Anson/Jayson's published registry is connected. */
+  appealRegistry?: AppealRegistryRepository | null
+  /** US03: null until the published-release retrieval repository is connected. */
+  chat?: AnswerDeps | null
+  /** US10: null when no database is configured; requests are then not recorded. */
+  telemetry?: RequestTelemetry | null
+  /** US10: null when no database is configured; /admin/metrics then returns 503. */
+  requestMetrics?: RequestMetricsRepository | null
   /** Built web assets directory; the UI is served only when it contains index.html. */
   webDist: string | null
 }
@@ -29,9 +48,49 @@ export function createApp(deps: AppDeps): Express {
   })
   app.use(requestId)
 
+  const processStartedAt = new Date()
   const api = express.Router()
+  if (deps.telemetry) api.use(deps.telemetry.middleware)
   api.use(healthRouter(deps.readiness))
-  api.use(adminRouter(deps.staffAuth))
+  api.get(CORPUS_SNAPSHOT_PATH, async (_request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    if (!deps.chat) {
+      sendError(response, 503, 'DATABASE_UNCONFIGURED', 'The reviewed knowledge base is not configured.', false)
+      return
+    }
+    try {
+      const snapshot = await deps.chat.retrieval.currentSnapshot()
+      if (!snapshot) {
+        sendError(response, 503, 'CORPUS_UNAVAILABLE', 'No reviewed knowledge base is published.', false)
+        return
+      }
+      response.json(corpusSnapshotSchema.parse(snapshot))
+    } catch {
+      sendError(response, 503, 'DATABASE_UNAVAILABLE', 'The reviewed knowledge base could not be checked.', true)
+    }
+  })
+  api.get(DISASTERS_PATH, async (_request, response) => {
+    response.setHeader('Cache-Control', 'no-store')
+    try {
+      if (deps.listDisasters) {
+        response.json(await deps.listDisasters())
+        return
+      }
+    } catch {
+      // The database may be temporarily unavailable or awaiting migration.
+    }
+    sendError(response, 503, 'DISASTERS_UNAVAILABLE', 'The disaster list is temporarily unavailable.', true)
+  })
+  api.use(adminRouter(deps.staffAuth, {
+    repository: deps.requestMetrics ?? null,
+    telemetryStatus: () => ({
+      processStartedAt: deps.telemetry?.processStartedAt ?? processStartedAt,
+      droppedEvents: deps.telemetry?.droppedEvents() ?? 0,
+    }),
+  }))
+  api.use(sourcesRouter(deps.sourceEvidence ?? null))
+  api.use(appealsRouter(deps.appealRegistry ?? null))
+  api.use(chatRouter(deps.chat ?? null))
   api.use((_request, response) => {
     sendError(response, 404, 'NOT_FOUND', 'API route not found.', false)
   })
