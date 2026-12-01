@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { appealReviewResponseSchema } from '@reliefcheck/contracts'
 import { App } from '../src/App'
+import { StaffSessionProvider } from '../src/features/admin/StaffSession'
 import { AppealPage } from '../src/pages/AppealPage'
 import { AppealResultView } from '../src/features/appeals/AppealResultView'
 
@@ -47,6 +48,14 @@ function review(requestId: string, status: 'documented_official_channel' | 'publ
   }
 }
 
+function renderAppAt(path: string) {
+  render(
+    <StaffSessionProvider>
+      <MemoryRouter initialEntries={[path]}><App /></MemoryRouter>
+    </StaffSessionProvider>,
+  )
+}
+
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('US13 appeal flow', () => {
@@ -80,15 +89,20 @@ describe('US13 appeal flow', () => {
     vi.stubGlobal('fetch', vi.fn((url: string) => Promise.resolve(
       json(url === '/api/v1/health/live' ? { status: 'ok' } : disasters),
     )))
-    render(<MemoryRouter initialEntries={['/about']}><App /></MemoryRouter>)
+    renderAppAt('/about')
 
     const user = userEvent.setup()
-    const link = screen.getByRole('link', { name: 'Check an Appeal' })
+    const menu = screen.getByRole('button', { name: 'Menu' })
+    await user.click(menu)
+    const navigation = screen.getByRole('navigation', { name: 'Primary' })
+    const link = within(navigation).getByRole('link', { name: 'Check an Appeal' })
     expect(link.getAttribute('href')).toBe('/appeal')
     await user.click(link)
 
-    expect(screen.getByRole('heading', { name: 'Check an Appeal' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Check an Appeal', level: 1 })).toBeTruthy()
     expect(await screen.findByRole('combobox', { name: 'Disaster' })).toBeTruthy()
+    expect(menu.getAttribute('aria-expanded')).toBe('false')
+    await user.click(menu)
     expect(link.getAttribute('aria-current')).toBe('page')
   })
 
@@ -101,14 +115,14 @@ describe('US13 appeal flow', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<MemoryRouter initialEntries={['/appeal']}><App /></MemoryRouter>)
+    renderAppAt('/appeal')
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.selectOptions(screen.getByRole('combobox', { name: 'Disaster' }), DISASTER_B)
     await user.type(screen.getByRole('textbox', { name: 'Donation URL or appeal text' }), 'https://official.test')
     await user.click(screen.getByRole('button', { name: 'Review appeal' }))
     const heading = await screen.findByRole('heading', { name: 'Evidence review' })
     expect(heading).toBe(document.activeElement)
-    expect(screen.getByText('Documented official channel')).toBeTruthy()
+    expect(screen.getByText('Documented official channel').closest('.evidence-status')?.querySelector('svg')).toBeTruthy()
     expect(screen.getByText('Synthetic Organization')).toBeTruthy()
     expect(screen.getAllByText('Date unavailable').length).toBeGreaterThan(0)
     expect(screen.getByText(/does not guarantee/i)).toBeTruthy()
