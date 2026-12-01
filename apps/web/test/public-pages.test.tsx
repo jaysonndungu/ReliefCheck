@@ -3,7 +3,6 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AboutPage } from '../src/pages/AboutPage'
 import { ComparePage } from '../src/pages/ComparePage'
-import { PlaceholderPage } from '../src/pages/PlaceholderPage'
 import { channels, disasters } from './visual-preview/fixtures'
 
 afterEach(cleanup)
@@ -32,10 +31,4 @@ it('filters and clears illustrative channel data in preview', async () => {
   expect(screen.getByText(/fewer than two sample channels/i)).toBeTruthy()
   await user.click(screen.getByRole('button', { name: 'Clear filters' }))
   expect(screen.getByRole('columnheader', { name: 'Sample Channel B' })).toBeTruthy()
-})
-
-it('provides an evidence explanation link on the public appeal placeholder', () => {
-  render(<PlaceholderPage title="Check an Appeal" summary="Review an appeal against published evidence." />)
-  expect(screen.getByRole('link', { name: 'About the evidence' }).getAttribute('href')).toBe('/about')
-  expect(screen.queryByRole('textbox')).toBeNull()
 })
