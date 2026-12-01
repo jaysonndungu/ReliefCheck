@@ -1,8 +1,11 @@
-import { useEffect, useState, type ComponentProps } from 'react'
+import { useEffect, useState, type ComponentProps, type ReactNode } from 'react'
 import { EvidenceIcon } from '../components/EvidenceIcon'
 import { PageHero } from '../components/PageHero'
+import { ApiError } from '../lib/api'
+import { disastersResponseSchema, type ComparisonChannel as ApiComparisonChannel, type Disaster } from '@reliefcheck/contracts'
+import { compareChannels, listChannels } from '../features/channels/channelApi'
 
-type ComparisonChannel = {
+type PreviewComparisonChannel = {
   id: string
   disasterId: string
   name: string
@@ -17,7 +20,7 @@ type ComparisonChannel = {
 
 type ComparisonProps = {
   disasters: { id: string; name: string }[]
-  channels: ComparisonChannel[]
+  channels: PreviewComparisonChannel[]
 }
 
 const reviewedDateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' })
@@ -29,7 +32,7 @@ const ROWS = [
   { key: 'limitations', title: 'Limitations', icon: 'warning' },
 ] as const satisfies ReadonlyArray<{ key: string; title: string; icon: ComponentProps<typeof EvidenceIcon>['name'] }>
 
-function ComparisonTable({ channels }: { channels: ComparisonChannel[] }) {
+function ComparisonTable({ channels }: { channels: PreviewComparisonChannel[] }) {
   return (
     <>
       <div className="comparison-table-wrap" role="region" aria-label="Channel comparison" tabIndex={0}>
@@ -105,19 +108,87 @@ function ComparisonControls({ disasters, channels }: ComparisonProps) {
   )
 }
 
+function LiveComparison() {
+  const [disasters, setDisasters] = useState<Disaster[]>([])
+  const [disasterId, setDisasterId] = useState('')
+  const [needId, setNeedId] = useState('')
+  const [includeHistorical, setIncludeHistorical] = useState(false)
+  const [channels, setChannels] = useState<ApiComparisonChannel[]>([])
+  const [selected, setSelected] = useState<string[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [comparing, setComparing] = useState(false)
+  const [compared, setCompared] = useState<ApiComparisonChannel[] | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('/api/v1/disasters', { signal: controller.signal, cache: 'no-store' }).then(async (response) => {
+      const body = await response.json()
+      if (!response.ok) throw new Error('The disaster list is unavailable.')
+      const parsed = disastersResponseSchema.parse(body)
+      setDisasters(parsed.disasters); setDisasterId(parsed.disasters[0]?.id ?? '')
+    }).catch((cause) => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'The disaster list is unavailable.') })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (!disasterId) return
+    const controller = new AbortController(); setLoading(true); setError(null); setSelected([]); setCompared(null)
+    listChannels({ disasterId, needId: needId || undefined, includeHistorical }, controller.signal)
+      .then((result) => setChannels(result.channels))
+      .catch((cause) => { if (!controller.signal.aborted) setError(cause instanceof ApiError ? cause.message : 'The channel list is unavailable.') })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [disasterId, needId, includeHistorical])
+
+  const needs = [...new Map(channels.flatMap((channel) => channel.supportedNeeds).map((need) => [need.id, need])).values()]
+  const toggle = (id: string) => setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : current.length < 4 ? [...current, id] : current)
+  const compare = async () => {
+    if (selected.length < 2) return
+    const controller = new AbortController(); setComparing(true); setError(null)
+    try { setCompared((await compareChannels({ disasterId, campaignVersionIds: selected, includeHistorical }, controller.signal)).channels) }
+    catch (cause) { setError(cause instanceof ApiError ? cause.message : 'The comparison is unavailable.') }
+    finally { setComparing(false) }
+  }
+
+  if (loading && !disasters.length) return <div className="editorial-card state-panel" role="status"><div><h2>Comparison is unavailable</h2><p>Checking whether reviewed channel comparisons are available…</p></div></div>
+  if (error && !disasters.length) return <div className="editorial-card state-panel" role="alert"><div><h2>Comparison unavailable</h2><p>{error}</p><a href="/">Ask ReliefCheck <EvidenceIcon name="arrow" /></a></div></div>
+  return <>
+    <form className="editorial-card comparison-filters" onSubmit={(event) => { event.preventDefault(); void compare() }}>
+      <label htmlFor="compare-disaster">Disaster<select id="compare-disaster" value={disasterId} onChange={(event) => { setDisasterId(event.target.value); setNeedId('') }}>{disasters.map((disaster) => <option key={disaster.id} value={disaster.id}>{disaster.name}</option>)}</select></label>
+      <label htmlFor="compare-need">Supported needs<select id="compare-need" value={needId} onChange={(event) => setNeedId(event.target.value)}><option value="">All needs</option>{needs.map((need) => <option key={need.id} value={need.id}>{need.label}</option>)}</select></label>
+      <label className="comparison-history"><input type="checkbox" checked={includeHistorical} onChange={(event) => setIncludeHistorical(event.target.checked)} /> Include historical records</label>
+      <button type="submit" className="button button-primary" disabled={selected.length < 2 || comparing}>{comparing ? 'Comparing…' : `Compare selected (${selected.length})`}</button>
+    </form>
+    {error && <p className="editorial-card state-panel" role="alert">{error}</p>}
+    {loading ? <p role="status">Loading reviewed channels…</p> : channels.length === 0 ? <p className="editorial-card state-panel" role="status">No reviewed channels match these filters.</p> : <>
+      <p className="comparison-intro">Select 2–4 distinct organizations to compare. Historical records are labeled and are not current donation channels.</p>
+      <div className="comparison-selection" role="group" aria-label="Channels to compare">{channels.map((channel) => <label key={channel.campaignVersionId} className={`editorial-card comparison-option ${selected.includes(channel.campaignVersionId) ? 'selected' : ''}`}><input type="checkbox" checked={selected.includes(channel.campaignVersionId)} onChange={() => toggle(channel.campaignVersionId)} /><span><strong>{channel.organizationName}</strong><span>{channel.campaignName}</span>{!channel.current && <em>Historical — not current</em>}</span></label>)}</div>
+      {compared && <LiveComparisonTable channels={compared} />}
+    </>}
+  </>
+}
+
+function LiveComparisonTable({ channels }: { channels: ApiComparisonChannel[] }) {
+  const date = (value: string | null) => value ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value)) : 'Unavailable in the reviewed dataset.'
+  const rows: [string, (channel: ApiComparisonChannel) => ReactNode][] = [
+    ['Campaign', (channel) => channel.campaignName], ['Supported needs', (channel) => channel.supportedNeeds.map((need) => need.label).join(', ') || 'Unavailable in the reviewed dataset.'],
+    ['Documented donation channel', (channel) => channel.officialChannelUrl ? <a href={channel.officialChannelUrl} target="_blank" rel="noopener noreferrer">{channel.officialChannelUrl}</a> : 'Unavailable in the reviewed dataset.'],
+    ['Source', (channel) => channel.sourceUrl ? <a href={channel.sourceUrl} target="_blank" rel="noopener noreferrer">{channel.sourceTitle}</a> : channel.sourceTitle],
+    ['Publication date', (channel) => date(channel.publicationDate)], ['Review date', (channel) => date(channel.reviewedAt)], ['Review expiry', (channel) => date(channel.reviewExpiresAt)],
+    ['Current/historical state', (channel) => channel.current ? 'Current reviewed channel' : 'Historical — not current'], ['Known limitations', (channel) => channel.limitations.join(' ') || 'Unavailable in the reviewed dataset.'],
+  ]
+  return <div className="comparison-table-wrap" role="region" aria-label="Channel comparison" tabIndex={0}><table className="comparison-table"><thead><tr><th scope="col">Evidence detail</th>{channels.map((channel) => <th key={channel.campaignVersionId} scope="col">{channel.organizationName}</th>)}</tr></thead><tbody>{rows.map(([title, value]) => <tr key={title}><th scope="row">{title}</th>{channels.map((channel) => <td key={channel.campaignVersionId}>{value(channel)}</td>)}</tr>)}</tbody></table></div>
+}
+
 export function ComparePage({ preview }: { preview?: ComparisonProps }) {
   useEffect(() => { document.title = 'Compare Channels · ReliefCheck' }, [])
 
   return (
     <section className="compare-page" aria-labelledby="page-title">
       <PageHero title="Compare Channels" summary="Compare reviewed relief channels by the needs they document." artwork />
-      {import.meta.env.DEV && preview ? <ComparisonControls {...preview} /> : (
-        <div className="editorial-card state-panel">
-          <span className="icon-tile"><EvidenceIcon name="compare" /></span>
-          <div><h2>Comparison is unavailable</h2><p>Reviewed channel comparisons are not available yet. You can still ask about the published evidence.</p>
-            <a href="/">Ask ReliefCheck <EvidenceIcon name="arrow" /></a></div>
-        </div>
-      )}
+      {import.meta.env.DEV && preview ? <ComparisonControls {...preview} /> : <LiveComparison />}
     </section>
   )
 }
