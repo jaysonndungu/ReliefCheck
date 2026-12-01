@@ -99,7 +99,7 @@ describe('US04 citation display', () => {
     render(<ChatPage />)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
-    await user.click(screen.getByRole('button', { name: 'Ask question' }))
+    await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
     expect(await screen.findByRole('link', { name: 'Source 1: Synthetic public notice' })).toBeTruthy()
     await user.selectOptions(screen.getByRole('combobox', { name: 'Disaster' }), DISASTER_B)
     expect(screen.queryByText('Synthetic answer.')).toBeNull()

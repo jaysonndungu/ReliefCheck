@@ -3,6 +3,8 @@ import { appealReviewRequestSchema, type AppealReviewResponse, type Disaster } f
 import { getDisasters } from '../features/chat/chatApi'
 import { reviewAppeal } from '../features/appeals/appealApi'
 import { AppealResultView } from '../features/appeals/AppealResultView'
+import { EvidenceIcon } from '../components/EvidenceIcon'
+import { PageHero } from '../components/PageHero'
 import { ApiError } from '../lib/api'
 
 type LoadState = 'loading' | 'ready' | 'unavailable'
@@ -113,38 +115,54 @@ export function AppealPage() {
 
   return (
     <section className="appeal-page" aria-labelledby="page-title">
-      <h1 id="page-title">Check an Appeal</h1>
-      <p className="lead">Compare a donation link or appeal message with reviewed channels and published warnings.</p>
-      <p className="notice">This is an evidence review, not a safety certification. Do not enter personal or payment information. Submitted links are not opened.</p>
-      {loadState === 'loading' ? <p role="status">Loading disasters…</p> : null}
-      {loadState === 'unavailable' ? <div className="chat-message" role="alert"><p>{loadError}</p>
-        <button type="button" className="button button-secondary" onClick={() => setLoadKey((key) => key + 1)}>Retry disaster list</button>
-      </div> : null}
-      {loadState === 'ready' ? (
-        <form className="chat-form" onSubmit={(event) => void submit(event)}>
-          <label htmlFor="appeal-disaster">Disaster</label>
-          <select id="appeal-disaster" value={disasterId} onChange={(event) => {
-            clearResult(); setNotice(''); setDisasterId(event.target.value)
-          }}>{disasters.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
-          <label htmlFor="appeal-input">Donation URL or appeal text</label>
-          <textarea id="appeal-input" rows={5} maxLength={4_000} required value={input}
-            onChange={(event) => { clearResult(); setNotice(''); setInput(event.target.value) }}
-            aria-describedby="appeal-help" placeholder="Paste one donation URL or an appeal message" />
-          <p id="appeal-help" className="form-help">Up to 4,000 characters. Multiple links receive an insufficient overall result with per-link evidence.</p>
-          <button type="submit" className="button" disabled={state === 'loading' || !input.trim()}>
-            {state === 'loading' ? 'Reviewing evidence…' : 'Review appeal'}
-          </button>
-        </form>
-      ) : null}
-      {notice ? <p role="status" className="notice">{notice}</p> : null}
-      {state === 'loading' ? <p role="status" className="chat-message">Checking reviewed records…</p> : null}
-      {state === 'error' ? <section className="chat-message" role="alert" aria-labelledby="review-heading">
-        <h2 id="review-heading" ref={heading} tabIndex={-1}>Appeal review unavailable</h2><p>{error}</p>
-      </section> : null}
-      {state === 'result' && review ? <section className="chat-result" aria-labelledby="review-heading" aria-live="polite">
-        <h2 id="review-heading" ref={heading} tabIndex={-1}>Evidence review</h2>
-        <AppealResultView review={review} />
-      </section> : null}
+      <PageHero title="Check an Appeal" summary="Compare a donation link or appeal message with reviewed records." />
+      <div className="appeal-grid">
+        <section className="editorial-card appeal-panel" aria-labelledby="appeal-form-heading">
+          <div className="panel-heading">
+            <span className="icon-tile"><EvidenceIcon name="document" /></span>
+            <h2 id="appeal-form-heading">Review an appeal</h2>
+          </div>
+          {loadState === 'loading' && <p role="status">Loading disasters…</p>}
+          {loadState === 'unavailable' && (
+            <div className="chat-message" role="alert">
+              <p>{loadError}</p>
+              <button type="button" className="button button-secondary" onClick={() => setLoadKey((key) => key + 1)}>Retry disaster list</button>
+            </div>
+          )}
+          {loadState === 'ready' && (
+            <form className="chat-form" onSubmit={(event) => void submit(event)}>
+              <label htmlFor="appeal-disaster">Disaster</label>
+              <select id="appeal-disaster" value={disasterId} onChange={(event) => {
+                clearResult(); setNotice(''); setDisasterId(event.target.value)
+              }}>{disasters.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+              <label htmlFor="appeal-input">Donation URL or appeal text</label>
+              <textarea id="appeal-input" rows={4} maxLength={4_000} required value={input}
+                onChange={(event) => { clearResult(); setNotice(''); setInput(event.target.value) }}
+                aria-describedby="appeal-help appeal-limits" placeholder="Paste one donation URL or an appeal message" />
+              <p id="appeal-help" className="form-help">Submitted links are not opened. Leave out personal and payment information.</p>
+              <p id="appeal-limits" className="form-help">Up to 4,000 characters. Multiple links receive an insufficient overall result with per-link evidence.</p>
+              <button type="submit" className="button button-primary" disabled={state === 'loading' || !input.trim()}>
+                {state === 'loading' ? 'Reviewing evidence…' : 'Review appeal'}
+              </button>
+            </form>
+          )}
+        </section>
+
+        <section className="editorial-card appeal-panel" aria-labelledby="review-heading">
+          <div className="panel-heading">
+            <span className="icon-tile"><EvidenceIcon name="compare" /></span>
+            <h2 id="review-heading" ref={heading} tabIndex={-1}>
+              {state === 'error' ? 'Appeal review unavailable' : 'Evidence review'}
+            </h2>
+          </div>
+          {notice && <p role="status" className="notice">{notice}</p>}
+          {state === 'idle' && <p className="form-help">Submit an appeal to see whether reviewed records match.</p>}
+          {state === 'loading' && <p role="status">Checking reviewed records…</p>}
+          {state === 'error' && <div role="alert"><p>{error}</p></div>}
+          {state === 'result' && review && <div aria-live="polite"><AppealResultView review={review} /></div>}
+          <p className="panel-footnote">Evidence review does not certify a donation.</p>
+        </section>
+      </div>
     </section>
   )
 }

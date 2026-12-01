@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { chatRequestSchema, type ChatResponse, type Disaster } from '@reliefcheck/contracts'
 import { askQuestion, getCorpusSnapshot, getDisasters } from '../features/chat/chatApi'
 import { CitationList, CitationReferences } from '../features/sources/CitationList'
+import { EvidenceIcon } from '../components/EvidenceIcon'
+import { HeroArtwork } from '../components/PageHero'
 import { ApiError } from '../lib/api'
 
 type LoadState = 'loading' | 'ready' | 'unavailable'
@@ -52,6 +54,7 @@ export function ChatPage() {
   const requestRef = useRef<AbortController | null>(null)
   const requestSequence = useRef(0)
   const submitting = useRef(false)
+  const questionField = useRef<HTMLTextAreaElement>(null)
   const resultHeading = useRef<HTMLHeadingElement | null>(null)
 
   useEffect(() => {
@@ -177,45 +180,63 @@ export function ChatPage() {
 
   return (
     <section aria-labelledby="page-title" className="chat-page">
-      <h1 id="page-title">Ask ReliefCheck</h1>
-      <p className="lead">Ask about documented relief efforts and published warnings for one disaster at a time.</p>
-      <p className="notice">ReliefCheck provides evidence, not certification. Do not enter personal or payment information.</p>
+      <header className="page-hero chat-hero">
+        <div className="chat-hero-content">
+          <h1 id="page-title">Check the evidence <span>before you donate.</span></h1>
+          <p className="lead">Ask about disaster relief donations and see what reviewed sources say.</p>
+          {loadState === 'loading' && <p role="status">Loading disasters…</p>}
+          {loadState === 'unavailable' && (
+            <div className="chat-message" role="alert">
+              <p>{loadError}</p>
+              <button type="button" className="button button-secondary" onClick={() => setLoadKey((key) => key + 1)}>
+                Retry disaster list
+              </button>
+            </div>
+          )}
 
-      {loadState === 'loading' ? <p role="status">Loading disasters…</p> : null}
-      {loadState === 'unavailable' ? (
-        <div className="chat-message" role="alert">
-          <p>{loadError}</p>
-          <button type="button" className="button button-secondary" onClick={() => setLoadKey((key) => key + 1)}>
-            Retry disaster list
-          </button>
+          {loadState === 'ready' && (
+            <form onSubmit={(event) => void submit(event)} className="chat-form">
+              <div className="disaster-field">
+                <label htmlFor="disaster">Disaster</label>
+                <select id="disaster" value={disasterId} onChange={(event) => chooseDisaster(event.target.value)}>
+                  {disasters.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+                </select>
+              </div>
+              <label htmlFor="question" className="visually-hidden">Your question</label>
+              <div className="question-box">
+                <textarea
+                  ref={questionField}
+                  id="question"
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  maxLength={2_000}
+                  rows={2}
+                  placeholder="Ask about disaster relief donations"
+                  aria-describedby="question-help"
+                  disabled={answerState === 'loading'}
+                  required
+                />
+                <button type="submit" className="button button-primary" disabled={answerState === 'loading' || !question.trim()}>
+                  {answerState === 'loading' ? 'Finding evidence…' : 'Ask ReliefCheck'} <EvidenceIcon name="arrow" />
+                </button>
+              </div>
+              <div className="question-examples" role="group" aria-label="Example questions">
+                {['Where can I donate?', 'How are sources reviewed?'].map((example) => (
+                  <button type="button" className="button button-secondary" key={example}
+                    disabled={answerState === 'loading'} onClick={() => {
+                      setQuestion(example)
+                      questionField.current?.focus()
+                    }}>
+                    {example}
+                  </button>
+                ))}
+              </div>
+              <p id="question-help" className="form-help">Up to 2,000 characters. Leave out personal and payment information.</p>
+            </form>
+          )}
         </div>
-      ) : null}
-
-      {loadState === 'ready' ? (
-        <form onSubmit={(event) => void submit(event)} className="chat-form">
-          <label htmlFor="disaster">Disaster</label>
-          <select id="disaster" value={disasterId} onChange={(event) => chooseDisaster(event.target.value)}>
-            {disasters.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
-          </select>
-          <label htmlFor="question">Your question</label>
-          <textarea
-            id="question"
-            value={question}
-            onChange={(event) => setQuestion(event.target.value)}
-            maxLength={2_000}
-            rows={4}
-            placeholder="What did published sources say about relief efforts?"
-            aria-describedby="question-help"
-            disabled={answerState === 'loading'}
-            required
-          />
-          <p id="question-help" className="form-help">Chat searches reviewed sources for the selected disaster. Questions can be up to 2,000 characters.</p>
-          <p className="form-help">To check a current donation link, use <a href="/appeal">Appeal Review</a>.</p>
-          <button type="submit" className="button" disabled={answerState === 'loading' || !question.trim()}>
-            {answerState === 'loading' ? 'Finding evidence…' : 'Ask question'}
-          </button>
-        </form>
-      ) : null}
+        <HeroArtwork />
+      </header>
 
       {answerState === 'loading' ? <p className="chat-message" role="status" aria-live="polite">Finding reviewed evidence for your question…</p> : null}
       {answerState === 'error' ? (
@@ -253,6 +274,18 @@ export function ChatPage() {
           <CitationList citations={answer.citations} snapshot={answer.snapshot} />
         </section>
       ) : null}
+      <div className="home-links">
+        <a className="editorial-card feature-link" href="/appeal">
+          <span className="icon-tile"><EvidenceIcon name="document" /></span>
+          <div><h2>Check an Appeal</h2><p>Look up a donation link or appeal message.</p></div>
+          <EvidenceIcon name="arrow" />
+        </a>
+        <a className="editorial-card feature-link" href="/compare">
+          <span className="icon-tile"><EvidenceIcon name="compare" /></span>
+          <div><h2>Compare Channels</h2><p>Explore reviewed relief channels side by side.</p></div>
+          <EvidenceIcon name="arrow" />
+        </a>
+      </div>
     </section>
   )
 }
