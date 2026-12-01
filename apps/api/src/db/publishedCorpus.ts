@@ -1,5 +1,6 @@
 import type pg from 'pg'
 import { disastersResponseSchema } from '@reliefcheck/contracts'
+import type { ComparisonRepository } from '../services/registry/compareChannels.js'
 import { contentTerms, type RetrievalRepository, type RetrievedChunk, type Snapshot } from '../services/retrieval/retriever.js'
 import type { SourceEvidenceRepository } from '../services/sources/sourceEvidence.js'
 
@@ -107,12 +108,54 @@ export function createPublishedCorpus(pool: Queryable) {
     },
   }
 
+  const comparison: ComparisonRepository = {
+    async listChannels({ disasterId, needId, includeHistorical }) {
+      const { rows } = await pool.query<any>(`
+        SELECT * FROM relief.published_campaigns
+        WHERE disaster_id = $1 AND ($2::uuid IS NULL OR need_ids @> ARRAY[$2::uuid])
+          AND ($3::boolean OR current)
+        ORDER BY organization_name, campaign_name, campaign_version_id`, [disasterId, needId ?? null, includeHistorical])
+      const active = await retrieval.activeCorpus()
+      return { snapshot: active?.snapshot ?? null, needs: rows.flatMap((row) => row.needs ?? []), channels: rows.map(comparisonRow).filter((row, index, all) => all.findIndex((candidate) => candidate.campaignVersionId === row.campaignVersionId) === index) }
+    },
+    async compare({ disasterId, campaignVersionIds, includeHistorical }) {
+      const { rows } = await pool.query<any>(`
+        SELECT * FROM relief.published_campaigns
+        WHERE campaign_version_id = ANY($1::uuid[]) AND disaster_id = $2
+          AND ($3::boolean OR current)`, [campaignVersionIds, disasterId, includeHistorical])
+      const active = await retrieval.activeCorpus()
+      return { snapshot: active?.snapshot ?? null, channels: rows.map(comparisonRow) }
+    },
+  }
+
   return {
     retrieval,
     sourceEvidence,
+    comparison,
     async listDisasters() {
       const { rows } = await pool.query('SELECT id, slug, name FROM relief.disasters ORDER BY name LIMIT 100')
       return disastersResponseSchema.parse({ disasters: rows })
     },
+  }
+}
+
+function comparisonRow(row: any) {
+  return {
+    campaignVersionId: row.campaign_version_id,
+    organizationId: row.organization_id,
+    organizationName: row.organization_name,
+    campaignName: row.campaign_name,
+    disasterId: row.disaster_id,
+    supportedNeeds: row.needs ?? [],
+    officialChannelUrl: row.official_channel_url,
+    sourceVersionId: row.source_version_id,
+    sourceTitle: row.source_title,
+    sourceUrl: row.source_url,
+    publicationDate: row.publication_date,
+    reviewedAt: new Date(row.reviewed_at).toISOString(),
+    reviewExpiresAt: new Date(row.review_expires_at).toISOString(),
+    current: row.current,
+    limitations: row.limitations ?? [],
+    evidence: row.evidence ?? [],
   }
 }

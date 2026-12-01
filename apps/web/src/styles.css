@@ -960,7 +960,7 @@ a {
 
 .comparison-filters {
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr 1fr auto auto;
   align-items: end;
   gap: var(--space-6);
   margin-block: var(--space-6);
@@ -968,6 +968,14 @@ a {
 }
 
 .comparison-filters select { display: block; margin-top: var(--space-1); }
+.comparison-history { display: flex; align-items: center; gap: var(--space-2); font-weight: 400 !important; }
+.comparison-history input, .comparison-option input { accent-color: var(--color-accent); }
+.comparison-selection { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-3); margin-bottom: var(--space-6); }
+.comparison-option { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4); cursor: pointer; }
+.comparison-option.selected { border-color: var(--color-accent); box-shadow: 0 0 0 2px var(--color-accent-soft); }
+.comparison-option span { display: grid; gap: var(--space-1); }
+.comparison-option span span { color: var(--color-text-muted); }
+.comparison-option em { color: var(--color-warning-text); font-size: 0.9rem; }
 .comparison-intro { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--color-text-muted); }
 .comparison-intro p { margin: 0 0 var(--space-3); }
 

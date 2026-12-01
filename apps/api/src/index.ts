@@ -25,6 +25,7 @@ const app = createApp({
       ? { verifyToken: createJwtVerifier(config.staffAuth), roles: createPgStaffRoleRepository(pool) }
       : null,
   sourceEvidence: corpus?.sourceEvidence ?? null,
+  comparison: corpus?.comparison ?? null,
   listDisasters: corpus?.listDisasters ?? null,
   appealRegistry: null,
   chat: corpus ? {
