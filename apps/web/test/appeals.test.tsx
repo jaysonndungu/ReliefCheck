@@ -81,7 +81,7 @@ describe('US13 appeal flow', () => {
     await user.click(screen.getByRole('button', { name: 'Review appeal' }))
     const heading = await screen.findByRole('heading', { name: 'Evidence review' })
     expect(heading).toBe(document.activeElement)
-    expect(screen.getByText('Documented official channel')).toBeTruthy()
+    expect(screen.getByText('Documented official channel').closest('.evidence-status')?.querySelector('svg')).toBeTruthy()
     expect(screen.getByText('Synthetic Organization')).toBeTruthy()
     expect(screen.getAllByText('Date unavailable').length).toBeGreaterThan(0)
     expect(screen.getByText(/does not guarantee/i)).toBeTruthy()
