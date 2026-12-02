@@ -27,7 +27,8 @@
     "recovery:test": "npm run build --workspace @reliefcheck/contracts && node scripts/test-recovery-postgres.mjs",
     "recovery:e2e": "playwright test --config playwright.recovery.config.ts",
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
-    "check": "npm run api:test && npm run web:test && npm run check:bundle"
+    "check": "npm run api:test && npm run web:test && npm run check:bundle",
+    "dataset:registry": "node --env-file-if-exists=.env --import tsx apps/api/src/services/registry/importCli.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

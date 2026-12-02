@@ -1,7 +1,13 @@
 import type pg from 'pg'
-import { disastersResponseSchema } from '@reliefcheck/contracts'
+import { comparisonListResponseSchema, disastersResponseSchema } from '@reliefcheck/contracts'
+import type { AppealRegistryRepository, ReviewedRegistryRecord } from '../services/registry/reviewAppeal.js'
 import type { ComparisonRepository } from '../services/registry/compareChannels.js'
-import { contentTerms, type RetrievalRepository, type RetrievedChunk, type Snapshot } from '../services/retrieval/retriever.js'
+import {
+  contentTerms,
+  type RetrievalRepository,
+  type RetrievedChunk,
+  type Snapshot,
+} from '../services/retrieval/retriever.js'
 import type { SourceEvidenceRepository } from '../services/sources/sourceEvidence.js'
 
 type Queryable = Pick<pg.Pool, 'query'>
@@ -20,67 +26,87 @@ function snapshot(row: { releaseId: string; epoch: number }): Snapshot {
 export function createPublishedCorpus(pool: Queryable) {
   const retrieval: RetrievalRepository = {
     async activeCorpus() {
-      const { rows: [row] } = await pool.query<ActiveRow>(`
+      const {
+        rows: [row],
+      } = await pool.query<ActiveRow>(`
         SELECT release_id AS "releaseId", epoch, profile_id AS "profileId", model, dimensions
         FROM relief.active_corpus`)
-      return row ? {
-        snapshot: snapshot(row),
-        embeddingProfile: { id: row.profileId, model: row.model, dimensions: row.dimensions },
-      } : null
+      return row
+        ? {
+            snapshot: snapshot(row),
+            embeddingProfile: { id: row.profileId, model: row.model, dimensions: row.dimensions },
+          }
+        : null
     },
     async currentSnapshot() {
       return (await retrieval.activeCorpus())?.snapshot ?? null
     },
-    async semanticSearch({ releaseId, disasterId, profileId, vector, limit }) {
-      if (vector.length !== 768 || vector.some(value => !Number.isFinite(value))) {
+    async semanticSearch({ releaseId, disasterId, profileId, vector, limit, sourceVersionIds }) {
+      if (vector.length !== 768 || vector.some((value) => !Number.isFinite(value))) {
         throw new Error('Invalid query embedding')
       }
-      const { rows } = await pool.query<ChunkRow & { cosineSimilarity: number }>(`
+      const { rows } = await pool.query<ChunkRow & { cosineSimilarity: number }>(
+        `
         SELECT ${chunkFields},
                1 - (embedding OPERATOR(extensions.<=>) $4::extensions.vector) AS "cosineSimilarity"
         FROM relief.published_chunks
-        WHERE release_id = $1 AND disaster_id = $2 AND profile_id = $3 AND embedding IS NOT NULL
+        WHERE release_id = $1 AND disaster_id = $2 AND profile_id = $3 AND embedding IS NOT NULL AND ($6::uuid[] IS NULL OR source_version_id=ANY($6))
         ORDER BY embedding OPERATOR(extensions.<=>) $4::extensions.vector, chunk_id
-        LIMIT $5`, [releaseId, disasterId, profileId, JSON.stringify(vector), limit])
-      return rows.map(row => ({ ...row, reviewedAt: row.reviewedAt.toISOString() }))
+        LIMIT $5`,
+        [releaseId, disasterId, profileId, JSON.stringify(vector), limit, sourceVersionIds ?? null],
+      )
+      return rows.map((row) => ({ ...row, reviewedAt: row.reviewedAt.toISOString() }))
     },
-    async lexicalSearch({ releaseId, disasterId, question, limit }) {
+    async lexicalSearch({ releaseId, disasterId, question, limit, sourceVersionIds }) {
       // Search meaningful words independently. The answer service checks the
       // minimum overlap before it uses any passage as evidence.
       const terms = [...contentTerms(question)].join(' OR ')
       if (!terms) return []
-      const { rows } = await pool.query<ChunkRow>(`
+      const { rows } = await pool.query<ChunkRow>(
+        `
         SELECT ${chunkFields}
         FROM relief.published_chunks
         CROSS JOIN websearch_to_tsquery('pg_catalog.simple', $3) AS query
-        WHERE release_id = $1 AND disaster_id = $2 AND search_vector @@ query
+        WHERE release_id = $1 AND disaster_id = $2 AND search_vector @@ query AND ($5::uuid[] IS NULL OR source_version_id=ANY($5))
         ORDER BY ts_rank_cd(search_vector, query) DESC, chunk_id
-        LIMIT $4`, [releaseId, disasterId, terms, limit])
-      return rows.map(row => ({ ...row, reviewedAt: row.reviewedAt.toISOString() }))
+        LIMIT $4`,
+        [releaseId, disasterId, terms, limit, sourceVersionIds ?? null],
+      )
+      return rows.map((row) => ({ ...row, reviewedAt: row.reviewedAt.toISOString() }))
     },
-    async overviewPassages({ releaseId, disasterId, limit }) {
-      const { rows } = await pool.query<ChunkRow>(`
+    async overviewPassages({ releaseId, disasterId, limit, sourceVersionIds }) {
+      const { rows } = await pool.query<ChunkRow>(
+        `
         SELECT ${chunkFields}
         FROM (
           SELECT *, row_number() OVER (PARTITION BY source_version_id ORDER BY ordinal, chunk_id) AS source_rank
           FROM relief.published_chunks
-          WHERE release_id = $1 AND disaster_id = $2 AND review_state = 'approved'
+          WHERE release_id = $1 AND disaster_id = $2 AND review_state = 'approved' AND ($4::uuid[] IS NULL OR source_version_id=ANY($4))
         ) passages
         WHERE source_rank <= 2
         ORDER BY source_rank, source_version_id, chunk_id
-        LIMIT $3`, [releaseId, disasterId, limit])
-      return rows.map(row => ({ ...row, reviewedAt: row.reviewedAt.toISOString() }))
+        LIMIT $3`,
+        [releaseId, disasterId, limit, sourceVersionIds ?? null],
+      )
+      return rows.map((row) => ({ ...row, reviewedAt: row.reviewedAt.toISOString() }))
     },
   }
 
   const sourceEvidence: SourceEvidenceRepository = {
     currentSnapshot: retrieval.currentSnapshot,
     async lookup(sourceVersionId) {
-      const { rows: [row] } = await pool.query<{
-        releaseId: string; epoch: number; title: string | null; sourceUrl: string | null
-        publicationDate: string | null; reviewedAt: Date | null
+      const {
+        rows: [row],
+      } = await pool.query<{
+        releaseId: string
+        epoch: number
+        title: string | null
+        sourceUrl: string | null
+        publicationDate: string | null
+        reviewedAt: Date | null
         excerpts: { locator: string; excerpt: string }[] | null
-      }>(`
+      }>(
+        `
         SELECT a.release_id AS "releaseId", a.epoch, c.title, c.source_url AS "sourceUrl",
                c.publication_date AS "publicationDate", c.reviewed_at AS "reviewedAt", c.excerpts
         FROM relief.active_corpus a
@@ -95,36 +121,108 @@ export function createPublishedCorpus(pool: Queryable) {
             ORDER BY ordinal, chunk_id LIMIT 20
           ) excerpts
           GROUP BY title, source_url, publication_date, reviewed_at
-        ) c ON true`, [sourceVersionId])
+        ) c ON true`,
+        [sourceVersionId],
+      )
       if (!row) return { snapshot: null, record: null }
       return {
         snapshot: snapshot(row),
-        record: row.title && row.reviewedAt && row.excerpts ? {
-          sourceVersionId, title: row.title, sourceUrl: row.sourceUrl, publicationDate: row.publicationDate,
-          reviewedAt: row.reviewedAt.toISOString(), excerpts: row.excerpts,
-          reviewState: 'approved', releaseState: 'published', memberReleaseId: row.releaseId,
-        } : null,
+        record:
+          row.title && row.reviewedAt && row.excerpts
+            ? {
+                sourceVersionId,
+                title: row.title,
+                sourceUrl: row.sourceUrl,
+                publicationDate: row.publicationDate,
+                reviewedAt: row.reviewedAt.toISOString(),
+                excerpts: row.excerpts,
+                reviewState: 'approved',
+                releaseState: 'published',
+                memberReleaseId: row.releaseId,
+              }
+            : null,
       }
     },
   }
 
+  async function readChannels(
+    disasterId: string,
+    ids: string[] | null,
+    needId: string | null,
+    historical: boolean,
+  ) {
+    const {
+      rows: [row],
+    } = await pool.query(
+      `
+      SELECT ac.release_id AS "releaseId",ac.epoch,statement_timestamp() AS "asOf",
+      COALESCE((SELECT jsonb_agg(to_jsonb(c) ORDER BY c.organization_name,c.campaign_version_id) FROM
+        (SELECT * FROM relief.published_campaigns WHERE disaster_id=$1
+          AND ($2::uuid[] IS NULL OR campaign_version_id=ANY($2))
+          AND ($3::uuid IS NULL OR need_ids @> ARRAY[$3::uuid]) AND ($4 OR current) LIMIT 101) c),'[]') AS channels
+      FROM relief.active_corpus ac`,
+      [disasterId, ids, needId, historical],
+    )
+    const channels = row?.channels.map(comparisonRow) ?? []
+    return {
+      snapshot: row ? { releaseId: row.releaseId, epoch: row.epoch, asOf: row.asOf.toISOString() } : null,
+      channels,
+    }
+  }
   const comparison: ComparisonRepository = {
+    currentSnapshot: retrieval.currentSnapshot,
     async listChannels({ disasterId, needId, includeHistorical }) {
-      const { rows } = await pool.query<any>(`
-        SELECT * FROM relief.published_campaigns
-        WHERE disaster_id = $1 AND ($2::uuid IS NULL OR need_ids @> ARRAY[$2::uuid])
-          AND ($3::boolean OR current)
-        ORDER BY organization_name, campaign_name, campaign_version_id`, [disasterId, needId ?? null, includeHistorical])
-      const active = await retrieval.activeCorpus()
-      return { snapshot: active?.snapshot ?? null, needs: rows.flatMap((row) => row.needs ?? []), channels: rows.map(comparisonRow).filter((row, index, all) => all.findIndex((candidate) => candidate.campaignVersionId === row.campaignVersionId) === index) }
+      const result = await readChannels(disasterId, null, needId ?? null, includeHistorical)
+      const needs = [
+        ...new Map(
+          result.channels
+            .flatMap((c: ReturnType<typeof comparisonRow>) => c.supportedNeeds)
+            .map((n: { id: string; slug: string; label: string }) => [n.id, n]),
+        ).values(),
+      ]
+      if (result.snapshot) comparisonListResponseSchema.parse({ ...result, needs })
+      return { ...result, needs } as Awaited<ReturnType<ComparisonRepository['listChannels']>>
     },
-    async compare({ disasterId, campaignVersionIds, includeHistorical }) {
-      const { rows } = await pool.query<any>(`
-        SELECT * FROM relief.published_campaigns
-        WHERE campaign_version_id = ANY($1::uuid[]) AND disaster_id = $2
-          AND ($3::boolean OR current)`, [campaignVersionIds, disasterId, includeHistorical])
-      const active = await retrieval.activeCorpus()
-      return { snapshot: active?.snapshot ?? null, channels: rows.map(comparisonRow) }
+    compare: ({ disasterId, campaignVersionIds, includeHistorical }) =>
+      readChannels(disasterId, campaignVersionIds, null, includeHistorical),
+  }
+  const appealRegistry: AppealRegistryRepository = {
+    currentSnapshot: retrieval.currentSnapshot,
+    async lookup(disasterId) {
+      const {
+        rows: [row],
+      } = await pool.query(
+        `
+        SELECT ac.release_id AS "releaseId",ac.epoch,statement_timestamp() AS "asOf",
+        COALESCE((SELECT jsonb_agg(to_jsonb(r) ORDER BY r.id) FROM relief.published_registry r WHERE r.disaster_id=$1),'[]') records
+        FROM relief.active_corpus ac`,
+        [disasterId],
+      )
+      return {
+        snapshot: row ? { releaseId: row.releaseId, epoch: row.epoch, asOf: row.asOf.toISOString() } : null,
+        records: (row?.records ?? []).map(
+          (r: any): ReviewedRegistryRecord => ({
+            recordVersionId: r.id,
+            disasterId: r.disaster_id,
+            memberReleaseId: r.release_id,
+            reviewState: 'approved',
+            kind: r.kind,
+            title: r.title,
+            organizationName: r.organization_name,
+            matchScope: r.match_scope,
+            matchValue: r.match_value,
+            normalizedHostname: r.normalized_hostname,
+            officialChannelUrl: r.official_channel_url,
+            publicationDate: r.publication_date,
+            reviewedAt: r.reviewed_at,
+            reviewExpiresAt: r.review_expires_at,
+            effectiveFrom: r.effective_from,
+            effectiveUntil: r.effective_until,
+            warningRetracted: r.retracted,
+            evidence: r.evidence,
+          }),
+        ),
+      }
     },
   }
 
@@ -132,6 +230,7 @@ export function createPublishedCorpus(pool: Queryable) {
     retrieval,
     sourceEvidence,
     comparison,
+    appealRegistry,
     async listDisasters() {
       const { rows } = await pool.query('SELECT id, slug, name FROM relief.disasters ORDER BY name LIMIT 100')
       return disastersResponseSchema.parse({ disasters: rows })
@@ -155,6 +254,8 @@ function comparisonRow(row: any) {
     reviewedAt: new Date(row.reviewed_at).toISOString(),
     reviewExpiresAt: new Date(row.review_expires_at).toISOString(),
     current: row.current,
+    effectiveFrom: row.effective_from ?? null,
+    effectiveUntil: row.effective_until ?? null,
     limitations: row.limitations ?? [],
     evidence: row.evidence ?? [],
   }
