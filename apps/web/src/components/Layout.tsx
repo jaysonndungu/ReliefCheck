@@ -10,7 +10,6 @@ const NAV_ITEMS = [
   { to: '/appeal', label: 'Check an Appeal', end: false },
   { to: '/compare', label: 'Compare Channels', end: false },
   { to: '/about', label: 'About the Evidence', end: false },
-  { to: '/admin/ingestion', label: 'Staff ingestion', end: false },
 ] as const
 
 export function Layout() {
@@ -80,9 +79,14 @@ export function Layout() {
                   </li>
                 ))}
                 {staff && (
+                  <>
                   <li>
+                    <NavLink to="/admin/dataset" className="nav-link" onClick={() => setMenuOpen(false)}>Dataset</NavLink>
+                    </li>
+                    <li>
                     <NavLink to="/admin/recovery" className="nav-link" onClick={() => setMenuOpen(false)}>Admin</NavLink>
                   </li>
+                  </>
                 )}
               </ul>
             </nav>

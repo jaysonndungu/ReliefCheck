@@ -7,25 +7,69 @@
       "buildCommand": "npm run build --workspace @reliefcheck/contracts && npm run build --workspace @reliefcheck/web && npm run check:bundle",
       "outputDirectory": "apps/web/dist",
       "rewrites": [
-        { "source": "/staff/login", "destination": "/index.html" },
-        { "source": "/admin/recovery", "destination": "/index.html" },
-        { "source": "/appeal", "destination": "/index.html" },
-        { "source": "/compare", "destination": "/index.html" },
-        { "source": "/about", "destination": "/index.html" },
-        { "source": "/admin/ingestion", "destination": "/index.html" },
-        { "source": "/admin/performance", "destination": "/index.html" },
-        { "source": "/sources/:id", "destination": "/index.html" }
+        {
+          "source": "/staff/login",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/admin/dataset",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/admin/recovery",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/appeal",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/compare",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/about",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/admin/ingestion",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/admin/performance",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/sources/:id",
+          "destination": "/index.html"
+        }
       ]
     },
     "api": {
       "root": "apps/api",
       "framework": "express",
       "entrypoint": "src/index.ts",
-      "buildCommand": "npm --prefix ../.. run build --workspace @reliefcheck/contracts"
+      "buildCommand": "npm --prefix ../.. run build --workspace @reliefcheck/contracts && npm --prefix ../.. run build --workspace @reliefcheck/api",
+      "functions": {
+        "src/index.ts": {
+          "includeFiles": ".dataset-runtime/**",
+          "maxDuration": 60
+        }
+      }
     }
   },
   "rewrites": [
-    { "source": "/api/v1/(.*)", "destination": { "service": "api" } },
-    { "source": "/(.*)", "destination": { "service": "web" } }
+    {
+      "source": "/api/v1/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
   ]
 }

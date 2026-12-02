@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router'
 import { Layout } from './components/Layout'
 import { AboutPage } from './pages/AboutPage'
-import { AdminIngestionPage } from './pages/AdminIngestionPage'
+import { AdminDatasetPage } from './pages/AdminDatasetPage'
 import { AdminLogsPage } from './pages/AdminLogsPage'
 import { AdminPerformancePage } from './pages/AdminPerformancePage'
 import { AdminRecoveryPage } from './pages/AdminRecoveryPage'
@@ -22,7 +22,8 @@ export function App() {
         <Route path="compare" element={<ComparePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="admin/performance" element={<AdminPerformancePage />} />
-        <Route path="admin/ingestion" element={<AdminIngestionPage />} />
+        <Route path="admin/dataset" element={<AdminDatasetPage />} />
+        <Route path="admin/ingestion" element={<AdminDatasetPage />} />
         <Route path="admin/logs" element={<AdminLogsPage />} />
         <Route path="admin/recovery" element={<AdminRecoveryPage />} />
         <Route path="staff/login" element={<StaffLoginPage />} />

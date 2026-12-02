@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { setTimeout } from 'node:timers/promises'
 import pg from 'pg'
 import { localMigrations } from './local-migrations.mjs'
+import { seedDatasetUpgrade } from './dataset-upgrade-fixture.mjs'
 
 const name = `reliefcheck-us11-${randomUUID()}`
 function docker(...args) {
@@ -27,12 +28,14 @@ try {
   if (!ready) throw new Error('Disposable Postgres did not become ready.')
   await pool.query("CREATE ROLE reliefcheck_app LOGIN PASSWORD 'us11-app-local-only'")
   for (const migration of localMigrations()) {
+    const verify = migration.number === '0008' ? await seedDatasetUpgrade(pool) : null
     await pool.query(migration.sql)
+    await verify?.()
   }
   await pool.query(`GRANT USAGE ON SCHEMA relief, extensions TO reliefcheck_app;
     GRANT SELECT ON relief.staff_roles, relief.disasters, relief.active_corpus, relief.published_chunks TO reliefcheck_app;
     CREATE POLICY staff_roles_app_read ON relief.staff_roles FOR SELECT TO reliefcheck_app USING (true);`)
-  for (const file of ['us11-recovery.postgres.ts','us08-registry.postgres.ts']) {
+  for (const file of ['us11-recovery.postgres.ts','us08-registry.postgres.ts','us05-dataset.postgres.ts']) {
     const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', `apps/api/test/${file}`], {
       stdio: 'inherit', env: { ...process.env, US11_TEST_DATABASE_URL: url },
     })

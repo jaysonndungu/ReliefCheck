@@ -1,0 +1,80 @@
+# US05: staff data management
+
+The website now saves source drafts and private snapshots, reviews immutable evidence versions, manages campaigns and published warnings, and builds releases through resumable jobs. Open **Menu → Dataset** after staff sign-in, or use `/admin/dataset`. `/admin/ingestion` opens the same workspace. The former pasted-token preview screen and its unused duplicate files were removed; the existing transient extraction API remains compatible.
+
+## Workflow and authorization
+
+1. Save source metadata and disaster tags. Upload TXT/Markdown or a text PDF, or propose an exact HTTPS webpage permission. Only administrators can approve/revoke webpage fetch permissions; permission approval does not approve evidence.
+2. Resume extraction, open its source review, inspect original/extracted/cleaned text and warnings, and approve or reject the current revision. Browser previews render text, never source HTML. Original downloads require staff authentication and use an attachment with an octet-stream content type.
+3. Save campaign or warning fields and choose approved, same-disaster passages for each material field. The server derives excerpts and locators. Campaign channel evidence requires a reviewed primary source. Existing organization and need IDs remain stable when their reviewed labels change; each version snapshots those labels.
+4. Choose the next release’s complete source/campaign/warning membership. Start a build, then Resume. The active corpus stays unchanged. Builds require both disasters, 2–100 source versions, at most 100 registry versions, compatible normalized vectors, and at most 2,000 release/disaster passage memberships. Excluding a source needed by a selected record fails validation.
+5. Review the build’s captured membership. **Ready to publish** does not activate anything. An administrator must type `PUBLISH`; atomic publication rechecks completeness, epoch, and parent. Use the existing recovery screen for clear, retained-release reload, and rollback.
+
+Enabled developers and administrators can manage/review sources and records. The API derives actors from verified Supabase sessions and checks enabled roles on every request; the database gateway checks roles independently. Developers cannot publish or approve fetch permissions. Sessions remain in memory and are lost on page reload; jobs and drafts remain in PostgreSQL.
+
+## Contracts, persistence, and failure handling
+
+The additive bounded schemas live in `packages/contracts/src/dataset.ts`. All routes use `/api/v1/admin/dataset`: `capabilities`, `catalog`, cursor-paginated `items`, item `edit`/`review`/`history`/`artifact`/`original`, approved-source `evidence`, binary `uploads`, webpage `intakes`, `builds`, and job read/`advance`/`cancel`/`publish`. Upload metadata travels in bounded, validated headers; the binary body is capped at 2 MiB. Clients cannot supply an actor, authoritative evidence prose, a lease token, or an embedding vector.
+
+Migration **0008_dataset_management.sql** adds drafts, revision snapshots, private artifact references, durable jobs, operation receipts, recovery audit metadata, and a common dataset/recovery/CLI staging slot. The application receives only execution of the constrained gateway; private tables have RLS and no PUBLIC permissions. Operator credentials are used only by migration/CLI tooling. Existing public read grants are preserved when views are replaced.
+
+| Situation | Result |
+| --- | --- |
+| Repeated UUID and payload | Original durable mutation result; mismatched actor/payload conflicts |
+| Same logical source, bytes, parser/preprocessor, metadata and tags | Reuse the snapshot; do not renew approval or retrieval dates |
+| New webpage intake | Fetch again under current permission; identical content preserves the previous snapshot and review |
+| Interrupted Storage upload | Persisted upload intent; retry the same file safely before advancing |
+| Edited draft or stale review hash | `409 REVISION_CHANGED`; reopen and review the current revision |
+| Lost API process or browser | Reopen/sign in, then Resume after an outstanding lease expires |
+| Competing advances | One 60-second lease; token/expiry fencing prevents expired workers committing |
+| Provider failure partway through a batch | Keep completed vectors; expose a safe retry state and cooldown |
+| Cancellation or terminal failure | Invalidate the lease, release staging, preserve the active corpus |
+| Concurrent publication/clear | `KB_CHANGED`; cancel the stale build and start against the new epoch |
+| Missing schema/private Storage | Disable dependent actions with a visible capability message; existing public/US08/US11 paths remain available |
+
+Build advances select at most five missing embeddings and share one 20-second provider-work deadline starting at request entry. Database commands retain their separate bounded statement/query timeouts and lease checks. No network/provider work holds a database transaction. Successful partial provider results are checkpointed even when another call fails. Matching embeddings are reused by exact input hash/profile, including within a batch; incomplete legacy embedding inputs fail visibly rather than guessing preprocessing.
+
+File/HTML extraction runs in an isolated worker with a 20-second watchdog, a 128 MiB V8 old-generation limit, and a 4 MiB stack limit. Native allocations are additionally constrained by the input/page/text caps; this is not an OS-wide memory sandbox. PDF.js 6.5.438, Readability 0.6.0, jsdom 31.0.0, and ipaddr.js 2.5.0 are pinned. Limits are 2 MiB, 30 PDF pages, and 100,000 extracted characters. Scanned/no-text, encrypted/unreadable, and oversized documents fail visibly; OCR is outside this story. HTML scripts/subresources are disabled. Fetches use native HTTPS, all-answer public-address checks, pinned DNS addresses with original hostname certificate verification, no proxy/shared agent, at most three manually checked redirects, separate compressed/expanded byte caps, an HTML content-type check, and permission rechecks before connections and before accepting the snapshot.
+
+Metadata-only corrections create real source versions using a metadata/review/provenance fingerprint, without fabricating an extractor version. Retained source URLs and campaign/need labels remain immutable snapshots. Migration adoption of legacy CLI text preserves its dates and explicitly marks absent originals. New CLI publication retains the original command interface, supports pre-0008 databases, shares staging when available, and reads existing immutable versions instead of issuing no-op updates against frozen rows. There is no automatic deletion or garbage collection.
+
+## Local verification
+
+Use the pinned Node **24.22.2**, `npm ci`, and Docker Desktop:
+
+```text
+npm run build
+npm run api:test
+npm run web:test
+npm run dataset:typecheck
+npm run check:bundle
+npm run recovery:test
+npm run check:dataset-package
+npm run dataset:e2e
+npm run recovery:e2e
+npx playwright test --config playwright.us08.config.ts
+```
+
+The PostgreSQL runner creates a randomly named local pgvector/PostgreSQL 17 container on a random loopback port. It never reads `.env` or `DATABASE_URL`, refuses non-local test databases, and removes its container. It also upgrades a populated, frozen 0007 corpus and checks preserved dates, identities, source URLs, and public views. The US05 browser test uses the real HTTP API, parser, restricted database role, release publication, and public cited retrieval against its own disposable database; Auth, Storage and embeddings are synthetic local adapters. It restarts the API and reloads the browser before resuming. No hosted acceptance or new real-provider inference is claimed.
+
+The Windows API test runner uses explicit filenames, so tests actually execute without shell glob expansion. Tests cover authentication/roles, stale review, pagination, UUID and semantic retries, Storage interruption, URL revocation, SSRF/pinning/redirect/decompression policy, text/PDF/HTML parsing, leases, partial-vector checkpoints, cancellation, failed replacement, immutable CLI retries, metadata corrections, registry dependencies, publication, and existing snapshot/rollback regressions. Browser component tests check unavailable schema, developer publication denial, and retrying the same operation ID.
+
+The API build packages a traced isolated worker dependency tree in the ignored `.dataset-runtime` directory. Vercel includes that generated tree explicitly; the root-relative source entrypoint remains unchanged. `check:dataset-package` copies the traced package into an OS-temp directory, checks a 200 MiB project budget, and executes text/PDF/HTML workers there. This is a local packaging test, not proof of a hosted deployment. The tar override is scoped to the tracing tool’s pre-gyp dependency; it selects the patched tar 8.0.3. The lockfile audit must remain clean.
+
+Synthetic local screenshots:
+
+![Dataset workspace on desktop](screenshots/us05-dataset-desktop.png)
+
+![Dataset workspace on mobile](screenshots/us05-dataset-mobile.png)
+
+## Shared rollout and backup/restore follow-up
+
+No shared database migration, bucket creation, production environment change, or real-corpus publication is performed by this implementation. Merging may trigger the existing Vercel deployment; new dataset actions fail closed before 0008 is installed. The team must complete the following hosted checks with database/hosting access:
+
+1. Make a private custom-format `pg_dump` backup and export private Storage originals. Record the epoch, active release, schema version, backup location, and responsible administrator without putting secrets or dumps in Git. Test `pg_restore` into a new local pgvector database, restore Storage objects to a separate private bucket, and verify known citations and retained-release recovery.
+2. Apply migrations through 0008 as the migration owner, verify the existing restricted `reliefcheck_app` role’s gateway/view grants, and confirm public/anon/Auth roles cannot read draft tables. Never use migration credentials in the API.
+3. Create a private Supabase Storage bucket with no public/browser read/write policy. Set server-only `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `DATASET_STORAGE_BUCKET`. Keep the existing public browser Auth URL/publishable key and server JWT verification settings. The Gemini key and free-tier quota are already confirmed; no new provider setup is requested here.
+4. Verify the built worker is present on Vercel and exercise a small TXT, text PDF, and approved webpage with a real staff account. Demonstrate a developer’s publication/permission denial and an administrator’s explicit publish, then public cited evidence and snapshot invalidation. Verify Storage outage, expired session, stale epoch, and Resume after a hosted process restart.
+5. For a bad publication, use retained-release rollback. For a failed migration or missing database artifacts, restore the verified backup through the operator process into an isolated replacement first, validate membership/embeddings/identity dates, then perform a coordinated cutover. Restoring database rows does not recreate missing Storage originals. Cancel abandoned staging builds; remove unreferenced upload objects only through a separately checked manual procedure.
+
+The worker packaging follows [Vercel’s file tracing guidance](https://vercel.com/kb/guide/how-can-i-use-files-in-serverless-functions) and [service-scoped function configuration](https://vercel.com/docs/services/config-reference). Live migration, private bucket configuration and hosted acceptance remain explicit team follow-up work.

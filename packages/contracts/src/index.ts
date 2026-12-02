@@ -1,5 +1,6 @@
 import { z } from 'zod'
 export * from './recovery.js'
+export * from './dataset.js'
 
 export const API_PREFIX = '/api/v1'
 export const LIVENESS_PATH = '/health/live'

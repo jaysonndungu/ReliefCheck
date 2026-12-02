@@ -10,6 +10,8 @@ import { createGeminiClient } from './adapters/gemini/geminiClient.js'
 import { createPgRequestEventSink } from './db/requestEvents.js'
 import { createPgRequestMetrics } from './db/requestMetrics.js'
 import { createRequestTelemetry } from './services/observability/requestTelemetry.js'
+import { DatasetService, createPgDataset } from './services/dataset/datasetService.js'
+import { createSnapshotStorage } from './services/dataset/storage.js'
 
 const config = loadConfig()
 const pool = config.database ? createPool(config.database) : null
@@ -18,6 +20,7 @@ const corpus = pool ? createPublishedCorpus(pool) : null
 const telemetry = pool ? createRequestTelemetry(createPgRequestEventSink(pool)) : null
 
 const app = createApp({
+  dataset: pool ? new DatasetService(createPgDataset(pool),createSnapshotStorage(process.env),gemini?.embedDocument ?? null) : null,
   recovery: pool ? createPgRecovery(pool) : null,
   readiness: pool ? createPgReadinessProbe(pool) : null,
   staffAuth:

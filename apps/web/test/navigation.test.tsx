@@ -48,7 +48,6 @@ it('starts closed, exposes ordered links and the current route, and closes on se
     ['Check an Appeal', '/appeal'],
     ['Compare Channels', '/compare'],
     ['About the Evidence', '/about'],
-    ['Staff ingestion', '/admin/ingestion'],
   ])
   expect(links[0]?.getAttribute('aria-current')).toBe('page')
 
@@ -84,6 +83,7 @@ it('retains the Admin destination for a staff session', async () => {
   })
   await user.click(menu)
   const links = within(screen.getByRole('navigation', { name: 'Primary' })).getAllByRole('link')
+  expect(links.some(link=>link.textContent==='Dataset'&&link.getAttribute('href')==='/admin/dataset')).toBe(true)
   expect(links.at(-1)?.textContent).toBe('Admin')
   expect(links.at(-1)?.getAttribute('href')).toBe('/admin/recovery')
 })

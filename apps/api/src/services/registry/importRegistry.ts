@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type pg from 'pg'
 import { normalizeTarget } from './reviewAppeal.js'
+import { validateRegistryDraft } from './validateDraft.js'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 const evidence = z.strictObject({
@@ -37,7 +38,15 @@ export const registryImportSchema = z.strictObject({
           effectiveFrom: z.iso.date().nullable(),
           effectiveUntil: z.iso.date().nullable(),
           limitations: z.array(text(1_000)).max(20),
-          needs: z.array(z.strictObject({ id: z.uuid(), slug: text(100), label: text(200) })).max(20),
+          needs: z
+            .array(
+              z.strictObject({
+                id: z.uuid(),
+                slug: text(100),
+                label: text(200),
+              }),
+            )
+            .max(20),
         }),
         z.strictObject({
           ...common,
@@ -52,19 +61,12 @@ export const registryImportSchema = z.strictObject({
     .min(1)
     .max(100),
 })
-const SHARED_HOSTS = [
-  'gofundme.com',
-  'justgiving.com',
-  'paypal.com',
-  'bit.ly',
-  'tinyurl.com',
-  'github.io',
-  'wordpress.com',
-  'wixsite.com',
-]
-
 /** Private operator boundary. Caller owns the transaction; no HTTP route exposes this. */
-export async function importRegistry(client: Pick<pg.PoolClient, 'query'>, raw: unknown, now = new Date()) {
+export async function importRegistry(
+  client: Pick<pg.PoolClient, 'query'>,
+  raw: unknown,
+  now = new Date(),
+) {
   const bundle = registryImportSchema.parse(raw)
   const admin = await client.query(
     "SELECT 1 FROM relief.staff_roles WHERE user_id=$1 AND role='admin' AND enabled",
@@ -73,27 +75,21 @@ export async function importRegistry(client: Pick<pg.PoolClient, 'query'>, raw: 
   if (!admin.rowCount) throw new Error('An enabled administrator is required')
   if (new Set(bundle.records.map((r) => r.id)).size !== bundle.records.length)
     throw new Error('Duplicate record version')
+  const datasetSchema =
+    (
+      await client.query(
+        "SELECT to_regprocedure('relief.dataset_command(text,uuid,jsonb)') IS NOT NULL AS available",
+      )
+    ).rows[0]?.available === true
   for (const record of bundle.records) {
+    validateRegistryDraft(record, new Date(record.reviewedAt))
     const target = normalizeTarget(record.matchValue)
     if (!target || Date.parse(record.reviewedAt) > now.getTime())
       throw new Error('Invalid reviewed target or review time')
-    if (
-      record.matchScope === 'host' &&
-      (!record.hostScopeReviewed ||
-        SHARED_HOSTS.some((h) => target.host === h || target.host.endsWith(`.${h}`)))
-    ) {
-      throw new Error('Shared platforms require exact URL review')
-    }
-    const required = record.kind === 'campaign' ? ['identity', 'channel', 'match'] : ['warning', 'match']
-    if (record.kind === 'campaign' && record.needs.length) required.push('needs')
-    if (record.kind === 'campaign' && record.limitations.length) required.push('limitations')
-    if (record.kind === 'campaign' && (record.effectiveFrom || record.effectiveUntil)) required.push('dates')
-    if (record.kind === 'warning' && (record.publicationDate || record.retracted)) required.push('dates')
-    if (required.some((key) => !record.evidence.some((e) => e.fieldKey === key)))
-      throw new Error('Missing material-field evidence')
-    const reviewer = await client.query('SELECT 1 FROM relief.staff_roles WHERE user_id=$1 AND enabled', [
-      record.reviewedBy,
-    ])
+    const reviewer = await client.query(
+      'SELECT 1 FROM relief.staff_roles WHERE user_id=$1 AND enabled',
+      [record.reviewedBy],
+    )
     if (!reviewer.rowCount) throw new Error('Reviewer must be enabled staff')
     for (const e of record.evidence) {
       const source = await client.query(
@@ -101,31 +97,28 @@ export async function importRegistry(client: Pick<pg.PoolClient, 'query'>, raw: 
         WHERE v.id=$1 AND d.disaster_id=$2 AND v.review_state='approved' AND strpos(v.cleaned_text,$3)>0`,
         [e.sourceVersionId, record.disasterId, e.excerpt],
       )
-      if (!source.rowCount) throw new Error('Evidence must be an exact approved same-disaster source excerpt')
+      if (!source.rowCount)
+        throw new Error(
+          'Evidence must be an exact approved same-disaster source excerpt',
+        )
     }
     if (record.kind === 'campaign') {
-      const destination = normalizeTarget(record.officialChannelUrl)
-      if (
-        !destination ||
-        destination.host !== target.host ||
-        (record.matchScope === 'exact_url' && destination.canonicalUrl !== target.canonicalUrl) ||
-        Date.parse(record.reviewExpiresAt) <= Date.parse(record.reviewedAt)
-      )
-        throw new Error('Invalid reviewed destination or expiry')
+      const destination = normalizeTarget(record.officialChannelUrl)! // validated above
       await client.query(
         `INSERT INTO relief.organizations(id,slug,display_name) VALUES($1::uuid,$1::uuid::text,$2)
         ON CONFLICT(id) DO NOTHING`,
         [record.organizationId, record.organizationName],
       )
-      const org = await client.query('SELECT 1 FROM relief.organizations WHERE id=$1 AND display_name=$2', [
-        record.organizationId,
-        record.organizationName,
-      ])
-      if (!org.rowCount) throw new Error('Organization identity differs from reviewed input')
+      const org = await client.query(
+        'SELECT 1 FROM relief.organizations WHERE id=$1 AND display_name=$2',
+        [record.organizationId, record.organizationName],
+      )
+      if (!datasetSchema && !org.rowCount)
+        throw new Error('Organization identity differs from reviewed input')
       await client.query(
         `INSERT INTO relief.campaign_versions(id,campaign_id,disaster_id,organization_id,campaign_name,
         official_channel_url,limitations,effective_from,effective_until,reviewed_at,review_expires_at,state,reviewed_by,
-        match_scope,match_value,normalized_hostname) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'approved',$12,$13,$14,$15)`,
+        match_scope,match_value,normalized_hostname${datasetSchema ? ',organization_display_name' : ''}) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'approved',$12,$13,$14,$15${datasetSchema ? ',$16' : ''})`,
         [
           record.id,
           record.logicalId,
@@ -142,6 +135,7 @@ export async function importRegistry(client: Pick<pg.PoolClient, 'query'>, raw: 
           record.matchScope,
           record.matchScope === 'host' ? target.host : target.canonicalUrl,
           target.host,
+          ...(datasetSchema ? [record.organizationName] : []),
         ],
       )
       for (const need of record.needs) {
@@ -149,13 +143,18 @@ export async function importRegistry(client: Pick<pg.PoolClient, 'query'>, raw: 
           'INSERT INTO relief.needs(id,slug,label) VALUES($1,$2,$3) ON CONFLICT(id) DO NOTHING',
           [need.id, need.slug, need.label],
         )
-        const known = await client.query('SELECT 1 FROM relief.needs WHERE id=$1 AND slug=$2 AND label=$3', [
-          need.id,
-          need.slug,
-          need.label,
-        ])
-        if (!known.rowCount) throw new Error('Need identity differs from reviewed input')
-        await client.query('INSERT INTO relief.campaign_needs VALUES($1,$2)', [record.id, need.id])
+        const known = await client.query(
+          'SELECT 1 FROM relief.needs WHERE id=$1 AND slug=$2 AND label=$3',
+          [need.id, need.slug, need.label],
+        )
+        if (!datasetSchema && !known.rowCount)
+          throw new Error('Need identity differs from reviewed input')
+        await client.query(
+          datasetSchema
+            ? 'INSERT INTO relief.campaign_needs(campaign_version_id,need_id,display_label) VALUES($1,$2,$3)'
+            : 'INSERT INTO relief.campaign_needs VALUES($1,$2)',
+          [record.id, need.id, ...(datasetSchema ? [need.label] : [])],
+        )
       }
     } else {
       if (record.supersedes) {
@@ -164,7 +163,9 @@ export async function importRegistry(client: Pick<pg.PoolClient, 'query'>, raw: 
           [record.supersedes, record.logicalId, record.disasterId],
         )
         if (!previous.rowCount)
-          throw new Error('Supersession must reference the same logical warning and disaster')
+          throw new Error(
+            'Supersession must reference the same logical warning and disaster',
+          )
       }
       await client.query(
         `INSERT INTO relief.warning_versions(id,warning_id,disaster_id,title,match_scope,match_value,

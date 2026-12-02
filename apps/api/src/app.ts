@@ -10,6 +10,8 @@ import { appealsRouter } from './routes/appeals.js'
 import { chatRouter } from './routes/chat.js'
 import { recoveryRouter } from './routes/recovery.js'
 import { channelsRouter } from './routes/channels.js'
+import { datasetRouter } from './routes/dataset.js'
+import type { DatasetService } from './services/dataset/datasetService.js'
 import type { RecoveryRepository } from './db/recovery.js'
 import type { SourceEvidenceRepository } from './services/sources/sourceEvidence.js'
 import type { AppealRegistryRepository } from './services/registry/reviewAppeal.js'
@@ -21,6 +23,7 @@ import type { RequestLogsRepository } from './services/observability/requestLogs
 import type { ComparisonRepository } from './services/registry/compareChannels.js'
 
 export type AppDeps = {
+  dataset?: DatasetService | null
   recovery?: RecoveryRepository | null
   listDisasters?: (() => Promise<DisastersResponse>) | null
   /** null when no database is configured: readiness reports DATABASE_UNCONFIGURED. */
@@ -100,6 +103,7 @@ export function createApp(deps: AppDeps): Express {
     }),
   }, { repository: deps.requestLogs ?? null }))
   api.use(recoveryRouter(deps.staffAuth, deps.recovery ?? null))
+  api.use(datasetRouter(deps.staffAuth, deps.dataset ?? null))
   api.use(channelsRouter(deps.comparison ?? null))
   api.use(sourcesRouter(deps.sourceEvidence ?? null))
   api.use(appealsRouter(deps.appealRegistry ?? null))

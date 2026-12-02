@@ -28,7 +28,9 @@
     "recovery:e2e": "playwright test --config playwright.recovery.config.ts",
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
     "check": "npm run api:test && npm run web:test && npm run check:bundle",
-    "dataset:registry": "node --env-file-if-exists=.env --import tsx apps/api/src/services/registry/importCli.ts"
+    "dataset:registry": "node --env-file-if-exists=.env --import tsx apps/api/src/services/registry/importCli.ts",
+    "dataset:e2e": "playwright test --config playwright.dataset.config.ts",
+    "check:dataset-package": "node scripts/check-dataset-package.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
@@ -37,10 +39,16 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "@vercel/nft": "1.11.18",
     "@vitejs/plugin-react": "6.2.1",
     "concurrently": "10.0.6",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite": "8.3.6"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.0.3"
+    }
   }
 }

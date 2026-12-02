@@ -1023,3 +1023,22 @@ a {
 }
 
 .explanation-panel { padding: clamp(1rem, 2vw, 1.5rem); margin-block: 1rem; }
+
+.dataset-columns { display:grid; grid-template-columns:minmax(15rem,1fr) minmax(0,2fr); gap:1.5rem; align-items:start; }
+.dataset-page .card { padding:1.5rem; border:1px solid var(--color-border,#ccd3db); border-radius:12px; background:white; min-width:0; }
+.dataset-page label { display:block; margin-block:.7rem; }
+.dataset-page input:not([type=checkbox]), .dataset-page select, .dataset-page textarea { display:block; width:100%; max-width:100%; box-sizing:border-box; padding:.6rem; }
+.dataset-page fieldset { min-width:0; margin-block:1rem; padding:1rem; border:1px solid #ccd3db; }
+.dataset-page button { margin:.3rem .4rem .3rem 0; }
+.dataset-page button { min-height:44px; padding:.6rem .9rem; border:1px solid var(--color-accent); border-radius:var(--radius); background:var(--color-surface); color:var(--color-accent-strong); font:inherit; cursor:pointer; }
+.dataset-page button:hover:not(:disabled),.dataset-page button[aria-current=true] { background:var(--color-accent-soft); }
+.dataset-page button:disabled { opacity:.55; cursor:not-allowed; }
+.dataset-page input,.dataset-page select,.dataset-page textarea { font:inherit; border:1px solid var(--color-control-border); border-radius:var(--radius); color:var(--color-text); background:var(--color-surface); }
+.dataset-page input[type=checkbox] { width:1.1rem; height:1.1rem; margin-right:.5rem; accent-color:var(--color-accent); }
+.dataset-page progress { width:100%; accent-color:var(--color-accent); }
+.dataset-page > .card,.dataset-page > .dataset-columns { margin-top:1.5rem; }
+.dataset-columns > section:first-child ul { list-style:none; padding:0; }
+.dataset-columns > section:first-child button { text-align:left; width:100%; }
+.dataset-page code,.dataset-page p,.dataset-page li { overflow-wrap:anywhere; }
+.dataset-page article { border-top:1px solid #ccd3db; padding-block:1rem; }
+@media(max-width:52rem) { .dataset-columns {grid-template-columns:1fr;} }
