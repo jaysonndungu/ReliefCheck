@@ -1,6 +1,6 @@
 // Trace the emitted API and the separately executed parser worker, then smoke-test in isolation.
 import { nodeFileTrace } from '@vercel/nft'
-import { stat, mkdtemp, mkdir, copyFile, rm } from 'node:fs/promises'
+import { stat, mkdtemp, mkdir, copyFile, rm, readFile } from 'node:fs/promises'
 import { join, dirname, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
@@ -9,6 +9,9 @@ import { syntheticPdf } from './synthetic-pdf.mjs'
 
 const root = resolve('.'),
   worker = 'apps/api/dist/services/dataset/parserWorker.js'
+if (JSON.parse(await readFile(join(root,'package.json'),'utf8')).type !== 'module') {
+  throw new Error('Vercel flattens app.js to the workspace root; its package must declare ES modules')
+}
 const trace = await nodeFileTrace(['apps/api/dist/index.js', worker], {
   base: root,
 })

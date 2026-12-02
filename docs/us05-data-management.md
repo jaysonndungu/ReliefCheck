@@ -81,6 +81,10 @@ The worker packaging follows [Vercel’s file tracing guidance](https://vercel.c
 
 ## Completion evidence — December 2, 2026
 
+Live rollout on December 2: a private custom-format backup of the existing `relief` schema was restored into disposable PostgreSQL/pgvector, and migrations 0003–0008 were tested against that restored corpus before being applied to the shared project. The active release, epoch, source contents and review dates, chunk count and embedding count were verified unchanged. The private `reliefcheck-source-snapshots` bucket now exists with a 2 MiB object limit and no browser object policies. Server credential configuration and hosted acceptance are separate from those completed database steps.
+
+Vercel runtime logs exposed an ES-module startup error (`Cannot use import statement outside a module` for flattened `app.js`). The workspace package now declares `type: module`, matching the API package, and the package check enforces that deployment boundary.
+
 Integrated main through `338ebed`, preserving US06's PDF/web API adapters and approved-host configuration and US12's logs wiring. Both extraction paths use the pinned PDF.js 6.5.438 dependency; its worker entry is explicit so the retained extraction API also packages correctly. The US05 saved-work screen supersedes the transient pasted-token form.
 
 Validation: production build; 193 API tests; 64 browser component tests; 25 actual PostgreSQL tests plus a populated 0007→0008 upgrade fixture; dataset typechecking; bundle-secret check; isolated text/PDF/HTML package smoke tests; and the US05, US08 and US11 Chromium workflows. The US05 workflow creates and approves sources, a campaign and a warning, restarts the API, resumes a build, publishes explicitly, verifies warning priority and retrieves cited evidence. Heap-heavy parser and jsdom suites were verified separately to avoid competing cold-start filesystem work on Windows. Shared migration, private Storage setup and hosted acceptance remain the rollout follow-up above.
