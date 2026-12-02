@@ -558,10 +558,10 @@ describe('US03 POST /api/v1/chat', () => {
     const big = await post(deps, request('x'.repeat(2_001)))
     assert.equal(big.status, 413)
     const link = await post(deps, request('Is https://relief.test legit?'))
-    assert.equal(link.status, 422)
-    assert.equal(errorCode(link.body), 'APPEAL_REVIEW_REQUIRED')
+    assert.equal(link.status, 503)
+    assert.equal(errorCode(link.body), 'REGISTRY_UNAVAILABLE')
     const mode = await post(deps, { ...request(), mode: 'comparison' })
-    assert.equal(errorCode(mode.body), 'MODE_UNAVAILABLE')
+    assert.equal(errorCode(mode.body), 'INVALID_WORKFLOW_CONTEXT')
     assert.equal(calls.lexical + calls.embed.length + calls.generate.length, 0)
   })
 

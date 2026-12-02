@@ -21,7 +21,7 @@ export interface QueryEmbedder {
 }
 
 export type BuiltPrompt = {
-  mode: 'factual'
+  mode: 'factual' | 'appeal_explanation' | 'comparison'
   systemInstruction: string
   /** Structured, clearly delimited request + evidence blocks. Untrusted text lives only here. */
   contents: string

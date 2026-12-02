@@ -27,9 +27,11 @@ const app = createApp({
   sourceEvidence: corpus?.sourceEvidence ?? null,
   comparison: corpus?.comparison ?? null,
   listDisasters: corpus?.listDisasters ?? null,
-  appealRegistry: null,
+  appealRegistry: corpus?.appealRegistry ?? null,
   chat: corpus ? {
     retrieval: corpus.retrieval,
+      appealRegistry: corpus.appealRegistry,
+      comparison: corpus.comparison,
     embedder: gemini?.embedder ?? null,
     generator: gemini?.generator ?? null,
   } : null,

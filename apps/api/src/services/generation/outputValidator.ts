@@ -33,7 +33,7 @@ function unsafeText(text: string): string | null {
  * Structural validation only. It cannot prove that a claim follows from its citation;
  * held-out human review (US09) measures semantic support (ai.md §8).
  */
-export function validateGeneratedAnswer(candidate: unknown, allowedCitationIds: ReadonlySet<string>): ValidationResult {
+export function validateGeneratedAnswer(candidate: unknown, allowedCitationIds: ReadonlySet<string>, mode = 'factual'): ValidationResult {
   const parsed = generatedAnswerSchema.safeParse(candidate)
   if (!parsed.success) return { ok: false, reason: 'schema' }
   const answer = parsed.data
@@ -45,6 +45,12 @@ export function validateGeneratedAnswer(candidate: unknown, allowedCitationIds: 
     return { ok: false, reason: 'answer without claims' }
   }
   for (const claim of answer.claims) {
+    if (mode !== 'factual' && /\b(guaranteed|verified safe|safe to donate|definitely legitimate|confirmed fraud)\b/iu.test(claim.text)) {
+      return { ok: false, reason: 'unsupported certification' }
+    }
+    if (mode === 'comparison' && /\b(best charity|most effective|we recommend|ranked first|lowest overhead)\b/iu.test(claim.text)) {
+      return { ok: false, reason: 'unsupported ranking' }
+    }
     if (claim.citationIds.some((id) => !allowedCitationIds.has(id))) return { ok: false, reason: 'unknown citation' }
     const unsafe = unsafeText(claim.text)
     if (unsafe) return { ok: false, reason: unsafe }

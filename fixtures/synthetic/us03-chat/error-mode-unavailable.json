@@ -8,8 +8,8 @@
   "httpStatus": 422,
   "response": {
     "error": {
-      "code": "MODE_UNAVAILABLE",
-      "message": "Only general questions are supported in chat right now.",
+      "code": "INVALID_WORKFLOW_CONTEXT",
+      "message": "Select a valid workflow and reviewed result before explaining.",
       "retryable": false
     },
     "requestId": "77777777-7777-4777-8777-777777777777"

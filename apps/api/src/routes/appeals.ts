@@ -3,6 +3,7 @@ import { APPEALS_REVIEW_PATH, appealReviewRequestSchema } from '@reliefcheck/con
 import { sendError } from '../http/errors.js'
 import { reviewAppeal, type AppealRegistryRepository } from '../services/registry/reviewAppeal.js'
 import { annotate } from '../services/observability/requestTelemetry.js'
+import { RegistryError } from '../services/registry/context.js'
 
 export function appealsRouter(repository: AppealRegistryRepository | null): Router {
   const router = Router()
@@ -30,7 +31,11 @@ export function appealsRouter(repository: AppealRegistryRepository | null): Rout
       else if (outcome.kind === 'corpus_unavailable') {
         sendError(response, 503, 'CORPUS_UNAVAILABLE', 'No reviewed knowledge base is published.', false)
       } else sendError(response, 409, 'KB_CHANGED', 'The published evidence changed. Review the appeal again.', true)
-    } catch {
+    } catch (error) {
+      if (error instanceof RegistryError) {
+        sendError(response,503,error.code,'The complete reviewed result exceeds its evidence limits or has inconsistent evidence. Select one target or ask staff to review the dataset.',false)
+        return
+      }
       sendError(response, 503, 'APPEAL_REVIEW_UNAVAILABLE', 'Appeal review is temporarily unavailable.', true)
     }
   })

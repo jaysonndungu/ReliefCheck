@@ -27,7 +27,7 @@ const TOPIC_QUERIES = [
 
 export async function retrieveDisasterOverview(
   repository: RetrievalRepository,
-  scope: { releaseId: string; disasterId: string },
+  scope: { releaseId: string; disasterId: string; sourceVersionIds?: string[] },
   semantic: SemanticHit[],
   config: RetrievalConfig,
   signal: AbortSignal,
