@@ -199,7 +199,7 @@ describe('US02 chat page', () => {
     const [, options] = fetchMock.mock.calls[1]!
     const sent = JSON.parse(String(options?.body))
     expect(sent.disasterId).toBe(VALENCIA)
-    expect(sent.mode).toBe('factual')
+    expect(sent.mode).toBeUndefined()
     expect(sent.question).toBe('What happened?')
     finishChat?.(json(answer(sent.requestId)))
     const heading = await screen.findByRole('heading', { name: 'Answer from reviewed evidence' })

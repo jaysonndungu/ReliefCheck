@@ -49,7 +49,15 @@ export async function askQuestion(request: ChatRequest, signal: AbortSignal): Pr
       body: JSON.stringify(payload),
     })
     const parsed = chatResponseSchema.safeParse(await handleResponse(response))
-    if (!parsed.success || parsed.data.requestId !== payload.requestId || parsed.data.mode !== 'factual') {
+    if (
+      !parsed.success ||
+      parsed.data.requestId !== payload.requestId ||
+      (payload.mode && parsed.data.mode !== payload.mode) ||
+      (payload.workflowContext &&
+        (parsed.data.contextHash !== payload.workflowContext.contextHash ||
+          parsed.data.snapshot.releaseId !== payload.workflowContext.expectedSnapshot.releaseId ||
+          parsed.data.snapshot.epoch !== payload.workflowContext.expectedSnapshot.epoch))
+    ) {
       throw new ApiError('INVALID_RESPONSE', 'The answer response is invalid.', true)
     }
     const knownCitations = new Set(parsed.data.citations.map((citation) => citation.id))
