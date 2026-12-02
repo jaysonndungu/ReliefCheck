@@ -1,6 +1,6 @@
 import type { AddressInfo } from 'node:net'
 import type { Server } from 'node:http'
-import { createApp, type AppDeps } from '../src/app.js'
+import { createApp, type AppDeps } from '../src/application.js'
 
 export type TestServer = { url: string; close: () => Promise<void> }
 

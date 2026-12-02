@@ -6,7 +6,7 @@ import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import { gzipSync } from 'node:zlib'
 import https from 'node:https'
-import { createApp } from '../src/app.js'
+import { createApp } from '../src/application.js'
 import {
   approvedHttps,
   publicAddress,

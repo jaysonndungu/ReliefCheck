@@ -2,9 +2,14 @@
 import { nodeFileTrace } from '@vercel/nft'
 import { fileURLToPath } from 'node:url'
 import { join, dirname, resolve } from 'node:path'
-import { mkdir, copyFile, rm } from 'node:fs/promises'
+import { mkdir, copyFile, rm, writeFile } from 'node:fs/promises'
 const root = fileURLToPath(new URL('../', import.meta.url)),
   target = resolve(root, 'apps/api/.dataset-runtime')
+// Vercel can flatten dist into the function root. Preserve its module scope
+// and ensure automatic output-directory detection chooses the server entry.
+await writeFile(join(root, 'apps/api/dist/package.json'), JSON.stringify({ type: 'module', main: 'index.js' }) + '\n')
+await rm(join(root, 'apps/api/dist/app.js'), { force: true })
+await rm(join(root, 'apps/api/dist/app.js.map'), { force: true })
 if (target !== resolve(root, 'apps/api/.dataset-runtime'))
   throw new Error('Unexpected runtime target')
 const { fileList } = await nodeFileTrace(

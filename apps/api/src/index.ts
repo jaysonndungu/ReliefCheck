@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { createApp } from './app.js'
+import { createApp } from './application.js'
 import { loadConfig } from './config/env.js'
 import { createPool } from './db/pool.js'
 import { createPgRecovery } from './db/recovery.js'

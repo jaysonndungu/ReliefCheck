@@ -9,9 +9,11 @@ import { syntheticPdf } from './synthetic-pdf.mjs'
 
 const root = resolve('.'),
   worker = 'apps/api/dist/services/dataset/parserWorker.js'
-if (JSON.parse(await readFile(join(root,'package.json'),'utf8')).type !== 'module') {
-  throw new Error('Vercel flattens app.js to the workspace root; its package must declare ES modules')
+const outputPackage = JSON.parse(await readFile(join(root,'apps/api/dist/package.json'),'utf8'))
+if (outputPackage.type !== 'module' || outputPackage.main !== 'index.js') {
+  throw new Error('Compiled API must preserve its ES module scope and server entrypoint')
 }
+await stat(join(root,'apps/api/dist/app.js')).then(() => { throw new Error('App factory shadows the server entrypoint') }, error => { if (error.code !== 'ENOENT') throw error })
 const trace = await nodeFileTrace(['apps/api/dist/index.js', worker], {
   base: root,
 })
