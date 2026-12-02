@@ -12,6 +12,8 @@ export const CHAT_PATH = '/chat'
 export const CORPUS_SNAPSHOT_PATH = '/corpus/snapshot'
 export const SOURCES_PATH = '/sources'
 export const APPEALS_REVIEW_PATH = '/appeals/review'
+export const CHANNELS_PATH = '/channels'
+export const CHANNELS_COMPARE_PATH = '/channels/compare'
 
 export const livenessSchema = z.object({ status: z.literal('ok') })
 
@@ -70,6 +72,14 @@ export const chatRequestSchema = z.object({
   question: z.string().trim().min(1).max(2_000),
   mode: chatModeSchema.optional(),
   campaignIds: z.array(z.uuid()).max(4).optional(),
+  workflowContext: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('appeal'), input: z.string().trim().min(1).max(4_000),
+      expectedSnapshot: z.strictObject({ releaseId: z.uuid(), epoch: z.number().int().nonnegative(), asOf: z.iso.datetime({ offset: true }).optional() }),
+      contextHash: z.string().regex(/^[a-f0-9]{64}$/) }),
+    z.strictObject({ kind: z.literal('comparison'), includeHistorical: z.boolean(),
+      expectedSnapshot: z.strictObject({ releaseId: z.uuid(), epoch: z.number().int().nonnegative(), asOf: z.iso.datetime({ offset: true }).optional() }),
+      contextHash: z.string().regex(/^[a-f0-9]{64}$/) }),
+  ]).optional(),
 })
 export type ChatRequest = z.infer<typeof chatRequestSchema>
 
@@ -116,6 +126,10 @@ export const chatResponseSchema = z.object({
   })).max(12),
   citations: z.array(citationSchema).max(6),
   limitations: z.array(z.string().min(1).max(1_000)).max(12),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  validUntil: z.iso.datetime({ offset: true }).nullable().optional(),
+  // Lazy to reuse the deterministic contract declared below, without a second result shape.
+  appealReview: z.lazy(() => appealReviewResponseSchema).optional(),
 }).refine(
   (response) => response.status !== 'insufficient_evidence' || response.claims.length === 0,
   { path: ['claims'], message: 'An insufficient-evidence response cannot contain answer claims' },
@@ -191,8 +205,74 @@ export const appealReviewResponseSchema = z.object({
   result: appealResultSchema,
   targets: z.array(appealTargetSchema).max(10),
   citations: z.array(citationSchema).max(20),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  validUntil: z.iso.datetime({ offset: true }).nullable().optional(),
 })
 export type AppealReviewResponse = z.infer<typeof appealReviewResponseSchema>
+
+/** US14 structured comparison. These records are deterministic registry data; Gemini is not involved. */
+export const comparisonQuerySchema = z.object({
+  disasterId: z.uuid(),
+  needId: z.uuid().optional(),
+  includeHistorical: z.preprocess((value) => value === true || value === 'true', z.boolean()).default(false),
+})
+export type ComparisonQuery = z.infer<typeof comparisonQuerySchema>
+
+export const comparisonRequestSchema = z.object({
+  disasterId: z.uuid(),
+  campaignVersionIds: z.array(z.uuid()).min(2).max(4),
+  includeHistorical: z.boolean().default(false),
+})
+export type ComparisonRequest = z.infer<typeof comparisonRequestSchema>
+
+export const comparisonNeedSchema = z.object({ id: z.uuid(), slug: z.string().min(1).max(100), label: z.string().min(1).max(200) })
+export const comparisonEvidenceSchema = z.object({
+  citationId: z.string().min(1).max(100),
+  fieldKey: z.string().min(1).max(100),
+  locator: z.string().min(1).max(500),
+  excerpt: z.string().min(1).max(12_000),
+  sourceVersionId: z.uuid().optional(),
+  sourceTitle: citationSchema.shape.title.optional(),
+  sourceUrl: publicSourceUrlSchema.nullable().optional(),
+  publicationDate: citationSchema.shape.publicationDate.optional(),
+  sourceReviewedAt: citationSchema.shape.reviewedAt.optional(),
+})
+export const comparisonChannelSchema = z.object({
+  campaignVersionId: z.uuid(),
+  organizationId: z.uuid(),
+  organizationName: z.string().min(1).max(300),
+  campaignName: z.string().min(1).max(500),
+  disasterId: z.uuid(),
+  supportedNeeds: z.array(comparisonNeedSchema).max(20),
+  officialChannelUrl: publicSourceUrlSchema.nullable(),
+  sourceVersionId: z.uuid(),
+  sourceTitle: z.string().min(1).max(500),
+  sourceUrl: publicSourceUrlSchema.nullable(),
+  publicationDate: z.iso.date().nullable(),
+  reviewedAt: z.iso.datetime({ offset: true }),
+  reviewExpiresAt: z.iso.datetime({ offset: true }),
+  current: z.boolean(),
+  effectiveFrom: z.iso.date().nullable().optional(),
+  effectiveUntil: z.iso.date().nullable().optional(),
+  limitations: z.array(z.string().min(1).max(1_000)).max(20),
+  evidence: z.array(comparisonEvidenceSchema).min(1).max(100),
+})
+export type ComparisonChannel = z.infer<typeof comparisonChannelSchema>
+export const comparisonListResponseSchema = z.object({
+  snapshot: snapshotSchema,
+  needs: z.array(comparisonNeedSchema).max(20),
+  channels: z.array(comparisonChannelSchema).max(100),
+})
+export type ComparisonListResponse = z.infer<typeof comparisonListResponseSchema>
+export const comparisonResponseSchema = z.object({
+  requestId: z.uuid(),
+  snapshot: snapshotSchema,
+  channels: z.array(comparisonChannelSchema).min(2).max(4),
+  citations: z.array(citationSchema).max(100),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  validUntil: z.iso.datetime({ offset: true }).nullable().optional(),
+})
+export type ComparisonResponse = z.infer<typeof comparisonResponseSchema>
 
 /**
  * US10 monitoring: GET /admin/metrics (admin only). Aggregates of relief.request_events metadata.

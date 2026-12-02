@@ -9,6 +9,7 @@ import { sourcesRouter } from './routes/sources.js'
 import { appealsRouter } from './routes/appeals.js'
 import { chatRouter } from './routes/chat.js'
 import { recoveryRouter } from './routes/recovery.js'
+import { channelsRouter } from './routes/channels.js'
 import type { RecoveryRepository } from './db/recovery.js'
 import type { SourceEvidenceRepository } from './services/sources/sourceEvidence.js'
 import type { AppealRegistryRepository } from './services/registry/reviewAppeal.js'
@@ -17,6 +18,7 @@ import type { AnswerDeps } from './services/generation/answerQuestion.js'
 import type { RequestTelemetry } from './services/observability/requestTelemetry.js'
 import type { RequestMetricsRepository } from './services/observability/requestMetrics.js'
 import type { RequestLogsRepository } from './services/observability/requestLogs.js'
+import type { ComparisonRepository } from './services/registry/compareChannels.js'
 
 export type AppDeps = {
   recovery?: RecoveryRepository | null
@@ -38,12 +40,15 @@ export type AppDeps = {
   /** US12: safe request metadata repository for the admin usage-log screen. */
   requestLogs?: RequestLogsRepository | null
   approvedSourceHosts?: ReadonlySet<string>
+  /** US14: reviewed campaign registry for deterministic channel filtering/comparison. */
+  comparison?: ComparisonRepository | null
   /** Built web assets directory; the UI is served only when it contains index.html. */
   webDist: string | null
 }
 
 export function createApp(deps: AppDeps): Express {
   const app = express()
+  app.use(express.json({ limit: '32kb' }))
   app.disable('x-powered-by')
   app.set('trust proxy', false)
 
@@ -96,6 +101,7 @@ export function createApp(deps: AppDeps): Express {
     }),
   }, { repository: deps.requestLogs ?? null }, { approvedSourceHosts: deps.approvedSourceHosts ?? new Set() }))
   api.use(recoveryRouter(deps.staffAuth, deps.recovery ?? null))
+  api.use(channelsRouter(deps.comparison ?? null))
   api.use(sourcesRouter(deps.sourceEvidence ?? null))
   api.use(appealsRouter(deps.appealRegistry ?? null))
   api.use(chatRouter(deps.chat ?? null))

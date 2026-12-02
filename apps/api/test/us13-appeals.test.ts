@@ -89,7 +89,7 @@ describe('US13 deterministic registry review', () => {
     assert.equal((await decide('unknown.test', [warning()])).result.status, 'insufficient_evidence')
   })
 
-  it('returns insufficient evidence for expired, retracted, conflicting and ambiguous records', async () => {
+  it('preserves expired/retracted/ambiguous states and prioritizes conflicting published warnings', async () => {
     const expired = await decide('official.test', [campaign({ reviewExpiresAt: '2026-11-01T00:00:00Z' })])
     assert.equal(expired.result.status, 'insufficient_evidence')
     assert.equal(expired.result.historical, true)
@@ -97,7 +97,7 @@ describe('US13 deterministic registry review', () => {
     const retracted = await decide('official.test', [warning({ warningRetracted: true })])
     assert.equal(retracted.result.status, 'insufficient_evidence')
     const conflict = await decide('official.test', [campaign(), warning()])
-    assert.equal(conflict.result.status, 'insufficient_evidence')
+    assert.equal(conflict.result.status, 'published_warning_found')
     assert.equal(conflict.result.conflict, true)
     assert.equal(conflict.targets[0]?.matches.length, 2)
     const ambiguous = await decide('official.test', [campaign(), campaign({ recordVersionId: WARNING })])
@@ -161,7 +161,8 @@ describe('US13 API boundary', () => {
     } finally { await server.close() }
   })
 
-  it('returns a reviewed result and invalidates a changed release', async () => {
+  it('returns a reviewed result and invalidates a changed release', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: new Date(snapshot.asOf) })
     const server = await startServer({ appealRegistry: repository([campaign()]) })
     try {
       const response = await fetch(`${server.url}/api/v1/appeals/review`, { method: 'POST',

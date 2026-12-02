@@ -1,0 +1,10 @@
+.preview-layout { display: contents; }
+
+.preview-flag {
+  margin: 0;
+  padding: 0.35rem 1rem;
+  background: var(--color-unknown-bg);
+  text-align: center;
+  font-size: var(--text-sm);
+  font-weight: 700;
+}

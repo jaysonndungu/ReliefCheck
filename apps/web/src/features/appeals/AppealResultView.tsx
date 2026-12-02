@@ -1,11 +1,7 @@
 import type { AppealReviewResponse, AppealResult } from '@reliefcheck/contracts'
 import { CitationList, CitationReferences } from '../sources/CitationList'
 
-const labels: Record<AppealResult['status'], string> = {
-  documented_official_channel: 'Documented official channel',
-  published_warning_found: 'Published warning found',
-  insufficient_evidence: 'Insufficient evidence',
-}
+import { APPEAL_STATUS_LABELS, EvidenceBadge } from './EvidenceBadge'
 
 function explanation(result: AppealResult): string {
   if (result.reasonCodes.includes('CONFLICTING_RECORDS')) {
@@ -32,13 +28,13 @@ function explanation(result: AppealResult): string {
 export function AppealResultView({ review }: { review: AppealReviewResponse }) {
   return (
     <div className="appeal-results">
-      <p className={`evidence-status status-${review.result.status}`}>{labels[review.result.status]}</p>
+      <EvidenceBadge status={review.result.status} />
       <p>{explanation(review.result)}</p>
       <p className="form-help">Evidence snapshot: {new Date(review.snapshot.asOf).toISOString().slice(0, 10)} UTC</p>
       {review.targets.length ? review.targets.map((target, index) => (
         <section className="appeal-target" key={`${target.targetHost}-${index}`} aria-labelledby={`target-${index}`}>
           <h3 id={`target-${index}`}>Target {index + 1}: {target.targetHost}</h3>
-          {review.targets.length > 1 ? <p><strong>{labels[target.result.status]}.</strong> {explanation(target.result)}</p> : null}
+          {review.targets.length > 1 ? <p><strong>{APPEAL_STATUS_LABELS[target.result.status]}.</strong> {explanation(target.result)}</p> : null}
           {target.matches.length ? target.matches.map((match) => (
             <article className="appeal-match" key={match.recordVersionId}>
               <h4>{match.organizationName ?? match.title}</h4>

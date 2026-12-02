@@ -131,6 +131,7 @@ export function AdminRecoveryPage() {
         {!job ? <p>No recovery jobs yet.</p> : <>
           <p><strong>{job.status === 'ready' ? 'Ready to publish' : job.status}</strong> · {job.completed} / {job.total} passages</p>
           <progress aria-label="Reload progress" value={job.completed} max={job.total} />
+          {job.registryTotal !== undefined && <p>{job.registryCompleted ?? 0} / {job.registryTotal} reviewed registry records retained</p>}
           <p>Source <code>{job.sourceReleaseId}</code><br />Build <code>{job.targetReleaseId}</code></p>
           {job.errorCode && <p role="alert">Reload stopped: {job.errorCode}. Cancel or start a new reload against the current evidence.</p>}
           <div className="recovery-actions">

@@ -36,14 +36,14 @@ export interface RetrievalRepository {
   activeCorpus(): Promise<ActiveCorpus | null>
   /** Exact cosine search: ORDER BY embedding <=> $vector, chunk id. */
   semanticSearch(query: {
-    releaseId: string; disasterId: string; profileId: string; vector: number[]; limit: number
+    releaseId: string; disasterId: string; sourceVersionIds?: string[]; profileId: string; vector: number[]; limit: number
   }): Promise<SemanticHit[]>
   /** websearch_to_tsquery('simple', $question) over the generated search_vector. */
   lexicalSearch(query: {
-    releaseId: string; disasterId: string; question: string; limit: number
+    releaseId: string; disasterId: string; sourceVersionIds?: string[]; question: string; limit: number
   }): Promise<RetrievedChunk[]>
   /** Representative passages for an overview when ranked searches find none. */
-  overviewPassages(query: { releaseId: string; disasterId: string; limit: number }): Promise<RetrievedChunk[]>
+  overviewPassages(query: { releaseId: string; disasterId: string; sourceVersionIds?: string[]; limit: number }): Promise<RetrievedChunk[]>
   /** Re-read just before responding to detect clear/publish during the request. */
   currentSnapshot(): Promise<Snapshot | null>
 }
@@ -90,10 +90,11 @@ export type FusedChunk = RetrievedChunk & {
   cosineSimilarity: number | null
 }
 
-export function isEligibleChunk(chunk: RetrievedChunk, scope: { releaseId: string; disasterId: string }): boolean {
+export function isEligibleChunk(chunk: RetrievedChunk, scope: { releaseId: string; disasterId: string; sourceVersionIds?: string[] }): boolean {
   return chunk.memberReleaseId === scope.releaseId &&
     chunk.disasterId === scope.disasterId &&
     chunk.reviewState === 'approved' &&
+    (scope.sourceVersionIds === undefined || scope.sourceVersionIds.includes(chunk.sourceVersionId)) &&
     chunk.text.trim().length > 0
 }
 
@@ -116,6 +117,7 @@ export function rankEvidence(
     question: string
     releaseId: string
     disasterId: string
+    sourceVersionIds?: string[]
   },
   config: RetrievalConfig = RETRIEVAL_CONFIG,
 ): FusedChunk[] {
