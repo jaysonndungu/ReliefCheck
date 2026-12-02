@@ -1,6 +1,5 @@
 // Always creates a disposable local container. Never reads DATABASE_URL or .env.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { setTimeout } from 'node:timers/promises'
 import pg from 'pg'

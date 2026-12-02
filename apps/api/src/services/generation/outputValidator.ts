@@ -22,10 +22,12 @@ const MARKUP = /<\s*\/?\s*[a-z!][^>]*>|javascript:/iu
 const DONATION_INSTRUCTION =
   /(^|[.!?]\s+)(please\s+)?(donate|send|transfer|wire|give|pay)\b|\b(you should|we recommend|we urge you to|go ahead and)\s+(donate|give|send|transfer|wire|pay)\b/iu
 
-function unsafeText(text: string): string | null {
+function unsafeText(text: string, mode: string): string | null {
   if (LINK.test(text)) return 'raw link'
   if (MARKUP.test(text)) return 'markup'
   if (DONATION_INSTRUCTION.test(text)) return 'donation instruction'
+  if (mode !== 'factual' && /\b(guaranteed|verified safe|safe to donate|definitely legitimate|confirmed fraud)\b/iu.test(text)) return 'unsupported certification'
+  if (mode === 'comparison' && /\b(best charity|most effective|we recommend|ranked first|lowest overhead)\b/iu.test(text)) return 'unsupported ranking'
   return null
 }
 
@@ -45,18 +47,12 @@ export function validateGeneratedAnswer(candidate: unknown, allowedCitationIds: 
     return { ok: false, reason: 'answer without claims' }
   }
   for (const claim of answer.claims) {
-    if (mode !== 'factual' && /\b(guaranteed|verified safe|safe to donate|definitely legitimate|confirmed fraud)\b/iu.test(claim.text)) {
-      return { ok: false, reason: 'unsupported certification' }
-    }
-    if (mode === 'comparison' && /\b(best charity|most effective|we recommend|ranked first|lowest overhead)\b/iu.test(claim.text)) {
-      return { ok: false, reason: 'unsupported ranking' }
-    }
     if (claim.citationIds.some((id) => !allowedCitationIds.has(id))) return { ok: false, reason: 'unknown citation' }
-    const unsafe = unsafeText(claim.text)
+    const unsafe = unsafeText(claim.text,mode)
     if (unsafe) return { ok: false, reason: unsafe }
   }
   for (const limitation of answer.limitations) {
-    const unsafe = unsafeText(limitation)
+    const unsafe = unsafeText(limitation,mode)
     if (unsafe) return { ok: false, reason: unsafe }
   }
   return {

@@ -1,6 +1,5 @@
 import { waitForAbortable } from '../../abortable.js'
 import {
-  chatResponseSchema,
   type ChatRequest,
   type ChatResponse,
   type Citation,
