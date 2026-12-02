@@ -9,6 +9,7 @@ import { createJwtVerifier, createPgStaffRoleRepository } from './middleware/sta
 import { createGeminiClient } from './adapters/gemini/geminiClient.js'
 import { createPgRequestEventSink } from './db/requestEvents.js'
 import { createPgRequestMetrics } from './db/requestMetrics.js'
+import { createPgRequestLogs } from './db/requestLogs.js'
 import { createRequestTelemetry } from './services/observability/requestTelemetry.js'
 
 const config = loadConfig()
@@ -37,6 +38,7 @@ const app = createApp({
   } : null,
   telemetry,
   requestMetrics: pool ? createPgRequestMetrics(pool) : null,
+  requestLogs: pool ? createPgRequestLogs(pool) : null,
   webDist: fileURLToPath(new URL('../../web/dist/', import.meta.url)),
   approvedSourceHosts: config.approvedSourceHosts,
 })
