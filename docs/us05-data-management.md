@@ -78,3 +78,9 @@ No shared database migration, bucket creation, production environment change, or
 5. For a bad publication, use retained-release rollback. For a failed migration or missing database artifacts, restore the verified backup through the operator process into an isolated replacement first, validate membership/embeddings/identity dates, then perform a coordinated cutover. Restoring database rows does not recreate missing Storage originals. Cancel abandoned staging builds; remove unreferenced upload objects only through a separately checked manual procedure.
 
 The worker packaging follows [Vercel’s file tracing guidance](https://vercel.com/kb/guide/how-can-i-use-files-in-serverless-functions) and [service-scoped function configuration](https://vercel.com/docs/services/config-reference). Live migration, private bucket configuration and hosted acceptance remain explicit team follow-up work.
+
+## Completion evidence — December 2, 2026
+
+Integrated main through `338ebed`, preserving US06's PDF/web API adapters and approved-host configuration and US12's logs wiring. Both extraction paths use the pinned PDF.js 6.5.438 dependency; its worker entry is explicit so the retained extraction API also packages correctly. The US05 saved-work screen supersedes the transient pasted-token form.
+
+Validation: production build; 193 API tests; 64 browser component tests; 25 actual PostgreSQL tests plus a populated 0007→0008 upgrade fixture; dataset typechecking; bundle-secret check; isolated text/PDF/HTML package smoke tests; and the US05, US08 and US11 Chromium workflows. The US05 workflow creates and approves sources, a campaign and a warning, restarts the API, resumes a build, publishes explicitly, verifies warning priority and retrieves cited evidence. Heap-heavy parser and jsdom suites were verified separately to avoid competing cold-start filesystem work on Windows. Shared migration, private Storage setup and hosted acceptance remain the rollout follow-up above.

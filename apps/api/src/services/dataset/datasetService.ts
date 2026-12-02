@@ -167,7 +167,7 @@ export class DatasetService {
       if (
         item.metadata &&
         'provenanceUrl' in item.metadata &&
-        item.metadata.provenanceUrl !== url.href
+        (!item.metadata.provenanceUrl || approvedHttps(item.metadata.provenanceUrl).href !== url.href)
       )
         throw new Error('URL_NOT_ALLOWED')
       payload = {

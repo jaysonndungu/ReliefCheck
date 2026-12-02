@@ -599,7 +599,7 @@ test('new webpage fetches can detect updates; unchanged content keeps approval d
     await call('create', {
       kind: 'url',
       metadata: {
-        url: 'https://example.org/page',
+        url: 'https://example.org',
         redirectHosts: ['example.org'],
       },
     }),
@@ -622,7 +622,7 @@ test('new webpage fetches can detect updates; unchanged content keeps approval d
         publicationDate: null,
         disasterIds: [disasters[0]],
         authority: 'primary',
-        provenanceUrl: 'https://example.org/page',
+        provenanceUrl: 'https://example.org',
       },
     }),
   )
