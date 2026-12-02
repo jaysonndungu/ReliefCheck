@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { uploadIngestionFile } from '../features/admin/ingestionApi'
+import { ingestApprovedWebSource, uploadIngestionFile } from '../features/admin/ingestionApi'
 import type { IngestionPreviewResponse } from '@reliefcheck/contracts'
 
 export function AdminIngestionPage() {
@@ -9,6 +9,7 @@ export function AdminIngestionPage() {
   const [disaster, setDisaster] = useState<'valencia-dana' | 'hurricane-melissa'>('valencia-dana')
   const [publisher, setPublisher] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [sourceUrl, setSourceUrl] = useState('')
   const [result, setResult] = useState<IngestionPreviewResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -19,18 +20,21 @@ export function AdminIngestionPage() {
     event.preventDefault()
     setError(null)
     setResult(null)
-    if (!token.trim() || !sourceId.trim() || !title.trim() || !file) {
-      setError('Enter the staff token, source details, and a file.')
+    if (!token.trim() || !sourceId.trim() || !title.trim() || (!file && !sourceUrl.trim()) || (file && sourceUrl.trim())) {
+      setError('Enter the staff token, source details, and exactly one file or approved HTTPS URL.')
       return
     }
     setBusy(true)
     try {
-      setResult(await uploadIngestionFile(token.trim(), {
-        id: sourceId.trim(), title: title.trim(), reference: { kind: 'file', path: file.name },
+      const source = {
+        id: sourceId.trim(), title: title.trim(), reference: file ? { kind: 'file', path: file.name } : { kind: 'web', url: sourceUrl.trim() },
         publisher: publisher.trim() || null, disaster, sourceType: 'background', language: null,
         publicationDate: null, reviewStatus: 'pending', reviewedBy: null, reviewedAt: null,
         notes: 'Uploaded through the staff ingestion screen; review before publication.',
-      }, file))
+      }
+      setResult(file
+        ? await uploadIngestionFile(token.trim(), source, file)
+        : await ingestApprovedWebSource(token.trim(), source))
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'The upload failed.')
     } finally { setBusy(false) }
@@ -47,8 +51,9 @@ export function AdminIngestionPage() {
         <label>Title<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
         <label>Disaster<select value={disaster} onChange={(event) => setDisaster(event.target.value as typeof disaster)}><option value="valencia-dana">Valencia DANA floods</option><option value="hurricane-melissa">Hurricane Melissa</option></select></label>
         <label>Publisher (optional)<input value={publisher} onChange={(event) => setPublisher(event.target.value)} /></label>
-        <label>Authorized document<input type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
-        <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Preparing preview…' : 'Upload for review'}</button>
+        <label>Authorized document<input type="file" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
+        <label>Or approved HTTPS source URL<input type="url" value={sourceUrl} onChange={(event) => setSourceUrl(event.target.value)} placeholder="https://approved.example.org/report" /></label>
+        <button className="button button-primary" type="submit" disabled={busy}>{busy ? 'Preparing preview…' : 'Prepare source for review'}</button>
       </form>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
       {result && <div className="ingestion-result" aria-live="polite"><h2>Preview ready</h2><p><strong>Status:</strong> Awaiting staff review</p><p><strong>Source hash:</strong> <code>{result.contentHash}</code></p><p><strong>Chunks:</strong> {result.chunkCount}</p>{result.flags.length > 0 && <p className="notice">Review flags: {result.flags.join(', ')}</p>}<ol>{result.preview.slice(0, 5).map((chunk) => <li key={chunk.ordinal}><p>{chunk.text}</p></li>)}</ol></div>}
