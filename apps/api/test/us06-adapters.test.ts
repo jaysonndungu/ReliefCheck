@@ -6,19 +6,26 @@ import { fetchApprovedHtml, type WebResponse } from '../src/adapters/webFetch.js
 import { ingestSource } from '../src/adapters/ingestSource.js'
 import { parseSingleFileMultipart } from '../src/adapters/multipart.js'
 
-test('extracts bounded UTF-8 text files with a raw snapshot hash', () => {
+test('extracts bounded UTF-8 text files with a raw snapshot hash', async () => {
   const bytes = new TextEncoder().encode('# Heading\n\nFirst paragraph.\n\nSecond paragraph.')
-  const result = extractTextFile({ sourceId: 'VAL-01', bytes, filename: 'source.md', mimeType: 'text/markdown' })
+  const result = await extractTextFile({ sourceId: 'VAL-01', bytes, filename: 'source.md', mimeType: 'text/markdown' })
   assert.equal(result.sourceId, 'VAL-01')
   assert.equal(result.blocks.length, 3)
   assert.equal(result.blocks[0]?.text, '# Heading')
   assert.match(result.contentHash, /^[a-f0-9]{64}$/u)
 })
 
-test('rejects unsupported or oversized file input', () => {
-  assert.throws(
-    () => extractTextFile({ sourceId: 'x', bytes: new Uint8Array([1]), filename: 'source.pdf', mimeType: 'application/pdf' }),
+test('rejects unsupported or oversized file input', async () => {
+  await assert.rejects(
+    () => extractTextFile({ sourceId: 'x', bytes: new Uint8Array([1]), filename: 'source.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
     (error: unknown) => error instanceof IngestionInputError && error.code === 'UNSUPPORTED_FILE_TYPE',
+  )
+})
+
+test('rejects malformed PDFs without falling back to OCR', async () => {
+  await assert.rejects(
+    () => extractTextFile({ sourceId: 'x', bytes: new TextEncoder().encode('not a pdf'), filename: 'source.pdf', mimeType: 'application/pdf' }),
+    (error: unknown) => error instanceof IngestionInputError && error.code === 'PDF_EXTRACTION_FAILED',
   )
 })
 
@@ -91,8 +98,8 @@ test('parses the source metadata and file fields from a multipart upload', () =>
   assert.equal(parts[1]?.data.toString(), 'Approved source text')
 })
 
-test('reports invalid UTF-8 as an ingestion input error', () => {
-  assert.throws(() => extractTextFile({
+test('reports invalid UTF-8 as an ingestion input error', async () => {
+  await assert.rejects(() => extractTextFile({
     sourceId: 'FILE-01', bytes: Uint8Array.of(0xff), filename: 'file.txt', mimeType: 'text/plain',
   }), (error: unknown) => error instanceof IngestionInputError && error.code === 'INVALID_FILE_ENCODING')
 })

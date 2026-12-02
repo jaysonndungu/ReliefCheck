@@ -37,7 +37,7 @@ export async function ingestSource(snapshot: SourceSnapshot, options: ChunkOptio
       filename: snapshot.filename,
       mimeType: snapshot.mimeType,
     }
-    document = extractTextFile(input)
+    document = await extractTextFile(input)
   } else {
     document = await fetchApprovedHtml({
       approved: { id: source.id, url: source.reference.url, allowedHost: new URL(source.reference.url).hostname },
