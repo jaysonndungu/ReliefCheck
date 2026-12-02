@@ -12,6 +12,8 @@ const hash = (text: string) => createHash('sha256').update(text).digest('hex')
 const bundleSchema = z.strictObject({
   actor: z.uuid(),
   expectedEpoch: z.number().int().nonnegative(),
+  campaignVersionIds: z.array(z.uuid()).max(100).optional(),
+  warningVersionIds: z.array(z.uuid()).max(100).optional(),
   sources: z.array(extractionSchema.extend({
     reviewedCleanedHash: z.string().regex(/^[a-f0-9]{64}$/),
   })).min(2).max(100),
@@ -89,16 +91,30 @@ async function publish(path: string) {
     const client = await pool.connect()
     try {
       await client.query('BEGIN')
+      await client.query('SELECT epoch FROM relief.kb_state WHERE singleton FOR UPDATE')
       const profileId = await insertId(client, `
         INSERT INTO relief.embedding_profiles (provider, model, dimensions, input_format_version)
         VALUES ('gemini', $1, 768, 'title-heading-language-body-v1')
         ON CONFLICT (provider, model, dimensions, input_format_version)
         DO UPDATE SET model = EXCLUDED.model RETURNING id`, [config.gemini.embeddingModel])
+      const membership = async (table: 'release_campaigns' | 'release_warnings', field: string, explicit: string[] | undefined) =>
+        explicit ?? (state.activeReleaseId ? (await client.query(`SELECT ${field} AS id FROM relief.${table} WHERE release_id=$1 ORDER BY ${field}`,[state.activeReleaseId])).rows.map(r=>r.id as string) : [])
+      const campaigns = [...new Set(await membership('release_campaigns','campaign_version_id',bundle.campaignVersionIds))].sort()
+      const warnings = [...new Set(await membership('release_warnings','warning_version_id',bundle.warningVersionIds))].sort()
+      if (campaigns.length+warnings.length>100) throw new Error('Registry release limit exceeded')
+      const registryContent = (await client.query(`
+        SELECT 'campaign' AS kind,c.id,to_jsonb(c) AS version,to_jsonb(o) AS organization,
+          (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM relief.record_evidence e WHERE e.campaign_version_id=c.id) AS evidence,
+          (SELECT jsonb_agg(to_jsonb(n) ORDER BY n.id) FROM relief.campaign_needs cn JOIN relief.needs n ON n.id=cn.need_id WHERE cn.campaign_version_id=c.id) AS needs
+        FROM relief.campaign_versions c JOIN relief.organizations o ON o.id=c.organization_id WHERE c.id=ANY($1::uuid[])
+        UNION ALL SELECT 'warning',w.id,to_jsonb(w),NULL,
+          (SELECT jsonb_agg(to_jsonb(e) ORDER BY e.id) FROM relief.record_evidence e WHERE e.warning_version_id=w.id),NULL
+        FROM relief.warning_versions w WHERE w.id=ANY($2::uuid[]) ORDER BY kind,id`,[campaigns,warnings])).rows
       const releaseId = await insertId(client, `
         INSERT INTO relief.releases (parent_release_id, embedding_profile_id, manifest_hash, created_by)
         VALUES ($1, $2, $3, $4) RETURNING id`,
       [state.activeReleaseId, profileId, hash(JSON.stringify({
-        profileId,
+        profileId, campaigns, warnings, registryContent,
         sources: prepared.map(({ source, preparation }) => ({
           source, content: preparation.sourceContentHash, cleaned: preparation.cleanedHash,
           version: preparation.preprocessingVersion,
@@ -161,6 +177,10 @@ async function publish(path: string) {
             [releaseId, chunkId, versionId, disaster.id])
         }
       }
+      for (const id of campaigns) await client.query('INSERT INTO relief.release_campaigns VALUES($1,$2)',[releaseId,id])
+      for (const id of warnings) await client.query('INSERT INTO relief.release_warnings VALUES($1,$2)',[releaseId,id])
+      const registry = await client.query(`SELECT relief.registry_release_valid($1) AS valid`,[releaseId])
+      if (!registry.rows[0]?.valid) throw new Error('Registry evidence is incomplete in this source release')
       await client.query("UPDATE relief.releases SET status = 'ready' WHERE id = $1", [releaseId])
       await client.query('SELECT relief.publish_corpus($1, $2, $3)', [releaseId, bundle.expectedEpoch, bundle.actor])
       await client.query('COMMIT')

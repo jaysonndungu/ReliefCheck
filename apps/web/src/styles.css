@@ -1021,3 +1021,5 @@ a {
   .question-box { flex-direction: column; }
   .question-box textarea { resize: vertical; }
 }
+
+.explanation-panel { padding: clamp(1rem, 2vw, 1.5rem); margin-block: 1rem; }

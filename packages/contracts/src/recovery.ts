@@ -11,6 +11,8 @@ export const recoveryJobSchema = z.object({
   expectedEpoch: z.number().int().nonnegative(),
   status: z.enum(['building', 'ready', 'failed', 'cancelled', 'published']),
   completed: z.number().int().nonnegative(), total: z.number().int().nonnegative().max(2000),
+  registryCompleted: z.number().int().nonnegative().max(100).optional(),
+  registryTotal: z.number().int().nonnegative().max(100).optional(),
   errorCode: z.string().max(80).nullable(), createdAt: z.iso.datetime({ offset: true }),
 })
 export const recoveryReleaseSchema = z.object({

@@ -87,7 +87,7 @@ const supportedAnswer = () => ({
 const successCases: Array<{ name: string; question: string; deps: AnswerDeps }> = [
   { name: 'supported', question: 'How are scammers impersonating relief charities?', deps: deps({ generate: supportedAnswer }) },
   {
-    name: 'partial', question: 'Is lookalike.test a legitimate charity?',
+    name: 'partial', question: 'What did volunteers report and how many pages existed?',
     deps: deps({ generate: () => ({
       answerability: 'partial',
       claims: [{ text: 'Volunteers reported fake donation pages that used names similar to real charities, including lookalike.test.', citationIds: ['S2'] }],
@@ -121,7 +121,7 @@ const successCases: Array<{ name: string; question: string; deps: AnswerDeps }> 
 const errorCases: Array<{ name: string; status: number; body: unknown; deps: AnswerDeps | null }> = [
   { name: 'error-invalid-input', status: 400, body: { ...request('x'), disasterId: 'not-a-uuid' }, deps: deps({}) },
   { name: 'error-question-too-long', status: 413, body: request('x'.repeat(2_001)), deps: deps({}) },
-  { name: 'error-appeal-review-required', status: 422, body: request('Is https://lookalike.test legitimate?'), deps: deps({}) },
+  { name: 'error-appeal-review-required', status: 503, body: request('Is https://lookalike.test legitimate?'), deps: deps({}) },
   { name: 'error-mode-unavailable', status: 422, body: { ...request('Compare these'), mode: 'comparison' }, deps: deps({}) },
   { name: 'error-chat-unavailable', status: 503, body: request('Any question'), deps: null },
   { name: 'error-corpus-unavailable', status: 503, body: request('Any question'), deps: deps({ corpus: false }) },

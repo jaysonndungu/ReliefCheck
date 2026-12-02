@@ -71,6 +71,14 @@ export const chatRequestSchema = z.object({
   question: z.string().trim().min(1).max(2_000),
   mode: chatModeSchema.optional(),
   campaignIds: z.array(z.uuid()).max(4).optional(),
+  workflowContext: z.discriminatedUnion('kind', [
+    z.strictObject({ kind: z.literal('appeal'), input: z.string().trim().min(1).max(4_000),
+      expectedSnapshot: z.strictObject({ releaseId: z.uuid(), epoch: z.number().int().nonnegative(), asOf: z.iso.datetime({ offset: true }).optional() }),
+      contextHash: z.string().regex(/^[a-f0-9]{64}$/) }),
+    z.strictObject({ kind: z.literal('comparison'), includeHistorical: z.boolean(),
+      expectedSnapshot: z.strictObject({ releaseId: z.uuid(), epoch: z.number().int().nonnegative(), asOf: z.iso.datetime({ offset: true }).optional() }),
+      contextHash: z.string().regex(/^[a-f0-9]{64}$/) }),
+  ]).optional(),
 })
 export type ChatRequest = z.infer<typeof chatRequestSchema>
 
@@ -117,6 +125,10 @@ export const chatResponseSchema = z.object({
   })).max(12),
   citations: z.array(citationSchema).max(6),
   limitations: z.array(z.string().min(1).max(1_000)).max(12),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  validUntil: z.iso.datetime({ offset: true }).nullable().optional(),
+  // Lazy to reuse the deterministic contract declared below, without a second result shape.
+  appealReview: z.lazy(() => appealReviewResponseSchema).optional(),
 }).refine(
   (response) => response.status !== 'insufficient_evidence' || response.claims.length === 0,
   { path: ['claims'], message: 'An insufficient-evidence response cannot contain answer claims' },
@@ -192,6 +204,8 @@ export const appealReviewResponseSchema = z.object({
   result: appealResultSchema,
   targets: z.array(appealTargetSchema).max(10),
   citations: z.array(citationSchema).max(20),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  validUntil: z.iso.datetime({ offset: true }).nullable().optional(),
 })
 export type AppealReviewResponse = z.infer<typeof appealReviewResponseSchema>
 
@@ -216,6 +230,11 @@ export const comparisonEvidenceSchema = z.object({
   fieldKey: z.string().min(1).max(100),
   locator: z.string().min(1).max(500),
   excerpt: z.string().min(1).max(12_000),
+  sourceVersionId: z.uuid().optional(),
+  sourceTitle: citationSchema.shape.title.optional(),
+  sourceUrl: publicSourceUrlSchema.nullable().optional(),
+  publicationDate: citationSchema.shape.publicationDate.optional(),
+  sourceReviewedAt: citationSchema.shape.reviewedAt.optional(),
 })
 export const comparisonChannelSchema = z.object({
   campaignVersionId: z.uuid(),
@@ -232,6 +251,8 @@ export const comparisonChannelSchema = z.object({
   reviewedAt: z.iso.datetime({ offset: true }),
   reviewExpiresAt: z.iso.datetime({ offset: true }),
   current: z.boolean(),
+  effectiveFrom: z.iso.date().nullable().optional(),
+  effectiveUntil: z.iso.date().nullable().optional(),
   limitations: z.array(z.string().min(1).max(1_000)).max(20),
   evidence: z.array(comparisonEvidenceSchema).min(1).max(100),
 })
@@ -247,6 +268,8 @@ export const comparisonResponseSchema = z.object({
   snapshot: snapshotSchema,
   channels: z.array(comparisonChannelSchema).min(2).max(4),
   citations: z.array(citationSchema).max(100),
+  contextHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
+  validUntil: z.iso.datetime({ offset: true }).nullable().optional(),
 })
 export type ComparisonResponse = z.infer<typeof comparisonResponseSchema>
 

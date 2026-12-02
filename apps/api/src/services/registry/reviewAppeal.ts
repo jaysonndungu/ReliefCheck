@@ -1,7 +1,12 @@
 import { isIP } from 'node:net'
+import { campaignCurrent, contextHash, nextTransition, RegistryError } from './context.js'
 import {
-  appealReviewResponseSchema, citationSchema,
-  type AppealMatch, type AppealResult, type AppealReviewRequest, type AppealReviewResponse,
+  appealReviewResponseSchema,
+  citationSchema,
+  type AppealMatch,
+  type AppealResult,
+  type AppealReviewRequest,
+  type AppealReviewResponse,
   type Citation,
 } from '@reliefcheck/contracts'
 
@@ -63,7 +68,7 @@ export function normalizeTarget(raw: string): Target | null {
   }
 }
 
-function extractTargets(input: string): { targets: Target[]; invalid: boolean } {
+export function extractTargets(input: string): { targets: Target[]; invalid: boolean; overflow: boolean } {
   const trimmed = input.trim()
   // Preserve every URL character. Dropping punctuation could turn an unreviewed
   // destination into an exact-URL match for a different reviewed destination.
@@ -73,17 +78,28 @@ function extractTargets(input: string): { targets: Target[]; invalid: boolean } 
   let invalid = false
   for (const candidate of candidates) {
     const target = normalizeTarget(candidate)
-    if (!target) { invalid = true; continue }
+    if (!target) {
+      invalid = true
+      continue
+    }
     if (!targets.some((existing) => existing.canonicalUrl === target.canonicalUrl)) targets.push(target)
   }
-  return { targets: targets.slice(0, 10), invalid: invalid || candidates.length > 10 }
+  return {
+    targets: targets.slice(0, 10),
+    invalid: invalid || candidates.length > 10,
+    overflow: candidates.length > 10,
+  }
 }
 
 function validEvidence(record: ReviewedRegistryRecord, releaseId: string, disasterId: string): Citation[] {
   const found = new Map<string, Citation>()
   for (const item of record.evidence) {
-    if (item.sourceReviewState !== 'approved' || item.memberReleaseId !== releaseId ||
-        !item.sourceDisasterIds.includes(disasterId)) continue
+    if (
+      item.sourceReviewState !== 'approved' ||
+      item.memberReleaseId !== releaseId ||
+      !item.sourceDisasterIds.includes(disasterId)
+    )
+      continue
     const citation = citationSchema.safeParse(item.citation)
     if (citation.success) {
       const existing = found.get(citation.data.id)
@@ -93,28 +109,18 @@ function validEvidence(record: ReviewedRegistryRecord, releaseId: string, disast
       found.set(citation.data.id, citation.data)
     }
   }
-  return [...found.values()].slice(0, 6)
-}
-
-function currentCampaign(record: ReviewedRegistryRecord, now: number): boolean {
-  const expiry = record.reviewExpiresAt ? Date.parse(record.reviewExpiresAt) : NaN
-  const reviewed = Date.parse(record.reviewedAt)
-  if (!Number.isFinite(expiry) || !Number.isFinite(reviewed) || reviewed > now || expiry <= now ||
-      reviewed + 30 * 24 * 60 * 60 * 1_000 <= now) return false
-  if (record.effectiveFrom) {
-    const starts = Date.parse(record.effectiveFrom)
-    if (!Number.isFinite(starts) || starts > now) return false
-  }
-  if (record.effectiveUntil) {
-    const ends = Date.parse(record.effectiveUntil)
-    if (!Number.isFinite(ends) || ends <= now) return false
-  }
-  return true
+  if (found.size > 6) throw new RegistryError('REGISTRY_LIMIT_EXCEEDED')
+  return [...found.values()].sort((a, b) => a.id.localeCompare(b.id))
 }
 
 function matchesTarget(record: ReviewedRegistryRecord, target: Target): boolean {
   const reviewedTarget = normalizeTarget(record.matchValue)
-  if (!reviewedTarget || reviewedTarget.host !== record.normalizedHostname || reviewedTarget.host !== target.host) return false
+  if (
+    !reviewedTarget ||
+    reviewedTarget.host !== record.normalizedHostname ||
+    reviewedTarget.host !== target.host
+  )
+    return false
   if (record.matchScope === 'exact_url' && reviewedTarget.canonicalUrl !== target.canonicalUrl) return false
   if (record.kind === 'campaign') {
     const destination = record.officialChannelUrl && normalizeTarget(record.officialChannelUrl)
@@ -123,14 +129,22 @@ function matchesTarget(record: ReviewedRegistryRecord, target: Target): boolean 
   return true
 }
 
-function result(status: AppealResult['status'], reasons: AppealResult['reasonCodes'], targetHost: string | null,
-  matches: AppealMatch[], conflict = false): AppealResult {
+function result(
+  status: AppealResult['status'],
+  reasons: AppealResult['reasonCodes'],
+  targetHost: string | null,
+  matches: AppealMatch[],
+  conflict = false,
+): AppealResult {
   return {
-    status, reasonCodes: reasons, targetHost,
+    status,
+    reasonCodes: reasons,
+    targetHost,
     scope: matches.length === 1 ? matches[0]!.scope : null,
     matchedRecordIds: matches.map((match) => match.recordVersionId),
     citationIds: [...new Set(matches.flatMap((match) => match.citationIds))],
-    historical: matches.some((match) => match.historical), conflict,
+    historical: matches.some((match) => match.historical),
+    conflict,
   }
 }
 
@@ -138,29 +152,40 @@ export type AppealReviewOutcome =
   | { kind: 'reviewed'; response: AppealReviewResponse }
   | { kind: 'corpus_unavailable' | 'changed' }
 
-export async function reviewAppeal(
-  repository: AppealRegistryRepository,
+export function prepareAppeal(
+  snapshot: Snapshot,
+  records: ReviewedRegistryRecord[],
   request: AppealReviewRequest,
   now = new Date(),
-): Promise<AppealReviewOutcome> {
-  const { snapshot, records } = await repository.lookup(request.disasterId)
-  if (!snapshot) return { kind: 'corpus_unavailable' }
+): AppealReviewResponse {
   const extracted = extractTargets(request.input)
+  if (extracted.overflow) throw new RegistryError('REGISTRY_LIMIT_EXCEEDED')
   const citations = new Map<string, Citation>()
   const targets = extracted.targets.map((target) => {
     const matches: AppealMatch[] = []
-    for (const record of records) {
-      if (record.disasterId !== request.disasterId || record.memberReleaseId !== snapshot.releaseId ||
-          record.reviewState !== 'approved' || !matchesTarget(record, target)) continue
+    for (const record of [...records].sort((a, b) => a.recordVersionId.localeCompare(b.recordVersionId))) {
+      if (
+        record.disasterId !== request.disasterId ||
+        record.memberReleaseId !== snapshot.releaseId ||
+        record.reviewState !== 'approved' ||
+        !matchesTarget(record, target)
+      )
+        continue
       const evidence = validEvidence(record, snapshot.releaseId, request.disasterId)
       if (!evidence.length) continue
-      const historical = record.kind === 'warning' ? record.warningRetracted : !currentCampaign(record, now.getTime())
+      const historical =
+        record.kind === 'warning' ? record.warningRetracted : !campaignCurrent(record, now.getTime())
       const match: AppealMatch = {
-        recordVersionId: record.recordVersionId, kind: record.kind, title: record.title,
-        organizationName: record.organizationName, scope: record.matchScope,
+        recordVersionId: record.recordVersionId,
+        kind: record.kind,
+        title: record.title,
+        organizationName: record.organizationName,
+        scope: record.matchScope,
         officialChannelUrl: record.kind === 'campaign' ? record.officialChannelUrl : null,
-        publicationDate: record.publicationDate, reviewedAt: record.reviewedAt,
-        historical, retracted: record.kind === 'warning' && record.warningRetracted,
+        publicationDate: record.publicationDate,
+        reviewedAt: record.reviewedAt,
+        historical,
+        retracted: record.kind === 'warning' && record.warningRetracted,
         citationIds: evidence.map((item) => item.id),
       }
       matches.push(match)
@@ -176,7 +201,7 @@ export async function reviewAppeal(
     const activeCampaigns = matches.filter((match) => match.kind === 'campaign' && !match.historical)
     let decision: AppealResult
     if (activeWarnings.length && activeCampaigns.length) {
-      decision = result('insufficient_evidence', ['CONFLICTING_RECORDS'], target.host, matches, true)
+      decision = result('published_warning_found', ['CONFLICTING_RECORDS'], target.host, matches, true)
     } else if (activeWarnings.length) {
       decision = result('published_warning_found', ['MATCHED_WARNING'], target.host, matches)
     } else if (activeCampaigns.length === 1) {
@@ -186,25 +211,61 @@ export async function reviewAppeal(
     } else if (matches.some((match) => match.kind === 'campaign')) {
       decision = result('insufficient_evidence', ['EXPIRED_REVIEW', 'HISTORICAL_MATCH'], target.host, matches)
     } else if (matches.some((match) => match.retracted)) {
-      decision = result('insufficient_evidence', ['RETRACTED_WARNING', 'HISTORICAL_MATCH'], target.host, matches)
+      decision = result(
+        'insufficient_evidence',
+        ['RETRACTED_WARNING', 'HISTORICAL_MATCH'],
+        target.host,
+        matches,
+      )
     } else {
       decision = result('insufficient_evidence', ['UNKNOWN_HOST'], target.host, matches)
     }
     return { targetHost: target.host, result: decision, matches }
   })
 
-  const aggregate = targets.length === 1 && !extracted.invalid
-    ? targets[0]!.result
-    : result('insufficient_evidence',
-      targets.length > 1 ? ['MULTIPLE_TARGETS'] : [extracted.invalid ? 'INVALID_TARGET' : 'NO_TARGET'],
-      null, targets.flatMap((target) => target.matches))
+  const aggregate =
+    targets.length === 1 && !extracted.invalid
+      ? targets[0]!.result
+      : result(
+          'insufficient_evidence',
+          targets.length > 1 ? ['MULTIPLE_TARGETS'] : [extracted.invalid ? 'INVALID_TARGET' : 'NO_TARGET'],
+          null,
+          targets.flatMap((target) => target.matches),
+        )
 
-  const current = await repository.currentSnapshot()
-  if (!current || current.releaseId !== snapshot.releaseId || current.epoch !== snapshot.epoch) return { kind: 'changed' }
-  if (citations.size > 20) throw new Error('Reviewed citation limit exceeded')
-  const response = appealReviewResponseSchema.parse({
-    requestId: request.requestId, snapshot, result: aggregate, targets,
-    citations: [...citations.values()],
+  if (
+    citations.size > 20 ||
+    targets.some((t) => t.matches.length > 20) ||
+    aggregate.matchedRecordIds.length > 20
+  ) {
+    throw new RegistryError('REGISTRY_LIMIT_EXCEEDED')
+  }
+  const publicResult = { result: aggregate, targets, citations: [...citations.values()] }
+  return appealReviewResponseSchema.parse({
+    requestId: request.requestId,
+    snapshot,
+    ...publicResult,
+    contextHash: contextHash({ mode: 'appeal_explanation', disasterId: request.disasterId, ...publicResult }),
+    validUntil: nextTransition(
+      records.filter((r) => r.kind === 'campaign' && aggregate.matchedRecordIds.includes(r.recordVersionId)),
+      now.getTime(),
+    ),
   })
+}
+
+export async function reviewAppeal(
+  repository: AppealRegistryRepository,
+  request: AppealReviewRequest,
+  clock: Date | (() => Date) = () => new Date(),
+): Promise<AppealReviewOutcome> {
+  const now = () => (typeof clock === 'function' ? clock() : clock)
+  const { snapshot, records } = await repository.lookup(request.disasterId)
+  if (!snapshot) return { kind: 'corpus_unavailable' }
+  const response = prepareAppeal(snapshot, records, request, now())
+  const current = await repository.currentSnapshot()
+  if (!current || current.releaseId !== snapshot.releaseId || current.epoch !== snapshot.epoch)
+    return { kind: 'changed' }
+  const fresh = prepareAppeal(snapshot, records, request, now())
+  if (fresh.contextHash !== response.contextHash) return { kind: 'changed' }
   return { kind: 'reviewed', response }
 }

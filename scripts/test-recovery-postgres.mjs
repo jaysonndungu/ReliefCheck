@@ -1,9 +1,9 @@
 // Always creates a disposable local container. Never reads DATABASE_URL or .env.
 import { spawnSync } from 'node:child_process'
-import { readFileSync, readdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { setTimeout } from 'node:timers/promises'
 import pg from 'pg'
+import { localMigrations } from './local-migrations.mjs'
 
 const name = `reliefcheck-us11-${randomUUID()}`
 function docker(...args) {
@@ -26,16 +26,18 @@ try {
   }
   if (!ready) throw new Error('Disposable Postgres did not become ready.')
   await pool.query("CREATE ROLE reliefcheck_app LOGIN PASSWORD 'us11-app-local-only'")
-  for (const file of readdirSync('db/migrations').filter(name => name.endsWith('.sql')).sort()) {
-    await pool.query(readFileSync(`db/migrations/${file}`, 'utf8'))
+  for (const migration of localMigrations()) {
+    await pool.query(migration.sql)
   }
   await pool.query(`GRANT USAGE ON SCHEMA relief, extensions TO reliefcheck_app;
     GRANT SELECT ON relief.staff_roles, relief.disasters, relief.active_corpus, relief.published_chunks TO reliefcheck_app;
     CREATE POLICY staff_roles_app_read ON relief.staff_roles FOR SELECT TO reliefcheck_app USING (true);`)
-  const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', 'apps/api/test/us11-recovery.postgres.ts'], {
-    stdio: 'inherit', env: { ...process.env, US11_TEST_DATABASE_URL: url },
-  })
-  process.exitCode = result.status ?? 1
+  for (const file of ['us11-recovery.postgres.ts','us08-registry.postgres.ts']) {
+    const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', `apps/api/test/${file}`], {
+      stdio: 'inherit', env: { ...process.env, US11_TEST_DATABASE_URL: url },
+    })
+    if (result.status !== 0) { process.exitCode=result.status ?? 1; break }
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : 'Recovery database tests failed.')
   process.exitCode = 1
