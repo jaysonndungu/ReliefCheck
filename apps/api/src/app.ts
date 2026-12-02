@@ -39,6 +39,7 @@ export type AppDeps = {
   requestMetrics?: RequestMetricsRepository | null
   /** US12: safe request metadata repository for the admin usage-log screen. */
   requestLogs?: RequestLogsRepository | null
+  approvedSourceHosts?: ReadonlySet<string>
   /** US14: reviewed campaign registry for deterministic channel filtering/comparison. */
   comparison?: ComparisonRepository | null
   /** Built web assets directory; the UI is served only when it contains index.html. */
@@ -98,7 +99,7 @@ export function createApp(deps: AppDeps): Express {
       processStartedAt: deps.telemetry?.processStartedAt ?? processStartedAt,
       droppedEvents: deps.telemetry?.droppedEvents() ?? 0,
     }),
-  }, { repository: deps.requestLogs ?? null }))
+  }, { repository: deps.requestLogs ?? null }, { approvedSourceHosts: deps.approvedSourceHosts ?? new Set() }))
   api.use(recoveryRouter(deps.staffAuth, deps.recovery ?? null))
   api.use(channelsRouter(deps.comparison ?? null))
   api.use(sourcesRouter(deps.sourceEvidence ?? null))

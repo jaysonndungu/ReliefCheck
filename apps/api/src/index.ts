@@ -38,6 +38,7 @@ const app = createApp({
   telemetry,
   requestMetrics: pool ? createPgRequestMetrics(pool) : null,
   webDist: fileURLToPath(new URL('../../web/dist/', import.meta.url)),
+  approvedSourceHosts: config.approvedSourceHosts,
 })
 
 if (!config.database) console.log('DATABASE_URL not set: readiness will report DATABASE_UNCONFIGURED and requests are not recorded.')

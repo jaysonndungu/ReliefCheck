@@ -19,6 +19,7 @@ const envSchema = z.object({
   GEMINI_API_KEY: optionalString,
   GEMINI_GENERATION_MODEL: optionalString,
   GEMINI_EMBEDDING_MODEL: optionalString,
+  APPROVED_SOURCE_HOSTS: optionalString,
 })
 
 export type GeminiConfig = { apiKey: string; generationModel: string; embeddingModel: string }
@@ -29,6 +30,7 @@ export type ServerConfig = {
   staffAuth: { issuer: string; jwksUrl: URL; audience: string } | null
   /** null when no key is set: chat degrades to excerpts and makes no provider calls. */
   gemini: GeminiConfig | null
+  approvedSourceHosts: ReadonlySet<string>
 }
 
 /**
@@ -72,6 +74,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   return {
     port: values.PORT,
     gemini,
+    approvedSourceHosts: new Set((values.APPROVED_SOURCE_HOSTS ?? '').split(',').map((host) => host.trim().toLowerCase().replace(/\.$/u, '')).filter(Boolean)),
     database: values.DATABASE_URL
       ? { url: values.DATABASE_URL, caCert: values.DATABASE_CA_CERT }
       : null,

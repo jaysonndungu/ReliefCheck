@@ -1,6 +1,6 @@
 import express, { Router } from 'express'
 import {
-  ADMIN_ME_PATH, ADMIN_METRICS_PATH, ADMIN_LOGS_PATH, ADMIN_INGESTIONS_FILE_PATH,
+  ADMIN_ME_PATH, ADMIN_METRICS_PATH, ADMIN_LOGS_PATH, ADMIN_INGESTIONS_FILE_PATH, ADMIN_INGESTIONS_WEB_PATH,
   adminMeSchema, adminMetricsQuerySchema, adminLogsQuerySchema, ingestionPreviewResponseSchema,
   type StaffRole, type IngestionPreviewResponse,
 } from '@reliefcheck/contracts'
@@ -34,10 +34,26 @@ export type AdminLogsDeps = {
   now?: () => Date
 }
 
+export type AdminIngestionDeps = {
+  approvedSourceHosts: ReadonlySet<string>
+}
+
+function previewPreparedSource(result: Awaited<ReturnType<typeof ingestSource>>): IngestionPreviewResponse {
+  return ingestionPreviewResponseSchema.parse({
+    sourceId: result.document.sourceId, status: 'awaiting_review', contentHash: result.document.contentHash,
+    title: result.document.title, chunkCount: result.chunks.length, needsReview: result.preparation.needsReview,
+    flags: result.preparation.flags, adapterWarnings: result.preparation.adapterWarnings,
+    preview: result.chunks.slice(0, 2000).map((chunk) => ({
+      ordinal: chunk.ordinal, text: chunk.text, page: chunk.page, heading: chunk.heading,
+    })),
+  })
+}
+
 export function adminRouter(
   staffAuth: StaffAuthDeps | null,
   metrics: AdminMetricsDeps | null = null,
   logs: AdminLogsDeps | null = null,
+  ingestion: AdminIngestionDeps = { approvedSourceHosts: new Set() },
 ): Router {
   const router = Router()
 
@@ -81,19 +97,7 @@ export function adminRouter(
           filename: filePart.filename ?? 'upload.txt',
           mimeType: filePart.contentType ?? 'application/octet-stream',
         })
-        const body: IngestionPreviewResponse = ingestionPreviewResponseSchema.parse({
-          sourceId: result.document.sourceId,
-          status: 'awaiting_review',
-          contentHash: result.document.contentHash,
-          title: result.document.title,
-          chunkCount: result.chunks.length,
-          needsReview: result.preparation.needsReview,
-          flags: result.preparation.flags,
-          adapterWarnings: result.preparation.adapterWarnings,
-          preview: result.chunks.slice(0, 2000).map((chunk) => ({
-            ordinal: chunk.ordinal, text: chunk.text, page: chunk.page, heading: chunk.heading,
-          })),
-        })
+        const body = previewPreparedSource(result)
         response.status(202).json(body)
       } catch (error) {
         if (error instanceof IngestionInputError) {
@@ -105,6 +109,33 @@ export function adminRouter(
           return
         }
         sendError(response, 503, 'INGESTION_UNAVAILABLE', 'The upload could not be prepared right now.', true)
+      }
+    },
+  )
+
+  router.post(
+    ADMIN_INGESTIONS_WEB_PATH,
+    requireStaff(staffAuth),
+    express.json({ limit: '32kb' }),
+    async (request, response) => {
+      try {
+        const parsedSource = sourceRecordSchema.safeParse(request.body?.source)
+        if (!parsedSource.success || parsedSource.data.reference.kind !== 'web') {
+          throw new IngestionInputError('INVALID_SOURCE_METADATA', 'Web ingestion requires a valid web source record.')
+        }
+        const url = new URL(parsedSource.data.reference.url)
+        const host = url.hostname.toLowerCase().replace(/\.$/u, '')
+        if (!ingestion.approvedSourceHosts.has(host)) {
+          throw new IngestionInputError('SOURCE_HOST_NOT_APPROVED', 'The source hostname is not on the server approved-host manifest.')
+        }
+        const result = await ingestSource({ source: parsedSource.data })
+        response.status(202).json(previewPreparedSource(result))
+      } catch (error) {
+        if (error instanceof IngestionInputError) {
+          sendError(response, 422, error.code, error.message, false)
+          return
+        }
+        sendError(response, 503, 'INGESTION_UNAVAILABLE', 'The web source could not be prepared right now.', true)
       }
     },
   )

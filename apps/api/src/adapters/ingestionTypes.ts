@@ -28,6 +28,7 @@ export type ApprovedSource = {
 export const MAX_SOURCE_BYTES = 2 * 1024 * 1024
 export const MAX_EXTRACTED_CHARS = 100_000
 export const MAX_REDIRECTS = 3
+export const MAX_PDF_PAGES = 30
 
 export class IngestionInputError extends Error {
   readonly code: string
