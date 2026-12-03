@@ -1,10 +1,16 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { adminMetricsResponseSchema, type AdminMetricsResponse } from '@reliefcheck/contracts'
 import { MetricsDashboard, formatMs } from '../src/features/admin/MetricsDashboard'
 import { previewMetrics } from '../src/features/admin/previewMetrics'
 import { AdminPerformancePage } from '../src/pages/AdminPerformancePage'
+import { StaffSessionContext, type StaffSession } from '../src/features/admin/StaffSession'
+
+const session: StaffSession = { staff: null, token: null, configured: true, signIn: async () => {}, signOut: async () => {} }
+function page(path = '/admin/performance', value = session) {
+  return <StaffSessionContext.Provider value={value}><MemoryRouter initialEntries={[path]}><AdminPerformancePage /></MemoryRouter></StaffSessionContext.Provider>
+}
 
 // Clearly synthetic fixture.
 const DISASTER = '11111111-1111-4111-8111-111111111111'
@@ -25,7 +31,7 @@ function metrics(overrides: Partial<AdminMetricsResponse> = {}): AdminMetricsRes
   })
 }
 
-afterEach(cleanup)
+afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('US10 metrics dashboard', () => {
   it('shows real failure counts with their denominator', () => {
@@ -69,13 +75,13 @@ describe('US10 metrics dashboard', () => {
 
 describe('US10 performance page', () => {
   it('does not show any numbers without an admin session or preview', () => {
-    render(<MemoryRouter initialEntries={['/admin/performance']}><AdminPerformancePage /></MemoryRouter>)
+    render(page())
     expect(screen.getByText(/Staff sign-in required/)).toBeTruthy()
     expect(screen.queryByText('Total requests')).toBeNull()
   })
 
   it('labels the dev-only preview as synthetic', async () => {
-    render(<MemoryRouter initialEntries={['/admin/performance?preview=1']}><AdminPerformancePage /></MemoryRouter>)
+    render(page('/admin/performance?preview=1'))
     expect(screen.getByText(/Synthetic preview data, not real traffic/)).toBeTruthy()
     expect(await screen.findByText('Total requests')).toBeTruthy()
   })
@@ -83,5 +89,28 @@ describe('US10 performance page', () => {
   it('keeps the preview fixture contract-valid', () => {
     const now = new Date('2026-11-25T12:00:00Z')
     expect(() => adminMetricsResponseSchema.parse(previewMetrics({ from: new Date('2026-11-24T12:00:00Z'), to: now }, now))).not.toThrow()
+  })
+
+  it('loads real metrics with the current admin token and clears them on sign-out', async () => {
+    const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+      expect((init.headers as Record<string,string>).Authorization).toBe('Bearer synthetic-admin')
+      if (String(url).includes('/admin/operations')) return Response.json({}, { status: 503 })
+      return Response.json(metrics())
+    })
+    vi.stubGlobal('fetch', fetcher)
+    const admin: StaffSession = { ...session, token: 'synthetic-admin', staff: { userId: DISASTER, role: 'admin', capabilities: ['metrics'] } }
+    const view = render(page('/admin/performance', admin))
+    expect(await screen.findByText('Total requests')).toBeTruthy()
+    fireEvent.change(screen.getByLabelText('Time window'), { target: { value: '1h' } })
+    expect(await screen.findByText('Total requests')).toBeTruthy()
+    view.rerender(page())
+    expect(screen.queryByText('Total requests')).toBeNull()
+  })
+
+  it('denies developers without requesting metrics', () => {
+    const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher)
+    render(page('/admin/performance', { ...session, token: 'developer', staff: { userId: DISASTER, role: 'developer', capabilities: [] } }))
+    expect(screen.getByRole('alert').textContent).toContain('limited to administrators')
+    expect(fetcher).not.toHaveBeenCalled()
   })
 })

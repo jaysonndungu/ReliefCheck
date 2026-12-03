@@ -9,7 +9,7 @@ test('cancelled Gemini requests keep their slots until the underlying SDK calls 
   t.mock.method(globalThis, 'fetch', () => new Promise<Response>(resolve => { pending.push(resolve) }))
   const { embedder } = createGeminiClient({
     apiKey: 'synthetic-test-key', generationModel: 'synthetic-generation', embeddingModel: 'synthetic-embedding',
-  })
+  }, { reserve: async () => 'synthetic-reservation', release: async () => {}, cooldown: async () => {} })
   const controllers = [new AbortController(), new AbortController()]
   const calls = controllers.map(({ signal }) => embedder.embedQuery('test question', signal))
   try {
@@ -34,4 +34,21 @@ test('cancelled Gemini requests keep their slots until the underlying SDK calls 
     for (const resolve of pending) resolve(Response.json({}))
     await Promise.allSettled(calls)
   }
+})
+
+test('Gemini 429 honors Retry-After and RetryInfo without hidden SDK retries', async t => {
+  let attempts=0, released=0
+  const cooldowns:Array<[string,number]>=[]
+  t.mock.method(globalThis,'fetch',async()=>{
+    attempts++
+    return Response.json({error:{code:429,details:[{'@type':'type.googleapis.com/google.rpc.RetryInfo',retryDelay:'180s'}]}},{status:429,headers:{'retry-after':'240'}})
+  })
+  const client=createGeminiClient({apiKey:'synthetic',generationModel:'test-generation',embeddingModel:'test-embedding'},{
+    reserve:async()=> 'synthetic-reservation',
+    release:async()=>{released++},
+    cooldown:async(model,seconds)=>{cooldowns.push([model,seconds])},
+  })
+  await assert.rejects(client.embedder.embedQuery('synthetic',new AbortController().signal),error=>error instanceof ProviderError&&error.failure==='quota'&&error.retryAfterSeconds===240)
+  assert.equal(attempts,1);assert.equal(released,1)
+  assert.deepEqual(cooldowns,[['test-embedding',240]])
 })

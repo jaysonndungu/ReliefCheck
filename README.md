@@ -40,4 +40,6 @@ npm run api:test      # API tests (node:test)
 npm run check:bundle  # fails if a secret reaches apps/web/dist (run after build)
 ```
 
-Deployment uses `render.yaml`, one free Render web service. [docs/runbook.md](docs/runbook.md) covers Supabase setup, the migration in `db/migrations/`, staff accounts and post-deploy checks. Gemini provider verification is follow-on work described in the design. The local starter doesn't access external providers or serve sample evidence.
+The active deployment uses the web/API services in `vercel.json` and Supabase. `render.yaml` remains an alternative blueprint. [The operations handoff](docs/remaining-stories-handoff.md) records current setup, migrations, validation and acceptance gaps. [The hosting runbook](docs/runbook.md) retains the original setup procedure. Local startup without credentials shows unavailable evidence states and does not substitute sample evidence.
+
+Staff administrators can view Performance, Usage logs, Dataset and Recovery from the website. Provider calls require verified quota configuration and database-backed admission. See [evaluation instructions](evals/README.md) before running measured accuracy evaluation.

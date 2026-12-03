@@ -27,6 +27,7 @@ function fixture(state: RecoveryState, post?: (path: string, data: Record<string
   const fetchMock = vi.fn(async (path: string, options?: RequestInit) => {
     expect((options?.headers as Record<string, string>).Authorization).toBe('Bearer memory-only-token')
     if (options?.method === 'POST') return post!(path, JSON.parse(String(options.body)))
+    if (path.includes('/admin/operations')) return Response.json({ lastMaintenanceAt:null,overdue:true,databaseBytes:12000000,storageBytes:0,capacityWarning:false,capacityBlocked:false,activeProviderCalls:0,quotas:[],cooldowns:[] })
     if (path.includes('/releases')) return Response.json({ releases: [{ id: RELEASE, status: 'published',
       createdAt: '2026-11-29T12:00:00Z', manifestHash: 'a'.repeat(64), sourceCount: 2, chunkCount: 120, eligible: true }], nextCursor: null })
     return Response.json(state)
@@ -101,7 +102,7 @@ describe('US11 recovery website', () => {
     await screen.findByText('Ready to publish', {}, { timeout: 4000 })
     expect(fetchMock.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(3)
     // Two initial reads and two final reads; no redundant reads between batches.
-    expect(fetchMock.mock.calls.filter(([, options]) => options?.method === 'GET')).toHaveLength(4)
+    expect(fetchMock.mock.calls.filter(([path, options]) => options?.method === 'GET' && !path.includes('/admin/operations'))).toHaveLength(4)
   })
 
   it('retries an uncertain mutation with its original request ID', async () => {

@@ -4,6 +4,7 @@ import { recoveryStateSchema, recoveryReleasesSchema, recoveryResultSchema, type
 import { useStaffSession } from '../features/admin/StaffSession'
 import { adminRequest } from '../features/admin/adminApi'
 import { ApiError } from '../lib/api'
+import { OperationsPanel } from '../features/admin/OperationsPanel'
 
 type Pending = { path: string; body: Record<string, unknown> }
 export function AdminRecoveryPage() {
@@ -94,6 +95,7 @@ export function AdminRecoveryPage() {
   return <section className="recovery-page" aria-labelledby="recovery-title">
     <p className="eyebrow">Administrator tools</p>
     <h1 id="recovery-title" ref={title} tabIndex={-1}>Knowledge-base recovery</h1>
+    {state ? <OperationsPanel token={token} archiveEpoch={state.epoch} onArchived={refresh} /> : null}
     <p className="lead">Restore reviewed evidence while preserving source versions and their original review dates.</p>
     <nav aria-label="Administrator"><Link to="/admin/logs">Usage logs</Link> · <Link to="/admin/performance">Performance</Link></nav>
     {error && <p role="alert" className="notice">{error}</p>}

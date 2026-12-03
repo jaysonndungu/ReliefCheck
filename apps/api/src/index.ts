@@ -13,15 +13,22 @@ import { createPgRequestLogs } from './db/requestLogs.js'
 import { createRequestTelemetry } from './services/observability/requestTelemetry.js'
 import { DatasetService, createPgDataset } from './services/dataset/datasetService.js'
 import { createSnapshotStorage } from './services/dataset/storage.js'
+import { createPgOperations, createProviderAdmission } from './services/operations.js'
 
 const config = loadConfig()
 const pool = config.database ? createPool(config.database) : null
-const gemini = config.gemini ? createGeminiClient(config.gemini) : null
+const operations = pool ? createPgOperations(pool) : null
+const providerAdmission = operations && config.quotas ? createProviderAdmission(operations, config.quotas) : null
+const gemini = config.gemini && providerAdmission ? createGeminiClient(config.gemini, providerAdmission) : null
 const corpus = pool ? createPublishedCorpus(pool) : null
 const telemetry = pool ? createRequestTelemetry(createPgRequestEventSink(pool)) : null
 
 const app = createApp({
-  dataset: pool ? new DatasetService(createPgDataset(pool),createSnapshotStorage(process.env),gemini?.embedDocument ?? null) : null,
+  operations,
+  admission: { secret: config.sessionSecret, trustClientIp: config.trustedProxies.length > 0 },
+  publicOrigin: config.publicOrigin,
+  trustedProxies: config.trustedProxies,
+  dataset: pool ? new DatasetService(createPgDataset(pool),createSnapshotStorage(process.env),gemini?.embedDocument ?? null, undefined, operations) : null,
   recovery: pool ? createPgRecovery(pool) : null,
   readiness: pool ? createPgReadinessProbe(pool) : null,
   staffAuth:
@@ -48,6 +55,7 @@ const app = createApp({
 
 if (!config.database) console.log('DATABASE_URL not set: readiness will report DATABASE_UNCONFIGURED and requests are not recorded.')
 if (!config.gemini) console.log('GEMINI_API_KEY not set: chat will return excerpts only, with no generated answers.')
+if (config.gemini && !providerAdmission) console.log('Provider calls disabled: configure database-backed admission and all six verified quota limits.')
 if (!config.staffAuth) console.log('Supabase Auth not configured: staff routes return 503 AUTH_UNCONFIGURED.')
 
 const server = app.listen(config.port, () => {

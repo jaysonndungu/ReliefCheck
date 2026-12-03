@@ -24,6 +24,7 @@ test('staff login, clear, reload/resume, explicit publish, rollback, and memory-
     if (path === '/admin/me') return route.fulfill({ json: { userId: admin, role: 'admin', capabilities: ['kb_recovery'] } })
     expect(request.headers().authorization).toMatch(/^Bearer /)
     if (request.method() === 'GET') {
+      if (path === '/admin/operations') return route.fulfill({ json: { lastMaintenanceAt:null,overdue:true,databaseBytes:12000000,storageBytes:0,capacityWarning:false,capacityBlocked:false,activeProviderCalls:0,quotas:[],cooldowns:[] } })
       if (path === '/admin/kb') return route.fulfill({ json: state })
       if (path === '/admin/releases') return route.fulfill({ json: { releases: [original, ...(state.jobs.some(job => job.status === 'published') ? [rebuilt] : [])].map(id => ({
         id, status: id === state.activeReleaseId ? 'published' : 'retired', createdAt: '2026-11-29T12:00:00Z',

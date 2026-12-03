@@ -3,6 +3,7 @@ import type { AdminLogEntry } from '@reliefcheck/contracts'
 import type { RequestLogsRepository } from '../services/observability/requestLogs.js'
 
 type Queryable = Pick<pg.Pool, 'query'>
+type LogRow = Omit<AdminLogEntry, 'occurredAt'> & { occurredAt: Date | string }
 
 const SAFE_COLUMNS = `request_id AS "requestId", occurred_at AS "occurredAt", endpoint, method,
   status_code AS "statusCode", error_code AS "errorCode", latency_ms AS "latencyMs",
@@ -26,14 +27,17 @@ export function createPgRequestLogs(pool: Queryable): RequestLogsRepository {
         predicates.push(`(occurred_at, request_id) < ($${values.length - 1}, $${values.length})`)
       }
       values.push(limit + 1)
-      const { rows } = await pool.query<AdminLogEntry>(
+      const { rows } = await pool.query<LogRow>(
         `SELECT ${SAFE_COLUMNS} FROM relief.request_events
          WHERE ${predicates.join(' AND ')}
          ORDER BY occurred_at DESC, request_id DESC
          LIMIT $${values.length}`,
         values,
       )
-      return { entries: rows.slice(0, limit), hasMore: rows.length > limit }
+      return {
+        entries: rows.slice(0, limit).map(row => ({ ...row, occurredAt: new Date(row.occurredAt).toISOString() })),
+        hasMore: rows.length > limit,
+      }
     },
     async deleteBefore(cutoff, limit) {
       const { rowCount } = await pool.query(

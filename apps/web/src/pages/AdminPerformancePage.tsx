@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import type { AdminMetricsResponse } from '@reliefcheck/contracts'
 import { MetricsDashboard } from '../features/admin/MetricsDashboard'
+import { useStaffSession } from '../features/admin/StaffSession'
+import { fetchAdminMetrics } from '../features/admin/adminApi'
+import { OperationsPanel } from '../features/admin/OperationsPanel'
 
 const WINDOWS = [
   { value: '1h', label: 'Last hour', hours: 1 },
@@ -18,14 +21,34 @@ type Preview = { metrics: AdminMetricsResponse; disasterNames: Record<string, st
 
 /**
  * US10 Performance section of the admin website (ai.md §12).
- * Real metrics require an admin session; staff sign-in is the next slice of work.
+ * Real metrics use the verified, in-memory administrator session.
  * In local development `?preview=1` renders clearly labeled synthetic data.
  */
 export function AdminPerformancePage() {
   const [searchParams] = useSearchParams()
   const [windowValue, setWindowValue] = useState<WindowValue>('24h')
   const [preview, setPreview] = useState<Preview | null>(null)
+  const { staff, token } = useStaffSession()
+  const [loaded, setLoaded] = useState<{ token: string; metrics: AdminMetricsResponse } | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [refresh, setRefresh] = useState(0)
   const previewRequested = PREVIEW_AVAILABLE && searchParams.get('preview') === '1'
+  const authorized = staff?.role === 'admin' && !!token
+
+  useEffect(() => {
+    setLoaded(null); setError(null); setLoading(false)
+    if (previewRequested || !token || staff?.role !== 'admin') return
+    const controller = new AbortController()
+    const now = new Date()
+    const hours = WINDOWS.find(option => option.value === windowValue)!.hours
+    setLoading(true)
+    void fetchAdminMetrics(token, { from: new Date(now.getTime() - hours * 3_600_000), to: now }, controller.signal)
+      .then(metrics => { if (!controller.signal.aborted) setLoaded({ token, metrics }) })
+      .catch((reason: unknown) => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Metrics could not be loaded.') })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [previewRequested, token, staff?.role, windowValue, refresh])
 
   useEffect(() => {
     document.title = 'Performance · Admin · ReliefCheck'
@@ -63,22 +86,29 @@ export function AdminPerformancePage() {
         </p>
       ) : null}
 
-      {previewRequested ? (
+      {previewRequested || authorized ? (
       <div className="metrics-controls">
         <label htmlFor="metrics-window">Time window</label>
         <select id="metrics-window" value={windowValue} onChange={(event) => setWindowValue(event.target.value as WindowValue)}>
           {WINDOWS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
+        {!previewRequested ? <button className="button" type="button" disabled={loading} onClick={() => setRefresh(value => value + 1)}>Refresh metrics</button> : null}
       </div>
       ) : null}
 
       {previewRequested ? (
         preview ? <MetricsDashboard metrics={preview.metrics} disasterNames={preview.disasterNames} />
           : <p aria-live="polite">Loading preview…</p>
-      ) : (
+      ) : authorized ? (
+        <>
+          <OperationsPanel token={token!} />
+          {loading ? <p role="status">Loading metrics…</p> : null}
+          {error ? <div className="notice notice-error" role="alert"><p>{error}</p><button className="button" onClick={() => setRefresh(value => value + 1)}>Retry metrics</button></div> : null}
+          {loaded?.token === token && !error ? <MetricsDashboard metrics={loaded.metrics} disasterNames={{}} /> : null}
+        </>
+      ) : staff ? <p className="notice notice-error" role="alert">This page is limited to administrators.</p> : (
         <div className="notice">
-          <p><strong>Staff sign-in required.</strong> Real metrics are shown only to signed-in admins.
-            The admin sign-in screen is not built yet, so this page cannot load real data.</p>
+          <p><strong>Staff sign-in required.</strong> <a href="/staff/login">Sign in</a> with an administrator account to view real metrics.</p>
           {PREVIEW_AVAILABLE ? (
             <p><a href="?preview=1">Open the synthetic layout preview</a> (local development only).</p>
           ) : null}

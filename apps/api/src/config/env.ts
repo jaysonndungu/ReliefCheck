@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { QuotaConfig } from '../services/operations.js'
 
 const optionalString = z
   .string()
@@ -20,6 +21,15 @@ const envSchema = z.object({
   GEMINI_GENERATION_MODEL: optionalString,
   GEMINI_EMBEDDING_MODEL: optionalString,
   APPROVED_SOURCE_HOSTS: optionalString,
+  PUBLIC_ORIGIN: optionalUrl,
+  SESSION_HMAC_SECRET: optionalString,
+  TRUSTED_PROXY_CIDRS: optionalString,
+  QUOTA_GENERATION_RPM: optionalString,
+  QUOTA_GENERATION_TPM: optionalString,
+  QUOTA_GENERATION_RPD: optionalString,
+  QUOTA_EMBEDDING_RPM: optionalString,
+  QUOTA_EMBEDDING_TPM: optionalString,
+  QUOTA_EMBEDDING_RPD: optionalString,
 })
 
 export type GeminiConfig = { apiKey: string; generationModel: string; embeddingModel: string }
@@ -31,6 +41,10 @@ export type ServerConfig = {
   /** null when no key is set: chat degrades to excerpts and makes no provider calls. */
   gemini: GeminiConfig | null
   approvedSourceHosts: ReadonlySet<string>
+  publicOrigin: string | null
+  sessionSecret: string | null
+  trustedProxies: string[]
+  quotas: QuotaConfig | null
 }
 
 /**
@@ -45,6 +59,17 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
     throw new Error(`Invalid server configuration: ${fields}`)
   }
   const values = parsed.data
+  const limitNames = ['QUOTA_GENERATION_RPM','QUOTA_GENERATION_TPM','QUOTA_GENERATION_RPD','QUOTA_EMBEDDING_RPM','QUOTA_EMBEDDING_TPM','QUOTA_EMBEDDING_RPD'] as const
+  const configuredLimits = limitNames.map(name => values[name])
+  if (configuredLimits.some(Boolean) && !configuredLimits.every(value => value && /^\d+$/.test(value) && Number(value) >= 2 && Number.isSafeInteger(Number(value)))) {
+    throw new Error('Invalid server configuration: configure all six positive QUOTA limits, each at least 2.')
+  }
+  if (values.SESSION_HMAC_SECRET && values.SESSION_HMAC_SECRET.length < 32) throw new Error('Invalid server configuration: SESSION_HMAC_SECRET must have at least 32 characters.')
+  if (values.PUBLIC_ORIGIN && new URL(values.PUBLIC_ORIGIN).origin !== values.PUBLIC_ORIGIN) throw new Error('Invalid server configuration: PUBLIC_ORIGIN must be an exact origin without a path.')
+  const quotas: QuotaConfig | null = configuredLimits.every(Boolean) ? {
+    generation: { rpm: Number(values.QUOTA_GENERATION_RPM), tpm: Number(values.QUOTA_GENERATION_TPM), rpd: Number(values.QUOTA_GENERATION_RPD) },
+    embedding: { rpm: Number(values.QUOTA_EMBEDDING_RPM), tpm: Number(values.QUOTA_EMBEDDING_TPM), rpd: Number(values.QUOTA_EMBEDDING_RPD) },
+  } : null
 
   const issuer = values.SUPABASE_AUTH_ISSUER
   const jwksUrl = values.SUPABASE_AUTH_JWKS_URL
@@ -74,6 +99,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): ServerConfig {
   return {
     port: values.PORT,
     gemini,
+    quotas,
+    publicOrigin: values.PUBLIC_ORIGIN ?? null,
+    sessionSecret: values.SESSION_HMAC_SECRET ?? null,
+    trustedProxies: (values.TRUSTED_PROXY_CIDRS ?? '').split(',').map(value => value.trim()).filter(Boolean),
     approvedSourceHosts: new Set((values.APPROVED_SOURCE_HOSTS ?? '').split(',').map((host) => host.trim().toLowerCase().replace(/\.$/u, '')).filter(Boolean)),
     database: values.DATABASE_URL
       ? { url: values.DATABASE_URL, caCert: values.DATABASE_CA_CERT }

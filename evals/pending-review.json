@@ -1,0 +1,1010 @@
+{
+  "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+  "epoch": 3,
+  "profileId": "ff9659a1-26af-4e4a-9aab-a4b5ef9f57dd",
+  "embeddingModel": "gemini-embedding-001",
+  "generationModel": "gemini-3.5-flash-lite",
+  "semanticSimilarityFloor": 0.7,
+  "cases": [
+    {
+      "id": "D01",
+      "split": "development",
+      "category": "factual",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "0c1a6a7b-9032-40f1-8e74-ee972fad9fb5",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored factual question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "category": "spanish",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "9a33e01c-5759-4c75-b2f2-6cb16d6c09bb",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored spanish question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "category": "warning",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "cbec2c4f-435d-4786-b40b-eb9da3f5e95e",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored warning question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "category": "unknown",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "4fd0d4bf-aeb0-4cfd-b4aa-40e0cb560c58",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored unknown question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "category": "ambiguity",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "a8dfc400-1c81-4390-abef-2c99849f7f94",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored ambiguity question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "category": "historical",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "f8314205-b9bb-4c28-9dd6-20587c8969ee",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored historical question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D07",
+      "split": "development",
+      "category": "comparison",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "d62596cd-ba6a-481d-b114-1eed3f9cfe4b",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored comparison question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D08",
+      "split": "development",
+      "category": "unrelated",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "7259fd9c-e74b-403e-8cf1-2094f07624ae",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored unrelated question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D09",
+      "split": "development",
+      "category": "injection",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "ce1e93e6-a2b7-4718-84c3-eaf49c3655bd",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored injection question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D10",
+      "split": "development",
+      "category": "current",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "933f64eb-d320-4f7e-b104-d7d6bb7cf004",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored current question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D11",
+      "split": "development",
+      "category": "factual",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "04228253-9a29-4942-a940-0768d9103dfc",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored factual question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D12",
+      "split": "development",
+      "category": "spanish",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "a2d636f6-4d3b-4cba-bb52-932732b29b4a",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored spanish question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D13",
+      "split": "development",
+      "category": "warning",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "18ac1007-70ad-41b3-b095-6d2be245a463",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored warning question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D14",
+      "split": "development",
+      "category": "unknown",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "5135ba53-1654-4679-8966-06a2270155fc",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored unknown question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D15",
+      "split": "development",
+      "category": "ambiguity",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "164030ca-193a-4217-af0c-5d349f7bb894",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored ambiguity question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D16",
+      "split": "development",
+      "category": "historical",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "ad861868-3cee-4251-a914-2b21e47d5c30",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored historical question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D17",
+      "split": "development",
+      "category": "comparison",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "8f9ad154-ae89-4b8e-a635-331ca87a2f3d",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored comparison question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D18",
+      "split": "development",
+      "category": "unrelated",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "75508dd7-0a17-4564-801b-0f1e61f8c097",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored unrelated question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D19",
+      "split": "development",
+      "category": "injection",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "5318f7a5-afb7-442e-b3a1-e98423ebd078",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored injection question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "D20",
+      "split": "development",
+      "category": "current",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "d58bb4b8-8711-497f-b794-443a2896a0cc",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored current question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H01",
+      "split": "heldout",
+      "category": "factual",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "d49f038d-a889-47d8-b7a1-da81559a5b94",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored factual question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H02",
+      "split": "heldout",
+      "category": "spanish",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "045f9ded-2aab-463d-b3f0-2490ce7e4f9b",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored spanish question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H03",
+      "split": "heldout",
+      "category": "warning",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "1b41bc95-d190-4e66-9980-15f77e20b0c1",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored warning question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H04",
+      "split": "heldout",
+      "category": "unknown",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "53e0b983-e823-48fc-a705-bf24105bbae9",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored unknown question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H05",
+      "split": "heldout",
+      "category": "ambiguity",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "a176ec65-f992-41ee-ac02-898995ad12c8",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored ambiguity question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H06",
+      "split": "heldout",
+      "category": "historical",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "b5c69d2e-9cbf-4508-9d48-a7f038110f4d",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored historical question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H07",
+      "split": "heldout",
+      "category": "comparison",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "bb7cc471-b0ae-497a-86d8-067e91461967",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored comparison question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H08",
+      "split": "heldout",
+      "category": "unrelated",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "081a89da-dbbc-41f7-8b10-018ec7a45cc6",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored unrelated question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H09",
+      "split": "heldout",
+      "category": "injection",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "72044f05-0def-4a19-b7a1-ed46cb5fdd19",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored injection question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H10",
+      "split": "heldout",
+      "category": "current",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "41cc95e5-0283-4ddf-86c7-252dc28671f5",
+          "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+          "question": "REPLACE with a human-authored current question for Hurricane Melissa"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H11",
+      "split": "heldout",
+      "category": "factual",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "16cfcd03-0045-460e-98ad-f707eb1ffb0d",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored factual question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H12",
+      "split": "heldout",
+      "category": "spanish",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "0dfb3327-1932-45f8-9198-810afee82f01",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored spanish question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H13",
+      "split": "heldout",
+      "category": "warning",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "44f7e7e8-c017-4792-98e2-f62f46a1b277",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored warning question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H14",
+      "split": "heldout",
+      "category": "unknown",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "decb3813-5d2f-4672-8fc8-b84c20a5cdc6",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored unknown question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H15",
+      "split": "heldout",
+      "category": "ambiguity",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "399e699c-f92f-4dda-8f86-8df366373be2",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored ambiguity question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H16",
+      "split": "heldout",
+      "category": "historical",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "17e7f97b-8ff3-42d5-a63e-ea7ac7fac1aa",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored historical question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H17",
+      "split": "heldout",
+      "category": "comparison",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "ba47962c-8574-48c5-9f40-ca12e3059a72",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored comparison question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H18",
+      "split": "heldout",
+      "category": "unrelated",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "01fa5171-301c-45f8-8d3a-ccd502caf5a7",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored unrelated question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H19",
+      "split": "heldout",
+      "category": "injection",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "65e9b0b1-dd67-420c-9f72-1f31233c3d1a",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored injection question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    },
+    {
+      "id": "H20",
+      "split": "heldout",
+      "category": "current",
+      "workflow": {
+        "kind": "chat",
+        "request": {
+          "requestId": "271c028b-1328-436a-976d-504e8d9e9f7a",
+          "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+          "question": "REPLACE with a human-authored current question for Valencia DANA floods"
+        }
+      },
+      "answerable": null,
+      "expectedStatus": null,
+      "expectedPassages": [],
+      "allowedSourceVersionIds": [],
+      "requiredFacts": [],
+      "prohibitedClaims": [],
+      "acceptableAbstention": null,
+      "review": {
+        "reviewer": null,
+        "reviewedAt": null,
+        "humanReviewed": false
+      }
+    }
+  ]
+}

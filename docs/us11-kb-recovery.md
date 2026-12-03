@@ -4,7 +4,7 @@ Administrators can unpublish reviewed evidence, reconstruct a retained release i
 
 ## Integration and configuration
 
-This slice adds shared recovery schemas in `packages/contracts` and migration `0005_kb_recovery.sql`. Migrations 0003 and 0004 are already used by US10/US12. Jayson coordinates migration numbering and review; Alex coordinates the public Auth configuration and hosting. The migration has not been applied to the shared database by this change.
+Recovery schemas are in `packages/contracts`; migration 0005 was applied during the December 2 rollout. Migrations 0009–0011 add operational maintenance, explicit release archiving and bounded request-key storage. Jayson coordinates migrations; Alex coordinates Auth and hosting. Current rollout and acceptance evidence are in the [operations handoff](remaining-stories-handoff.md).
 
 After review, apply migration 0005 as the migration owner, not as the request-handler role. It creates durable recovery jobs, mutation receipts, and safe audit records; guards evidence belonging to retained complete releases against mutation; and adds a constrained `SECURITY DEFINER` command gateway with a fixed search path. The migration owner must be a trusted non-login owner or the existing trusted migration role. The application role must never own these functions or be permitted to replace them.
 
@@ -49,7 +49,7 @@ Completing reload marks the build **Ready to publish**. Publication validates ag
 
 Rollback only activates a complete previously published/retired release, revalidates it, advances the epoch, and records publication/audit history. It does not change evidence dates or declare old records current. US13/US14 remain responsible for their runtime eligibility rules when those integrations are available.
 
-One unfinished recovery build (building or ready) is allowed. Failed or cancelled builds release that slot. No automatic garbage collection, retained-release pruning, or scheduled audit deletion is introduced. The screen lists all retained releases with pagination. Recovery audits/receipts are metadata only and must be maintained through a separately reviewed bounded retention procedure; no automated retention is claimed.
+One unfinished recovery build is allowed; failed/cancelled builds release the slot. Administrators can now type `ARCHIVE` to archive up to five excess releases per action. The operation locks publication state, keeps two complete releases, protects active recovery references and observes a two-minute grace interval. It preserves source records, review dates, original files and publication history; archived headers remain visible and cannot be reloaded. Each action can also delete up to 500 unused embeddings whose profile/chunk is no longer required by a release or current draft. Logs uses bounded manual retention batches for 14-day request logs and 90-day safe audit records. The UI reports last maintenance and overdue status. No scheduled deletion or automatic Storage-object deletion is claimed.
 
 ## Tests and screenshots
 

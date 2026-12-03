@@ -6,6 +6,16 @@
       "framework": "vite",
       "buildCommand": "npm run build --workspace @reliefcheck/contracts && npm run build --workspace @reliefcheck/web && npm run check:bundle",
       "outputDirectory": "apps/web/dist",
+      "headers": [
+        {
+          "source": "/(.*)",
+          "headers": [
+            { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" },
+            { "key": "X-Content-Type-Options", "value": "nosniff" },
+            { "key": "Referrer-Policy", "value": "no-referrer" }
+          ]
+        }
+      ],
       "rewrites": [
         {
           "source": "/staff/login",
@@ -37,6 +47,10 @@
         },
         {
           "source": "/admin/performance",
+          "destination": "/index.html"
+        },
+        {
+          "source": "/admin/logs",
           "destination": "/index.html"
         },
         {

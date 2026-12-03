@@ -35,7 +35,7 @@ try {
   await pool.query(`GRANT USAGE ON SCHEMA relief, extensions TO reliefcheck_app;
     GRANT SELECT ON relief.staff_roles, relief.disasters, relief.active_corpus, relief.published_chunks TO reliefcheck_app;
     CREATE POLICY staff_roles_app_read ON relief.staff_roles FOR SELECT TO reliefcheck_app USING (true);`)
-  for (const file of ['us11-recovery.postgres.ts','us08-registry.postgres.ts','us05-dataset.postgres.ts']) {
+  for (const file of ['us11-recovery.postgres.ts','us08-registry.postgres.ts','us05-dataset.postgres.ts','operations.postgres.ts']) {
     const result = spawnSync(process.execPath, ['--import', 'tsx', '--test', `apps/api/test/${file}`], {
       stdio: 'inherit', env: { ...process.env, US11_TEST_DATABASE_URL: url },
     })

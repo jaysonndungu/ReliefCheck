@@ -9,6 +9,7 @@ import { loadConfig } from '../../config/env.js'
 import { createPool } from '../../db/pool.js'
 import { extractionSchema } from './extractionSchema.js'
 import { preprocessDocument } from './preprocess.js'
+import { createPgOperations, createProviderAdmission } from '../operations.js'
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex')
 const bundleSchema = z.strictObject({
@@ -434,15 +435,19 @@ async function publish(path: string) {
   if (
     !config.database ||
     !config.gemini ||
+    !config.quotas ||
     config.gemini.embeddingModel !== 'gemini-embedding-001'
   )
     throw new Error('Set operator database and supported Gemini profile')
   const pool = createPool(config.database)
   try {
+    const operations=createPgOperations(pool)
+    const capacity=await operations.command('capacity',null) as {capacityBlocked:boolean}
+    if(capacity.capacityBlocked) throw new Error('DATASET_CAPACITY')
     await publishReviewedBundle(
       raw,
       pool,
-      createGeminiClient(config.gemini),
+      createGeminiClient(config.gemini,createProviderAdmission(operations,config.quotas!)),
       config.gemini.embeddingModel,
     )
   } finally {

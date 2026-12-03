@@ -60,7 +60,7 @@ export const RETRIEVAL_CONFIG = {
   minLexicalTermOverlap: 2,
 } as const
 
-export type RetrievalConfig = typeof RETRIEVAL_CONFIG
+export type RetrievalConfig = { [Key in keyof typeof RETRIEVAL_CONFIG]: number }
 
 // Small English/Spanish function-word list; lexical overlap must come from content terms.
 const STOPWORDS = new Set([

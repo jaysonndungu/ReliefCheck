@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express'
+import { providerContext } from '../operations.js'
 import {
   ADMIN_METRICS_PATH, LIVENESS_PATH, READINESS_PATH,
   type ChatResponse, type RequestOutcome,
@@ -182,7 +183,8 @@ export function createRequestTelemetry(sink: RequestEventSink, options: RequestT
   function middleware(request: Request, response: Response, next: NextFunction) {
     const started = performance.now()
     const occurredAt = now()
-    const state: TelemetryLocals = { annotation: {}, stages: {} }
+    const usage: Record<string, number> = {}
+    const state: TelemetryLocals = { annotation: { providerUsage: usage }, stages: {} }
     response.locals[LOCALS_KEY] = state
     let recorded = false
 
@@ -218,7 +220,7 @@ export function createRequestTelemetry(sink: RequestEventSink, options: RequestT
 
     response.once('finish', () => record(false))
     response.once('close', () => record(!response.writableFinished))
-    next()
+    providerContext.run({ usage }, next)
   }
 
   return {

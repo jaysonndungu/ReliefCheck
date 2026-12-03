@@ -3,13 +3,14 @@ import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import type { Server } from 'node:http'
 import pg from 'pg'
-import { createApp } from '../apps/api/src/app.js'
+import { createApp } from '../apps/api/src/application.js'
 import {
   createPgDataset,
   DatasetService,
 } from '../apps/api/src/services/dataset/datasetService.js'
 import { createPublishedCorpus } from '../apps/api/src/db/publishedCorpus.js'
 import { createPgRecovery } from '../apps/api/src/db/recovery.js'
+import { createPgOperations } from '../apps/api/src/services/operations.js'
 import type { SnapshotStorage } from '../apps/api/src/services/dataset/storage.js'
 // @ts-expect-error local runner helper is JavaScript
 import { localMigrations } from '../scripts/local-migrations.mjs'
@@ -24,6 +25,7 @@ const storage: SnapshotStorage = {
   },
   async put(k, b) {
     snapshots.set(k, b)
+    await pool.query('INSERT INTO storage.objects(name,metadata) VALUES($1,$2) ON CONFLICT(name) DO UPDATE SET metadata=excluded.metadata',[k,JSON.stringify({size:b.length})])
   },
   async get(k) {
     const b = snapshots.get(k)
@@ -65,6 +67,7 @@ test.beforeAll(async () => {
     "CREATE ROLE reliefcheck_app LOGIN PASSWORD 'us05-browser-only'",
   )
   for (const migration of localMigrations()) await pool.query(migration.sql)
+  await pool.query('CREATE SCHEMA storage; CREATE TABLE storage.objects(name text PRIMARY KEY,metadata jsonb NOT NULL)')
   await pool.query(`GRANT USAGE ON SCHEMA relief,extensions TO reliefcheck_app;
     GRANT SELECT ON relief.staff_roles,relief.disasters,relief.active_corpus,relief.published_chunks TO reliefcheck_app;
     CREATE POLICY staff_roles_app_read ON relief.staff_roles FOR SELECT TO reliefcheck_app USING(true);`)
@@ -81,6 +84,8 @@ async function startApi() {
   const corpus = createPublishedCorpus(appPool)
   // Fixture-only Auth/provider/Storage; actual HTTP, restricted SQL, parser, publication and retrieval.
   const app = createApp({
+    publicOrigin: 'http://127.0.0.1:5183',
+    operations: createPgOperations(appPool),
     readiness: null,
     staffAuth: {
       async verifyToken() {
@@ -96,7 +101,7 @@ async function startApi() {
     dataset: new DatasetService(createPgDataset(appPool), storage, async () => [
       1,
       ...Array(767).fill(0),
-    ]),
+    ],undefined,createPgOperations(appPool)),
     recovery: createPgRecovery(appPool),
     listDisasters: corpus.listDisasters,
     sourceEvidence: corpus.sourceEvidence,

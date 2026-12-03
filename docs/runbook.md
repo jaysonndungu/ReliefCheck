@@ -1,8 +1,8 @@
 # ReliefCheck hosting runbook (US01)
 
-This runbook covers hosted access: one free Render web service with Supabase Free for the database and staff auth. Every account stays on its free plan. Don't enter a credit card, start a paid trial or enable add-ons (ai.md §1 invariant 9). Alex coordinates deployment and config (ai.md §15.3).
+The active application uses the Vercel web/API services in `vercel.json` and Supabase for data, private snapshots and staff Auth. Read the [operations handoff](remaining-stories-handoff.md) for configuration, migrations through 0012, deployment checks and remaining acceptance work. Every account stays on its free plan. Alex coordinates deployment and Jayson coordinates migrations.
 
-Status as of November 6, 2026: no Render or Supabase project exists yet. Steps 1–6 have not been run.
+The steps below preserve the original Render bootstrap procedure as an alternative. Do not recreate the existing Supabase project or overwrite its reviewed corpus. The December 2 and December 3 rollout records supersede the original unconfigured-project status.
 
 ## 1. Supabase project
 

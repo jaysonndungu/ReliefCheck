@@ -10,6 +10,8 @@ import { approvedHttps, fetchApprovedPage } from './safeFetch.js'
 import { EXTRACTOR_VERSION, extractSnapshot, sha256 } from './extract.js'
 import { PREPROCESSING_VERSION } from '../ingestion/preprocess.js'
 import { validateRegistryDraft } from '../registry/validateDraft.js'
+import type { OperationsRepository } from '../operations.js'
+import { ProviderError } from '../generation/provider.js'
 
 export interface DatasetRepository {
   available(): Promise<boolean>
@@ -46,6 +48,7 @@ export class DatasetService {
     readonly storage: SnapshotStorage | null,
     readonly embed: DocumentEmbedder | null,
     readonly fetchPage = fetchApprovedPage,
+    readonly operations: OperationsRepository | null = null,
   ) {}
   async capabilities(actor: string) {
     const schema = await this.repository.available()
@@ -84,6 +87,10 @@ export class DatasetService {
       })
       if (replay) return replay
       data = { ...data, clientHash }
+    }
+    if (operation === 'build' && this.operations) {
+      const capacity = await this.operations.command('capacity', null) as { capacityBlocked: boolean }
+      if (capacity.capacityBlocked) throw new Error('DATASET_CAPACITY')
     }
     if (operation === 'review' && data.decision === 'approve') {
       const item = datasetItemSchema.parse(
@@ -328,7 +335,7 @@ export class DatasetService {
         embeddings,
       })
     } catch (error) {
-      const safe =
+      const safe = error instanceof ProviderError ? 'EMBEDDING_UNAVAILABLE' :
         error instanceof Error && /^[A-Z_]{3,50}$/.test(error.message)
           ? error.message
           : 'DEPENDENCY_UNAVAILABLE'
@@ -345,7 +352,7 @@ export class DatasetService {
         embeddings,
         errorCode: safe,
         retryable,
-        retryAt: retryable ? new Date(Date.now() + 60_000).toISOString() : null,
+        retryAt: retryable ? new Date(Date.now() + (error instanceof ProviderError ? error.retryAfterSeconds ?? 60 : 60) * 1000).toISOString() : null,
       })
     }
   }

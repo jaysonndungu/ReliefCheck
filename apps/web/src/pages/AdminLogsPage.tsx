@@ -4,6 +4,7 @@ import type { AdminLogEntry, AdminLogsResponse } from '@reliefcheck/contracts'
 import { LogTable } from '../features/admin/LogTable'
 import { fetchAdminLogs } from '../features/admin/adminApi'
 import { useStaffSession } from '../features/admin/StaffSession'
+import { OperationsPanel } from '../features/admin/OperationsPanel'
 
 const PREVIEW_AVAILABLE = import.meta.env.DEV
 function previewLogs(now: Date): AdminLogsResponse {
@@ -46,7 +47,8 @@ export function AdminLogsPage() {
     <section aria-labelledby="page-title" className="admin-page">
       <p className="eyebrow">Admin</p>
       <h1 id="page-title">Usage logs</h1>
-      <p className="lead">Safe request metadata retained for 14 days. Raw user text and credentials are never logged.</p>
+      <p className="lead">Safe request metadata with a 14-day retention policy. Check maintenance status below. Raw user text and credentials are never logged.</p>
+      {!preview && staff?.role === 'admin' && token ? <OperationsPanel token={token} maintenance /> : null}
       {preview ? <p className="notice notice-preview" role="note"><strong>Synthetic preview data, not real traffic.</strong> This local-only preview contains invented request metadata.</p> : null}
       {!preview && !staff ? (
         <div className="notice">

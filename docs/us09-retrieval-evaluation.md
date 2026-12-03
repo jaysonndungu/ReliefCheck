@@ -1,6 +1,6 @@
 # US09 retrieval evaluation
 
-Status: blocked on access to a fixed reviewed release. This checkout has no configured application database. The questions below are candidates based on the draft source inventory, not gold labels or evidence of publication. No live Gemini calls, accuracy measurements, or threshold changes were made.
+The evaluation harness is implemented; measured acceptance remains open. A December 3 read confirmed an active release at epoch 3 with four reviewed sources and six passages, but no published campaign or warning records. The questions below remain draft source leads. `evals/pending-review.json` contains 40 unreviewed templates bound to that release, including broader workflow categories. Neither file is a reviewed answer key. No new live inference, measured accuracy, or threshold tuning is claimed. See [run instructions](../evals/README.md) and the [current handoff](remaining-stories-handoff.md).
 
 ## Label and run
 

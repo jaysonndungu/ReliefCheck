@@ -30,6 +30,8 @@
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
     "check": "npm run api:test && npm run web:test && npm run check:bundle",
     "dataset:registry": "node --env-file-if-exists=.env --import tsx apps/api/src/services/registry/importCli.ts",
+    "eval": "node --env-file-if-exists=.env --import tsx apps/api/src/services/evaluation/cli.ts",
+    "acceptance:smoke": "node scripts/acceptance-smoke.mjs",
     "dataset:e2e": "playwright test --config playwright.dataset.config.ts",
     "check:dataset-package": "node scripts/check-dataset-package.mjs"
   },

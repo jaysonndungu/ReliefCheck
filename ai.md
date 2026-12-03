@@ -64,6 +64,10 @@ All browser application data goes through the Node API. Browser access to Supaba
 
 Application tables live in a private `relief` schema not exposed through the Supabase Data API. Revoke `PUBLIC`, `anon`, and `authenticated` table/function access and set equivalent default privileges for future objects. Grant only required table operations to the server role. RLS is defense in depth, not a replacement for server checks; do not assume service-role credentials obey RLS. Storage service credentials stay on the server; the bucket has no public read/write policies. Staff JWTs never confer raw database access.
 
+### Current deployment
+
+The existing deployment uses the Vercel web/API services in `vercel.json`, preserving same-origin `/api/v1`, Express, shared contracts and Supabase. The original Render blueprint remains an alternative. The remaining-story completion work keeps this deployment; it does not create another paid service or migrate hosting. Current operations and acceptance evidence are in `docs/remaining-stories-handoff.md`.
+
 ### Cost and availability decisions
 
 Render documents free-service sleep after 15 idle minutes, ephemeral local disk and 750 free instance hours per workspace per month. Its free Postgres expires; do not use it for durable application data. Supabase currently lists 500 MB database and 1 GB storage for Free, with inactivity pausing. These make a demo feasible, not an always-on production service [R1–R2].

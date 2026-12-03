@@ -21,7 +21,7 @@
 9. Validate the output with a strict Zod schema. Unknown citation IDs, uncited claims, scheme URLs, markdown links, HTML and donation instructions are rejected. On provider failure or invalid output, return `extractive_fallback`: the exact excerpts with no claims, and never a second generation call.
 10. Re-read the snapshot. If the release or epoch changed, return 409 `KB_CHANGED`.
 
-Questions that contain a link return 422 `APPEAL_REVIEW_REQUIRED`. A non-factual mode or `campaignIds` returns 422 `MODE_UNAVAILABLE` until US08 adds the router.
+US08 now routes links and legitimacy questions through deterministic appeal review and validates comparison workflow context before explanation. Factual, appeal-explanation and comparison prompt modes share the generation boundary; see the US08 handoff.
 
 ## Integration points
 
@@ -43,10 +43,10 @@ The fixtures are produced by the real pipeline. `apps/api/test/us03-chat-fixture
 ## Known limitations
 
 - `semanticSimilarityFloor = 0.7` is an **untuned initial value**. Tune it on the US09 development set, freeze it, then measure on held-out cases.
-- The provider concurrency cap (2) and the 429 cooldown are process-local. Durable quota admission (`quota_buckets`), per-session rate limits and request-key deduplication (ai.md §10) are not implemented.
-- Current-channel questions do not yet read the structured registry for eligibility. Answers come from reviewed prose with source dates.
+- Durable PostgreSQL reservations, shared concurrency/cooldown, signed-session admission, trusted-proxy IP HMAC limits and request-key deduplication are implemented in migrations 0009–0011. Calls fail closed without all six configured quota limits; ingestion shares the budget at lower priority. Adjacent counter windows are summed conservatively, so admission can resume later than a vendor reset. The SDK performs one attempt per reservation and preserves returned RetryInfo delays.
+- US08 constrains current-channel retrieval to eligible reviewed campaign/source membership. An empty registry cannot establish current eligibility.
 - Validation is structural. It cannot prove that a claim follows from its citation; US09 human review measures that.
-- Request telemetry (`request_events`) is not emitted; that coordination belongs to US10/US12.
+- Request telemetry records safe metadata and actual available provider usage. It does not record prompt text or submitted URLs. Admin Performance and Logs read real persisted data; see the operations handoff.
 
 ## Checks
 

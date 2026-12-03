@@ -69,7 +69,7 @@ const guidance: Record<string, string> = {
   REGISTRY_TARGET_INVALID:
     'Check the reviewed destination, scope, future expiry, and date range. Shared platforms require exact URLs.',
   DATASET_CAPACITY:
-    'A build needs 2–100 source versions, no more than 100 registry versions, and at most 2,000 passage memberships.',
+    'Check operational storage capacity and usage availability. A build also needs 2–100 sources, at most 100 registry versions, and at most 2,000 passages.',
   ARTIFACT_UNAVAILABLE:
     'The original or extracted artifact is unavailable. Re-upload the source or use retained text where explicitly shown.',
   URL_NOT_APPROVED:

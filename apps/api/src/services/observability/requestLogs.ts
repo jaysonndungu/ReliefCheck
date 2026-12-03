@@ -28,7 +28,7 @@ export function decodeLogCursor(value: string): LogCursor | null {
     const candidate = parsed as { occurredAt?: unknown; requestId?: unknown }
     if (typeof candidate.occurredAt !== 'string' || typeof candidate.requestId !== 'string') return null
     const occurredAt = new Date(candidate.occurredAt)
-    if (!Number.isFinite(occurredAt.getTime()) || !/^[0-9a-f-]{36}$/iu.test(candidate.requestId)) return null
+    if (!Number.isFinite(occurredAt.getTime()) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(candidate.requestId)) return null
     return { occurredAt, requestId: candidate.requestId }
   } catch {
     return null

@@ -21,8 +21,16 @@ import type { RequestTelemetry } from './services/observability/requestTelemetry
 import type { RequestMetricsRepository } from './services/observability/requestMetrics.js'
 import type { RequestLogsRepository } from './services/observability/requestLogs.js'
 import type { ComparisonRepository } from './services/registry/compareChannels.js'
+import { operationsRouter } from './routes/operations.js'
+import type { OperationsRepository } from './services/operations.js'
+import { publicAdmission } from './middleware/publicAdmission.js'
+import { browserSecurity } from './middleware/browserSecurity.js'
 
 export type AppDeps = {
+  operations?: OperationsRepository | null
+  admission?: { secret: string | null; trustClientIp: boolean }
+  publicOrigin?: string | null
+  trustedProxies?: string[]
   dataset?: DatasetService | null
   recovery?: RecoveryRepository | null
   listDisasters?: (() => Promise<DisastersResponse>) | null
@@ -54,6 +62,7 @@ export function createApp(deps: AppDeps): Express {
   app.use(express.json({ limit: '32kb' }))
   app.disable('x-powered-by')
   app.set('trust proxy', false)
+  if (deps.trustedProxies?.length) app.set('trust proxy', deps.trustedProxies)
 
   app.use((_request, response, next) => {
     response.setHeader('X-Content-Type-Options', 'nosniff')
@@ -62,10 +71,13 @@ export function createApp(deps: AppDeps): Express {
     next()
   })
   app.use(requestId)
+  app.use(browserSecurity(deps.publicOrigin ?? null))
 
   const processStartedAt = new Date()
   const api = express.Router()
   if (deps.telemetry) api.use(deps.telemetry.middleware)
+  if (deps.admission) api.use(publicAdmission(deps.operations ?? null, deps.admission.secret, deps.admission.trustClientIp, deps.publicOrigin?.startsWith('https:')))
+  api.use(operationsRouter(deps.staffAuth, deps.operations ?? null))
   api.use(healthRouter(deps.readiness))
   api.get(CORPUS_SNAPSHOT_PATH, async (_request, response) => {
     response.setHeader('Cache-Control', 'no-store')

@@ -16,7 +16,7 @@ export const recoveryJobSchema = z.object({
   errorCode: z.string().max(80).nullable(), createdAt: z.iso.datetime({ offset: true }),
 })
 export const recoveryReleaseSchema = z.object({
-  id: z.uuid(), status: z.enum(['building', 'ready', 'published', 'retired', 'failed']),
+  id: z.uuid(), status: z.enum(['building', 'ready', 'published', 'retired', 'failed', 'archived']),
   createdAt: z.iso.datetime({ offset: true }), manifestHash: z.string().length(64),
   sourceCount: z.number().int().nonnegative(), chunkCount: z.number().int().nonnegative(),
   eligible: z.boolean(),
