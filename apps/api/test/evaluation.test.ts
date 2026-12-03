@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { passageRecall,evaluationCaseSchema } from '../src/services/evaluation/evaluate.js'
+import { readFile } from 'node:fs/promises'
+import { passageRecall,evaluationCaseSchema,evaluationSetSchema,aiEvaluationSetSchema } from '../src/services/evaluation/evaluate.js'
 const source='11111111-1111-4111-8111-111111111111'
 test('Recall@6 counts exact reviewed passages once, with the correct denominator',()=>{
  const result=passageRecall([{sourceVersionId:source,locator:'Page 1'},{sourceVersionId:source,locator:'Page 2'}],[{sourceVersionId:source,locator:'Page 1'},{sourceVersionId:source,locator:'Page 1'}])
@@ -9,4 +10,16 @@ test('Recall@6 counts exact reviewed passages once, with the correct denominator
 })
 test('unreviewed generated case templates cannot become evaluation gold labels',()=>{
  assert.equal(evaluationCaseSchema.safeParse({review:{reviewer:null,humanReviewed:false}}).success,false)
+})
+
+test('authored AI labels are complete diagnostics and cannot pass the human gold gate',async()=>{
+ const raw=JSON.parse(await readFile(new URL('../../../evals/ai-reviewed-labels.json',import.meta.url),'utf8'))
+ const labels=aiEvaluationSetSchema.parse(raw)
+ assert.equal(labels.cases.filter(c=>c.answerable).length,16)
+ assert.equal(evaluationSetSchema.safeParse(raw).success,false)
+ assert.ok(labels.cases.every(c=>!c.review.humanReviewed&&c.review.reviewer==='Codex (AI)'))
+ assert.ok(labels.cases.every(c=>!JSON.stringify(c).includes('REPLACE')))
+ const invalid=structuredClone(raw)
+ invalid.cases[0].expectedPassages=[]
+ assert.equal(aiEvaluationSetSchema.safeParse(invalid).success,false)
 })

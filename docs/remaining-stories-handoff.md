@@ -14,7 +14,7 @@ US12 Logs normalizes PostgreSQL timestamps to the shared API contract and verifi
 
 US11 Recovery adds explicit archival of excess releases with an expected epoch and typed `ARCHIVE` confirmation. Publication locking, active-job checks and a two-minute grace period preserve the current and previous complete releases. Archive removes old memberships and can remove up to 500 unused embeddings per action; original files, source records, dates and publication history remain. Archived headers cannot be reloaded. Original Storage objects and draft snapshots are not automatically deleted.
 
-US09 has a versioned evaluation schema and executable harness. The 40 prepared cases remain unreviewed. Development and held-out runs bind to a fixed release/profile/model/floor, record passage recall and actual responses, and require a frozen development baseline for held-out runs. Human claim support review remains a separate release gate. See [evaluation instructions](../evals/README.md).
+US09 has a versioned evaluation schema and executable harness. The original 40-case template is preserved. At the user's request, `evals/ai-reviewed-labels.json` now supplies 40 completed AI-reviewed cases with explicit provenance, including 16 supported factual labels and 24 abstention/registry/security cases. Source versions and locators were verified against the public evidence API. `--ai-reviewed` enables these diagnostics without claiming human gold review. Development and held-out runs bind to a fixed release/profile/model/floor, record passage recall and actual responses, and require a frozen development baseline for held-out runs. Human claim support review remains a separate release gate. See [evaluation instructions](../evals/README.md).
 
 Public and staff writes enforce the configured Origin. Browser and HTML responses receive a CSP; Vercel service-scoped headers follow the [official configuration reference](https://vercel.com/docs/services/config-reference). Server secrets remain outside frontend configuration. Public errors and request events omit raw questions, appeal text, credentials and IPs.
 
@@ -63,7 +63,7 @@ The hosted smoke command checks public pages, headers, health, disaster selectio
 | US01–US04 | Final hosted desktop/mobile checks, known answers for both events, opened source metadata and human citation support review |
 | US05–US07 | Authenticated hosted TXT/PDF/web extraction, real source review, restart/resume and publication; private original download denial |
 | US08 | All three deployed modes with actual reviewed campaign/warning data; deterministic base results preserved on provider failure |
-| US09 | Human-authored/reviewed labels, sufficient real-source coverage, measured frozen development/held-out runs and per-claim support report |
+| US09 | AI labels completed; additional positive registry coverage, measured frozen development/held-out runs and per-claim support report remain. Human review remains distinct from AI provenance |
 | US10/US12 | Authenticated hosted admin metrics/log views and controlled request correlation; actual maintenance operation and pagination |
 | US11 | Isolated hosted clear/reload/resume/publish/rollback and failed replacement preserving the active release |
 | US13/US14 | Actual approved campaign/warning records for both events, at least two distinct organizations for one event, and the required match/conflict/expiry/filter/comparison cases |

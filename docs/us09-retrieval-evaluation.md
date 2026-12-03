@@ -1,5 +1,7 @@
 # US09 retrieval evaluation
 
+December 3 labeling update: the user authorized Codex to complete evaluation labeling. [AI-reviewed labels](../evals/ai-reviewed-labels.json) now supply 40 complete cases against the existing release, with explicit AI provenance. [Review rationale](../evals/label-review.md) records supported facts and remaining corpus gaps. The original templates and source leads below are preserved. AI diagnostics use `--ai-reviewed`; no human approval or measured acceptance is claimed.
+
 The evaluation harness is implemented; measured acceptance remains open. A December 3 read confirmed an active release at epoch 3 with four reviewed sources and six passages, but no published campaign or warning records. The questions below remain draft source leads. `evals/pending-review.json` contains 40 unreviewed templates bound to that release, including broader workflow categories. Neither file is a reviewed answer key. No new live inference, measured accuracy, or threshold tuning is claimed. See [run instructions](../evals/README.md) and the [current handoff](remaining-stories-handoff.md).
 
 ## Label and run

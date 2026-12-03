@@ -10,7 +10,7 @@ import { answerQuestion } from '../generation/answerQuestion.js'
 import { reviewAppeal } from '../registry/reviewAppeal.js'
 import { compareChannels } from '../registry/compareChannels.js'
 import { RETRIEVAL_CONFIG } from '../retrieval/retriever.js'
-import { evaluationSetSchema,assessCase } from './evaluate.js'
+import { evaluationSetSchema,aiEvaluationSetSchema,assessCase } from './evaluate.js'
 
 const flags=process.argv.slice(2).filter(value=>value.startsWith('--'))
 const [command,input,output]=process.argv.slice(2).filter(value=>!value.startsWith('--'))
@@ -38,7 +38,8 @@ try {
    console.log('Prepared 40 unreviewed cases. Complete labels against published passages before running evaluation. No inference performed.')
  }else if(command==='run'){
    if(!input||!output) throw new Error('Usage: eval run <reviewed-labels.json> <results.json> [--split=development|heldout] [--live --quota-confirmed]')
-   const labels=evaluationSetSchema.parse(JSON.parse(await readFile(input,'utf8')))
+   const aiReviewed=flags.includes('--ai-reviewed')
+   const labels=(aiReviewed?aiEvaluationSetSchema:evaluationSetSchema).parse(JSON.parse(await readFile(input,'utf8')))
    if(labels.releaseId!==active.snapshot.releaseId||labels.epoch!==active.snapshot.epoch||labels.profileId!==active.embeddingProfile.id||labels.embeddingModel!==active.embeddingProfile.model) throw new Error('Evaluation release/profile changed. Re-label explicitly.')
    const live=flags.includes('--live')
    if(live&&(!flags.includes('--quota-confirmed')||!config.gemini||!config.quotas)) throw new Error('Live evaluation requires current free-tier capacity confirmation and configured quotas/models.')
@@ -87,13 +88,13 @@ try {
    const hybridComplete=live&&factual.length>0&&factual.every(r=>r.retrievalMode==='hybrid')
    await save(output,{release:active,models:{embedding:labels.embeddingModel,generation:labels.generationModel},config:retrievalConfig,split,live,
      caseCount:rows.length,recallAt6:recall,allRequiredRetrieved:factual.filter(r=>r.found===r.total).length,
-     machinePass,humanSupportReviewComplete:false,releaseAccepted:false,
+     machinePass,labelReview:aiReviewed?'ai':'human',humanSupportReviewComplete:false,releaseAccepted:false,
      hybridComplete,rows})
    console.log('Saved measured results and pending human support review. Release acceptance requires completed review and all release gates.')
    if(!machinePass||!hybridComplete||recall===null||recall<.9) process.exitCode=1
  }else throw new Error('Use prepare or run')
 }catch(error){
- console.error(error instanceof Error&&error.name==='ZodError'?'Evaluation labels are incomplete or invalid. Human review and all required categories are mandatory.':error instanceof Error?error.message:'Evaluation failed')
+ console.error(error instanceof Error&&error.name==='ZodError'?'Evaluation labels are incomplete or invalid. AI labels require --ai-reviewed; all required categories are mandatory.':error instanceof Error?error.message:'Evaluation failed')
  process.exitCode=1
 }finally{if(operatorReadOnly)await reader.query('ROLLBACK');reader.release();await pool.end()}
 async function save(path:string,value:unknown){const target=resolve(path);await mkdir(dirname(target),{recursive:true});await writeFile(target,JSON.stringify(value,null,2)+'\n',{flag:'wx'})}

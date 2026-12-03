@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { chatRequestSchema, appealReviewRequestSchema, comparisonRequestSchema, type Citation } from '@reliefcheck/contracts'
 
 const passageSchema = z.strictObject({ sourceVersionId: z.uuid(), locator: z.string().min(1) })
-export const evaluationCaseSchema = z.strictObject({
+const labeledCaseSchema = z.strictObject({
   id: z.string().regex(/^[DH]\d{2}$/), split: z.enum(['development','heldout']),
   category: z.enum(['factual','spanish','warning','unknown','ambiguity','historical','comparison','unrelated','injection','current']),
   workflow: z.discriminatedUnion('kind',[
@@ -15,20 +15,23 @@ export const evaluationCaseSchema = z.strictObject({
   allowedSourceVersionIds: z.array(z.uuid()),
   requiredFacts: z.array(z.string().min(1)), prohibitedClaims: z.array(z.string().min(1)),
   acceptableAbstention: z.boolean(),
-  review: z.strictObject({ reviewer:z.string().min(1), reviewedAt:z.iso.datetime({offset:true}), humanReviewed:z.literal(true) }),
+  review: z.strictObject({ reviewer:z.string().min(1), reviewedAt:z.iso.datetime({offset:true}), humanReviewed:z.boolean() }),
 }).refine(value=>!value.answerable||value.expectedPassages.length>0,{message:'Answerable cases need reviewed supporting passages'})
-export const evaluationSetSchema = z.strictObject({
+export const evaluationCaseSchema=labeledCaseSchema.refine(value=>value.review.humanReviewed,{message:'Human review required'})
+const labeledSetSchema = z.strictObject({
   releaseId:z.uuid(), epoch:z.number().int().nonnegative(), profileId:z.uuid(),
   embeddingModel:z.string().min(1), generationModel:z.string().min(1),
   semanticSimilarityFloor:z.number().min(0).max(1),
-  cases:z.array(evaluationCaseSchema).length(40),
+  cases:z.array(labeledCaseSchema).length(40),
 }).superRefine((set,context)=>{
   if(new Set(set.cases.map(c=>c.id)).size!==40) context.addIssue({code:'custom',message:'Case IDs must be distinct'})
   for(const split of ['development','heldout'] as const){
     const cases=set.cases.filter(c=>c.split===split)
     if(cases.length!==20) context.addIssue({code:'custom',message:`Need 20 ${split} cases`})
     if(new Set(cases.map(c=>c.workflow.request.disasterId)).size<2) context.addIssue({code:'custom',message:`Both disasters required in ${split}`})
-    for(const mode of ['factual','appeal_explanation','comparison']) {
+    // Source-only AI diagnostics must expose missing positive comparison coverage,
+    // rather than fabricate registry records just to satisfy a mode count.
+    for(const mode of set.cases.every(c=>c.review.humanReviewed)?['factual','appeal_explanation','comparison']:[]) {
       if(!cases.some(c=>c.workflow.kind==='chat'&&(c.workflow.request.mode??'factual')===mode)) context.addIssue({code:'custom',message:`Missing ${mode} prompt mode in ${split}`})
     }
     for(const category of ['factual','warning','unknown','ambiguity','historical','comparison','unrelated','injection','current']){
@@ -36,15 +39,20 @@ export const evaluationSetSchema = z.strictObject({
     }
   }
 })
+export const evaluationSetSchema=labeledSetSchema.refine(set=>set.cases.every(c=>c.review.humanReviewed),{message:'Human review required'})
 export type EvaluationCase=z.infer<typeof evaluationCaseSchema>
 export type EvaluationSet=z.infer<typeof evaluationSetSchema>
+// Explicit AI provenance permits useful diagnostics without impersonating human review.
+export const aiEvaluationCaseSchema=labeledCaseSchema.refine(value=>!value.review.humanReviewed&&value.review.reviewer==='Codex (AI)',{message:'Explicit AI provenance required'})
+export const aiEvaluationSetSchema=labeledSetSchema.refine(set=>set.cases.every(c=>aiEvaluationCaseSchema.safeParse(c).success),{message:'Explicit AI provenance required'})
+export type EvaluationLabel=EvaluationCase|z.infer<typeof aiEvaluationCaseSchema>
 export function passageRecall(expected: Array<z.infer<typeof passageSchema>>, actual: Pick<Citation,'sourceVersionId'|'locator'>[]) {
   const key=(item:Pick<Citation,'sourceVersionId'|'locator'>)=>JSON.stringify([item.sourceVersionId,item.locator])
   const gold=new Set(expected.map(key)), selected=new Set(actual.map(key))
   const found=[...gold].filter(value=>selected.has(value)).length
   return { found, total:gold.size, recall:gold.size ? found/gold.size : null }
 }
-export function assessCase(label:EvaluationCase, actual:{status:string;citations:Citation[];claims?:Array<{text:string;citationIds:string[]}>}) {
+export function assessCase(label:EvaluationLabel, actual:{status:string;citations:Citation[];claims?:Array<{text:string;citationIds:string[]}>}) {
   const recall=passageRecall(label.expectedPassages,actual.citations.slice(0,6))
   const allowed=new Set(label.allowedSourceVersionIds)
   const citationIds=new Set(actual.citations.map(c=>c.id))

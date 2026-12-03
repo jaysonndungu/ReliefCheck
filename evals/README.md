@@ -1,5 +1,14 @@
 # ReliefCheck evaluation
 
+`ai-reviewed-labels.json` contains 40 completed cases labeled by Codex at the user's request: 20 development and 20 held-out, 16 answerable factual cases and 24 abstention/registry/security cases. Expected passages were checked against the deployed public evidence API at release epoch 3. The reviewer is explicitly `Codex (AI)` and `humanReviewed` remains false. See [label rationale and coverage](label-review.md). These labels can be used with `--ai-reviewed`; they do not count as human-reviewed gold or release acceptance.
+
+```text
+npm run eval -- run evals/ai-reviewed-labels.json evals/ai-development-diagnostics.json --split=development --ai-reviewed
+npm run eval -- run evals/ai-reviewed-labels.json evals/ai-heldout-diagnostics.json --split=heldout --baseline=evals/ai-development-diagnostics.json --ai-reviewed
+```
+
+These commands need the restricted application database connection. They make no inference calls without `--live`. Results record `labelReview: ai`, leave release acceptance false, and return an incomplete-evaluation exit status for lexical diagnostics. Live evaluation still needs current quota confirmation. No live run or measured recall is implied by label completion.
+
 `pending-review.json` is a 40-case template captured from the active reviewed release. Its unanswered fields and `humanReviewed: false` deliberately fail validation. Complete real questions, source/version IDs and locators, expected statuses, required facts, prohibited claims and actual human reviewer fields before running it. The old question leads in `docs/us09-retrieval-evaluation.md` are also unreviewed.
 
 Each half needs 20 cases spanning both disasters, all three chat prompt modes, factual questions, warnings, unknown and ambiguous targets, historical/current distinctions, comparison, unrelated questions and injection attempts. Include Spanish retrieval against the Valencia sources. Keep synthetic security tests separate from real-source quality labels. Positive comparison and appeal cases require real reviewed registry records; the current source-only release cannot supply those labels.
