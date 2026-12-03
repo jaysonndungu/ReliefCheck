@@ -103,7 +103,9 @@ export function Layout() {
         <div className="container">
           ReliefCheck shows documented evidence, not certification. It cannot guarantee that a charity,
           page or payment is safe.
-          {' '}<NavLink to="/staff/login">Staff sign in</NavLink>
+          {' '}{staff
+            ? <NavLink to={staff.role === 'admin' ? '/admin/recovery' : '/admin/dataset'}>Staff workspace</NavLink>
+            : <NavLink to="/staff/login">Staff sign in</NavLink>}
         </div>
       </footer>
     </>

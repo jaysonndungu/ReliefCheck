@@ -81,6 +81,8 @@ it('retains the Admin destination for a staff session', async () => {
   const { user, menu } = mountNavigation({
     userId: '11111111-1111-4111-8111-111111111111', role: 'admin', capabilities: ['kb_recovery'],
   })
+  expect(screen.queryByRole('link', {name:'Staff sign in'})).toBeNull()
+  expect(screen.getByRole('link', {name:'Staff workspace'}).getAttribute('href')).toBe('/admin/recovery')
   await user.click(menu)
   const links = within(screen.getByRole('navigation', { name: 'Primary' })).getAllByRole('link')
   expect(links.some(link=>link.textContent==='Dataset'&&link.getAttribute('href')==='/admin/dataset')).toBe(true)

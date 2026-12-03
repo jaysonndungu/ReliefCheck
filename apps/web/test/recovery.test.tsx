@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import type { RecoveryState, RecoveryJob } from '@reliefcheck/contracts'
 import { AdminRecoveryPage } from '../src/pages/AdminRecoveryPage'
 import { StaffLoginPage } from '../src/pages/StaffLoginPage'
@@ -38,6 +38,18 @@ function fixture(state: RecoveryState, post?: (path: string, data: Record<string
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks() })
 
 describe('US11 recovery website', () => {
+  it.each(['admin', 'developer'] as const)('redirects signed-in %s away from the login page', async role => {
+    render(<StaffSessionContext.Provider value={{...auth,staff:{...auth.staff!,role}}}>
+      <MemoryRouter initialEntries={['/staff/login']}><Routes>
+        <Route path="/staff/login" element={<StaffLoginPage />} />
+        <Route path={role==='admin'?'/admin/recovery':'/admin/dataset'} element={<h1>Staff workspace</h1>} />
+      </Routes></MemoryRouter>
+    </StaffSessionContext.Provider>)
+    expect(await screen.findByRole('heading',{name:'Staff workspace'})).toBeTruthy()
+    expect(screen.queryByRole('heading',{name:'Sign in to ReliefCheck'})).toBeNull()
+    expect(screen.queryByLabelText('Password')).toBeNull()
+  })
+
   it('requires staff sign-in and rejects developers without fetching protected data', () => {
     const fetchMock = vi.fn(); vi.stubGlobal('fetch', fetchMock)
     const page = mount({ ...auth, staff: null, token: null })
