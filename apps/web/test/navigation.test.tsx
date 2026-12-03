@@ -88,4 +88,15 @@ it('retains the Admin destination for a staff session', async () => {
   expect(links.some(link=>link.textContent==='Dataset'&&link.getAttribute('href')==='/admin/dataset')).toBe(true)
   expect(links.at(-1)?.textContent).toBe('Admin')
   expect(links.at(-1)?.getAttribute('href')).toBe('/admin/recovery')
+  expect(within(screen.getByRole('navigation', {name:'Primary'})).getByRole('link',{name:'Usage logs'}).getAttribute('href')).toBe('/admin/logs')
+  await user.click(screen.getByRole('link',{name:'Analytics'}))
+  expect(screen.getByText('/admin/performance')).toBeTruthy()
+  expect(menu.getAttribute('aria-expanded')).toBe('false')
+})
+
+it('keeps administrator destinations out of the developer menu', async () => {
+  const {user,menu}=mountNavigation({userId:'11111111-1111-4111-8111-111111111111',role:'developer',capabilities:[]})
+  await user.click(menu)
+  expect(screen.getByRole('link',{name:'Dataset'})).toBeTruthy()
+  for(const name of ['Analytics','Usage logs','Admin']) expect(screen.queryByRole('link',{name})).toBeNull()
 })

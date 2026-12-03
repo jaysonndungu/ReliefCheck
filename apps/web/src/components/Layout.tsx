@@ -82,10 +82,18 @@ export function Layout() {
                   <>
                   <li>
                     <NavLink to="/admin/dataset" className="nav-link" onClick={() => setMenuOpen(false)}>Dataset</NavLink>
+                  </li>
+                  {staff.role === 'admin' && <>
+                    <li>
+                      <NavLink to="/admin/performance" className="nav-link" onClick={() => setMenuOpen(false)}>Analytics</NavLink>
                     </li>
                     <li>
-                    <NavLink to="/admin/recovery" className="nav-link" onClick={() => setMenuOpen(false)}>Admin</NavLink>
-                  </li>
+                      <NavLink to="/admin/logs" className="nav-link" onClick={() => setMenuOpen(false)}>Usage logs</NavLink>
+                    </li>
+                    <li>
+                      <NavLink to="/admin/recovery" className="nav-link" onClick={() => setMenuOpen(false)}>Admin</NavLink>
+                    </li>
+                  </>}
                   </>
                 )}
               </ul>
