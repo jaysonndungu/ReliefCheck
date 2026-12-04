@@ -68,7 +68,7 @@ describe('US13 appeal flow', () => {
     response.result.reasonCodes = ['CONFLICTING_RECORDS']
     response.result.matchedRecordIds.push(WARNING)
     response.result.conflict = true
-    render(<AppealResultView review={appealReviewResponseSchema.parse(response)} />)
+    render(<MemoryRouter><AppealResultView review={appealReviewResponseSchema.parse(response)} /></MemoryRouter>)
     expect(screen.getByText('Insufficient evidence')).toBeTruthy()
     expect(screen.getByText(/records conflict/i)).toBeTruthy()
     expect(screen.getByText('Synthetic Organization')).toBeTruthy()
@@ -80,7 +80,7 @@ describe('US13 appeal flow', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({
       error: { code: 'NOT_FOUND', message: 'Missing', retryable: false }, requestId: RELEASE,
     }, 404)))
-    render(<AppealPage />)
+    render(<MemoryRouter><AppealPage /></MemoryRouter>)
     expect(await screen.findByText('Disaster selection is not available yet.')).toBeTruthy()
     expect(screen.queryByRole('textbox', { name: 'Donation URL or appeal text' })).toBeNull()
   })
@@ -152,7 +152,7 @@ describe('US13 appeal flow', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<AppealPage />)
+    render(<MemoryRouter><AppealPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     const field = screen.getByRole('textbox', { name: 'Donation URL or appeal text' })
     await user.type(field, 'official.test')
@@ -179,7 +179,7 @@ describe('US13 appeal flow', () => {
       ? Promise.resolve(json({ error: { code: 'APPEAL_REVIEW_UNAVAILABLE', message: 'Unavailable', retryable: true }, requestId: RELEASE }, 503))
       : Promise.resolve(json(disasters))))
     const user = userEvent.setup()
-    render(<AppealPage />)
+    render(<MemoryRouter><AppealPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Donation URL or appeal text' }), 'official.test')
     await user.click(screen.getByRole('button', { name: 'Review appeal' }))
@@ -195,7 +195,7 @@ describe('US13 appeal flow', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<AppealPage />)
+    render(<MemoryRouter><AppealPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     const field = screen.getByRole('textbox', { name: 'Donation URL or appeal text' })
     await user.type(field, 'official.test')
@@ -219,7 +219,7 @@ describe('US13 appeal flow', () => {
       return new Promise<Response>((resolve) => pending.push({ requestId, resolve }))
     }))
     const user = userEvent.setup()
-    render(<AppealPage />)
+    render(<MemoryRouter><AppealPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     const field = screen.getByRole('textbox', { name: 'Donation URL or appeal text' })
     await user.type(field, 'official.test')
@@ -236,7 +236,7 @@ describe('US13 appeal flow', () => {
 
   it('requires input and bounds its length', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(disasters)))
-    render(<AppealPage />)
+    render(<MemoryRouter><AppealPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     const field = screen.getByRole('textbox', { name: 'Donation URL or appeal text' })
     expect(field.getAttribute('maxlength')).toBe('4000')

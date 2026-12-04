@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { chatRequestSchema, type ChatResponse, type Disaster } from '@reliefcheck/contracts'
 import { askQuestion, getCorpusSnapshot, getDisasters } from '../features/chat/chatApi'
 import { CitationList, CitationReferences } from '../features/sources/CitationList'
@@ -346,7 +347,7 @@ export function ChatPage() {
         </section>
       ) : null}
       <div className="home-links">
-        <a className="editorial-card feature-link" href="/appeal">
+        <Link className="editorial-card feature-link" to="/appeal">
           <span className="icon-tile">
             <EvidenceIcon name="document" />
           </span>
@@ -355,8 +356,8 @@ export function ChatPage() {
             <p>Look up a donation link or appeal message.</p>
           </div>
           <EvidenceIcon name="arrow" />
-        </a>
-        <a className="editorial-card feature-link" href="/compare">
+        </Link>
+        <Link className="editorial-card feature-link" to="/compare">
           <span className="icon-tile">
             <EvidenceIcon name="compare" />
           </span>
@@ -365,7 +366,7 @@ export function ChatPage() {
             <p>Explore reviewed relief channels side by side.</p>
           </div>
           <EvidenceIcon name="arrow" />
-        </a>
+        </Link>
       </div>
     </section>
   )

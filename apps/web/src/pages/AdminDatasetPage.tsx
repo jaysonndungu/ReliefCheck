@@ -32,6 +32,11 @@ const terminal = new Set([
   'failed',
   'published',
 ])
+function samePageUrl(first: string, second: string | null) {
+  try { return second !== null && new URL(first).href === new URL(second).href }
+  catch { return false }
+}
+
 export function AdminDatasetPage() {
   const auth = useStaffSession(),
     token = auth.token,
@@ -144,6 +149,8 @@ export function AdminDatasetPage() {
     setArtifact(null)
     setHistory([])
     setPreview(0)
+    setApprovedUrl('')
+    setFile(null)
     setAck(false)
     setReason('')
     if (next.kind === 'source')
@@ -242,6 +249,8 @@ export function AdminDatasetPage() {
     })
     setUrl('')
     setHosts('')
+    setApprovedUrl('')
+    setFile(null)
   }
   function seedRecord(type: 'campaign' | 'warning'): RegistryDraft {
     const common = {
@@ -1099,6 +1108,7 @@ export function AdminDatasetPage() {
               <label>
                 TXT, Markdown, or text PDF (2 MB, 30 pages)
                 <input
+                  key={`${item.id}:${openSequence.current}`}
                   type="file"
                   accept=".txt,.md,.pdf"
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -1122,7 +1132,7 @@ export function AdminDatasetPage() {
                 </select>
               </label>
               <button
-                disabled={!approvedUrl}
+                disabled={!approvedUrl || !urls.some(u => u.id === approvedUrl && 'url' in u.metadata && samePageUrl(u.metadata.url, metadata.provenanceUrl))}
                 onClick={() =>
                   mutate(`${DATASET_PATH}/intakes`, {
                     sourceId: item.id,

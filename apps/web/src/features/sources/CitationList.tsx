@@ -1,4 +1,5 @@
 import type { ChatResponse, Citation } from '@reliefcheck/contracts'
+import { Link } from 'react-router'
 
 type Snapshot = ChatResponse['snapshot']
 
@@ -99,7 +100,7 @@ export function CitationList({
                       Open original source
                     </a>
                   ) : citation.sourceUrl === null ? (
-                    <a href={privatePage}>Open public evidence excerpt</a>
+                    <Link to={privatePage}>Open public evidence excerpt</Link>
                   ) : (
                     <span className="source-unavailable">Original source link unavailable</span>
                   )}

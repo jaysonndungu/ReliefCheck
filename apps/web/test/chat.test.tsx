@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -70,7 +71,7 @@ describe('US02 chat page', () => {
     const visibility = vi.spyOn(document, 'visibilityState', 'get')
     try {
       const user = userEvent.setup()
-      render(<ChatPage />)
+      render(<MemoryRouter><ChatPage /></MemoryRouter>)
       await screen.findByRole('combobox', { name: 'Disaster' })
       await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
       await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
@@ -105,7 +106,7 @@ describe('US02 chat page', () => {
     const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
     try {
       const user = userEvent.setup()
-      render(<ChatPage />)
+      render(<MemoryRouter><ChatPage /></MemoryRouter>)
       await screen.findByRole('combobox', { name: 'Disaster' })
       const question = screen.getByRole('textbox', { name: 'Your question' })
       await user.type(question, 'First question')
@@ -136,7 +137,7 @@ describe('US02 chat page', () => {
       }))
     }))
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
@@ -149,7 +150,7 @@ describe('US02 chat page', () => {
     const fetchMock = vi.fn(() => Promise.resolve(json(disasters)))
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await user.click(await screen.findByRole('button', { name: 'Where can I donate?' }))
     const input = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Your question' })
     expect(input.value).toBe('Where can I donate?')
@@ -161,7 +162,7 @@ describe('US02 chat page', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json({
       error: { code: 'NOT_FOUND', message: 'API route not found.', retryable: false }, requestId: RELEASE,
     }, 404)))
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     expect(await screen.findByText('Disaster selection is not available on this service yet.')).toBeTruthy()
     expect(screen.queryByRole('combobox', { name: 'Disaster' })).toBeNull()
   })
@@ -173,7 +174,7 @@ describe('US02 chat page', () => {
         }, 404))
       : Promise.resolve(json(disasters))))
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
@@ -188,7 +189,7 @@ describe('US02 chat page', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
@@ -215,7 +216,7 @@ describe('US02 chat page', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
@@ -237,7 +238,7 @@ describe('US02 chat page', () => {
     })
     vi.stubGlobal('fetch', fetchMock)
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))
@@ -258,7 +259,7 @@ describe('US02 chat page', () => {
       return Promise.resolve(json(result))
     }))
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))

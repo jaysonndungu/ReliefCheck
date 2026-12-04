@@ -45,8 +45,9 @@ afterEach(() => {
 describe('US04 citation display', () => {
   it('links each claim reference to its exact card and exposes separate source dates', async () => {
     const user = userEvent.setup()
-    render(<><p>Claim <CitationReferences citationIds={['b', 'a']} citations={citations} /></p>
-      <CitationList citations={citations} snapshot={snapshot} /></>)
+    render(<MemoryRouter><Routes><Route path="/" element={<><p>Claim <CitationReferences citationIds={['b', 'a']} citations={citations} /></p>
+      <CitationList citations={citations} snapshot={snapshot} /></>} />
+      <Route path="/sources/:sourceVersionId" element={<h1>Public excerpt view</h1>} /></Routes></MemoryRouter>)
     const second = screen.getByRole('link', { name: 'Source 2: Synthetic private upload' })
     const first = screen.getByRole('link', { name: 'Source 1: Synthetic public notice' })
     expect(second.getAttribute('href')).toBe('#answer-source-2')
@@ -64,6 +65,8 @@ describe('US04 citation display', () => {
       .toBe(`/sources/${SOURCE_B}?releaseId=${RELEASE}&epoch=3`)
     expect(screen.queryByRole('img')).toBeNull()
     expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeTruthy()
+    await user.click(screen.getByRole('link',{name:'Open public evidence excerpt'}))
+    expect(await screen.findByRole('heading',{name:'Public excerpt view'})).toBeTruthy()
   })
 
   it('marks missing or ambiguous citation IDs without attaching another source', () => {
@@ -96,7 +99,7 @@ describe('US04 citation display', () => {
       }))
     }))
     const user = userEvent.setup()
-    render(<ChatPage />)
+    render(<MemoryRouter><ChatPage /></MemoryRouter>)
     await screen.findByRole('combobox', { name: 'Disaster' })
     await user.type(screen.getByRole('textbox', { name: 'Your question' }), 'What happened?')
     await user.click(screen.getByRole('button', { name: 'Ask ReliefCheck' }))

@@ -15,6 +15,7 @@ function mount(
   role: 'admin' | 'developer' | null = 'admin',
   schema = true,
   ready = false,
+  savedSources = false,
 ) {
   const posts: Record<string, unknown>[] = []
   let fail = true
@@ -105,6 +106,14 @@ function mount(
             : [],
         })
       if (path.endsWith('/history')) return Response.json([])
+      if (savedSources && path.includes('/items?')) {
+        const base={revision:1,status:'draft',artifactId:null,approvedVersionId:null,hash:'a'.repeat(64),updatedAt:'2026-12-04T12:00:00Z'}
+        const metadata={publisher:null,language:'en',publicationDate:null,disasterIds:[disaster],authority:'context'}
+        return Response.json({items:path.includes('kind=url')
+          ? [{...base,id:jobId,kind:'url',status:'approved',metadata:{url:'https://one.test/',redirectHosts:['one.test']}}]
+          : [{...base,id,kind:'source',metadata:{...metadata,title:'Source one',provenanceUrl:'https://one.test/'}},
+             {...base,id:'44444444-4444-4444-8444-444444444444',kind:'source',metadata:{...metadata,title:'Source two',provenanceUrl:'https://two.test/'}}],nextCursor:null})
+      }
       return Response.json({ items: [], nextCursor: null })
     }),
   )
@@ -120,6 +129,17 @@ function mount(
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+})
+it('clears prior webpage selection when opening another source and blocks mismatched intake',async()=>{
+  const {user,posts}=mount('admin',true,false,true)
+  await user.click(await screen.findByRole('button',{name:/Source one ·/}))
+  await user.selectOptions(screen.getByLabelText('Approved webpage'),jobId)
+  expect((screen.getByRole('button',{name:'Queue approved webpage'}) as HTMLButtonElement).disabled).toBe(false)
+  await user.click(screen.getByRole('button',{name:/Source two ·/}))
+  expect((screen.getByLabelText('Approved webpage') as HTMLSelectElement).value).toBe('')
+  await user.selectOptions(screen.getByLabelText('Approved webpage'),jobId)
+  expect((screen.getByRole('button',{name:'Queue approved webpage'}) as HTMLButtonElement).disabled).toBe(true)
+  expect(posts).toHaveLength(0)
 })
 it('requires a staff session and disables dataset mutations before migration', async () => {
   mount(null)

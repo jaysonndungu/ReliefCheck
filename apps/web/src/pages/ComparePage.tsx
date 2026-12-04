@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { EvidenceIcon } from '../components/EvidenceIcon'
 import { PageHero } from '../components/PageHero'
 import { getDisasters } from '../features/chat/chatApi'
@@ -298,9 +299,9 @@ function LiveComparison() {
         <div>
           <h2>Comparison unavailable</h2>
           <p>{error}</p>
-          <a href="/">
+          <Link to="/">
             Ask ReliefCheck <EvidenceIcon name="arrow" />
-          </a>
+          </Link>
         </div>
       </div>
     )

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import type { SourceEvidenceResponse } from '@reliefcheck/contracts'
 import { loadSourceEvidence } from '../features/sources/sourceApi'
 import { ApiError } from '../lib/api'
@@ -83,7 +83,7 @@ function SourceEvidence({ sourceVersionId, search }: { sourceVersionId: string |
 
   return (
     <section className="source-page" aria-labelledby="source-page-heading">
-      <a href="/">Back to Ask ReliefCheck</a>
+      <Link to="/">Back to Ask ReliefCheck</Link>
       {state === 'loading' ? <><h1 id="source-page-heading">Source evidence</h1><p role="status" aria-live="polite">Loading source evidence…</p></> : null}
       {state === 'unavailable' ? (
         <div className="chat-message" role="alert">

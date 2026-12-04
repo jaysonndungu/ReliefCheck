@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import type { AdminMetricsResponse } from '@reliefcheck/contracts'
 import { MetricsDashboard } from '../features/admin/MetricsDashboard'
 import { useStaffSession } from '../features/admin/StaffSession'
@@ -108,7 +108,7 @@ export function AdminPerformancePage() {
         </>
       ) : staff ? <p className="notice notice-error" role="alert">This page is limited to administrators.</p> : (
         <div className="notice">
-          <p><strong>Staff sign-in required.</strong> <a href="/staff/login">Sign in</a> with an administrator account to view real metrics.</p>
+          <p><strong>Staff sign-in required.</strong> <Link to="/staff/login">Sign in</Link> with an administrator account to view real metrics.</p>
           {PREVIEW_AVAILABLE ? (
             <p><a href="?preview=1">Open the synthetic layout preview</a> (local development only).</p>
           ) : null}
