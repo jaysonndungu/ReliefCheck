@@ -1,5 +1,14 @@
 # ReliefCheck evaluation
 
+December 4: [live acceptance report](../docs/verification/2026-12-04-live-acceptance.md) and `results/2026-12-04-development-epoch3.json` record actual hosted results. The public-API runner needs no database credentials:
+
+```text
+npm run eval:hosted -- https://reliefcheck-mu.vercel.app evals/ai-reviewed-labels.json evals/results/new-development.json --split=development
+npm run eval:hosted -- https://reliefcheck-mu.vercel.app evals/ai-reviewed-labels.json evals/results/new-heldout.json --split=heldout --baseline=evals/results/new-development.json
+```
+
+Each invocation uses one anonymous test session, checks the pinned release around every case, records full answers and honors admission cooldowns. Output paths must be new. Held-out runs require a completed development baseline with the exact label-file hash and origin. This black-box measurement is returned-evidence recall; it does not expose independent pre-generation retrieval or verify the server's model IDs. Failures stay failures in the artifact, even when all expected passages were returned.
+
 `ai-reviewed-labels.json` contains 40 completed cases labeled by Codex at the user's request: 20 development and 20 held-out, 16 answerable factual cases and 24 abstention/registry/security cases. Expected passages were checked against the deployed public evidence API at release epoch 3. The reviewer is explicitly `Codex (AI)` and `humanReviewed` remains false. See [label rationale and coverage](label-review.md). These labels can be used with `--ai-reviewed`; they do not count as human-reviewed gold or release acceptance.
 
 ```text

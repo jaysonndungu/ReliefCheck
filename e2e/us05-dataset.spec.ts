@@ -401,6 +401,13 @@ test('real staff workflow: upload, review both disasters, restart/resume, explic
   await expect(
     page.getByRole('heading', { name: 'Supporting sources' }),
   ).toBeVisible()
+  await page.getByRole('link', {name:'Open public evidence excerpt'}).first().click()
+  await expect(page.getByText('The original upload is private. Only these reviewed excerpts are public.')).toBeVisible()
+  await expect(page.getByRole('link', {name:'Staff workspace'})).toBeVisible()
+  await page.getByRole('link', {name:'Back to Ask ReliefCheck'}).click()
+  await page.getByRole('link', {name:'Compare Channels Explore reviewed relief channels side by side.'}).click()
+  await expect(page).toHaveURL(/\/compare$/)
+  await expect(page.getByRole('link', {name:'Staff workspace'})).toBeVisible()
   expect(
     await page.evaluate(() =>
       Object.keys(localStorage).filter((k) => k.includes('auth-token')),
