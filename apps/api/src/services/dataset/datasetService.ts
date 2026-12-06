@@ -7,7 +7,7 @@ import {
 } from '@reliefcheck/contracts'
 import type { SnapshotStorage } from './storage.js'
 import { approvedHttps, fetchApprovedPage } from './safeFetch.js'
-import { EXTRACTOR_VERSION, extractSnapshot, sha256 } from './extract.js'
+import { extractSnapshot, extractorVersionFor, sha256 } from './extract.js'
 import { PREPROCESSING_VERSION } from '../ingestion/preprocess.js'
 import { validateRegistryDraft } from '../registry/validateDraft.js'
 import type { OperationsRepository } from '../operations.js'
@@ -190,7 +190,7 @@ export class DatasetService {
         file
           ? [(payload.raw as { hash: string }).hash, file.mime]
           : [payload.url, payload.urlRevision, data.requestId],
-        EXTRACTOR_VERSION,
+        extractorVersionFor(file?.mime ?? 'text/html'),
         PREPROCESSING_VERSION,
         item.metadata,
       ]),
@@ -288,7 +288,7 @@ export class DatasetService {
           JSON.stringify([
             job.itemId,
             [raw.hash, raw.mime],
-            EXTRACTOR_VERSION,
+            extractorVersionFor(raw.mime),
             PREPROCESSING_VERSION,
             metadata,
           ]),

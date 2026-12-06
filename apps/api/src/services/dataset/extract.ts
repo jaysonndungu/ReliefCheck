@@ -7,7 +7,11 @@ import {
 } from '../ingestion/preprocess.js'
 import type { SourceMetadata } from '@reliefcheck/contracts'
 
-export const EXTRACTOR_VERSION = 'dataset-text-pdf-readability-v1'
+export function extractorVersionFor(mime: string): string {
+  return mime === 'text/html'
+    ? 'dataset-html-readability-v2'
+    : 'dataset-text-pdf-readability-v1'
+}
 export const sha256 = (bytes: Uint8Array | string) =>
   createHash('sha256').update(bytes).digest('hex')
 export async function extractSnapshot(
@@ -82,5 +86,5 @@ export async function extractSnapshot(
     disaster: 'valencia-dana',
     reference: { kind: 'file', path: 'snapshot' },
   })
-  return { document, preparation, extractorVersion: EXTRACTOR_VERSION }
+  return { document, preparation, extractorVersion: extractorVersionFor(mime) }
 }
