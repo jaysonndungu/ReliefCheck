@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
 import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import { gzipSync } from 'node:zlib'
@@ -239,6 +240,22 @@ test('HTML extraction never executes embedded scripts or includes navigation', a
     !result.document.blocks.some((b) => b.text.includes('must never run')),
   )
 })
+test('donation page extraction preserves relief and guidance without checkout text', async () => {
+  const path = new URL('./fixtures/ifrc-donation-page.html', import.meta.url)
+  const result = await extractSnapshot(await readFile(path), 'text/html', randomUUID(), meta)
+  const extracted = result.document.blocks.map((block) => block.text).join('\n')
+  const cleaned = result.preparation.blocks.map((block) => block.text).join('\n')
+  const chunked = result.preparation.chunks.map((chunk) => chunk.text).join('\n')
+  for (const text of [extracted, cleaned, chunked]) {
+    assert.match(text, /emergency shelter, food, clean water, and cash assistance/)
+    assert.match(text, /Your donation can help families/)
+    assert.match(text, /visit the emergency appeal on IFRC\.org/)
+    assert.match(text, /contact the donation team/)
+    assert.match(text, /check with your tax authority/)
+    assert.doesNotMatch(text, /Your donation\s+Choose|Personal Information|Email address|Address 1|Data protection|store my personal data|Required Fields|Credit card number|\*/)
+  }
+})
+
 test('PDF worker preserves page locators and enforces the page/text-only boundary', async () => {
   const extracted = await extractSnapshot(
     syntheticPdf(2),
