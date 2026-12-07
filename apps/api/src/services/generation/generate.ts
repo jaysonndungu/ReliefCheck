@@ -24,11 +24,15 @@ export async function generateAnswer(
   } catch (error) {
     signal.throwIfAborted()
     if (!(error instanceof ProviderError) && !stage.aborted) throw error
-    recordGenerationFailure(error instanceof ProviderError ? error.failure : 'timeout')
+    recordGenerationFailure(
+      error instanceof ProviderError
+        ? (error.detail ? `${error.failure}_${error.detail}` : error.failure)
+        : 'timeout',
+    )
     return null
   }
   signal.throwIfAborted()
   const validated = validateGeneratedAnswer(candidate, citations, prompt.mode)
-  if (!validated.ok) recordGenerationFailure('validation')
+  if (!validated.ok) recordGenerationFailure(`validation_${validated.reason}`)
   return validated.ok ? validated.answer : null
 }

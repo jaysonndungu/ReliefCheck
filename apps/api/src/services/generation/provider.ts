@@ -4,9 +4,11 @@
  */
 
 export type ProviderFailure = 'quota' | 'timeout' | 'unavailable' | 'busy' | 'blocked' | 'malformed'
+/** Bounded telemetry-only refinement of `unavailable`. Callers still branch on `failure` alone. */
+export type ProviderErrorDetail = 'http_4xx' | 'http_5xx' | 'network' | 'admission'
 
 export class ProviderError extends Error {
-  constructor(readonly failure: ProviderFailure, readonly retryAfterSeconds?: number) {
+  constructor(readonly failure: ProviderFailure, readonly retryAfterSeconds?: number, readonly detail?: ProviderErrorDetail) {
     super(`Provider call failed: ${failure}`)
     this.name = 'ProviderError'
   }

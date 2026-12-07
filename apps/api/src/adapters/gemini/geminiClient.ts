@@ -90,8 +90,16 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
     // Cancellation ends the caller's wait. The slot stays occupied until the SDK settles.
     const attempt: { retryAfterSeconds?: number; transportFailed?: boolean } = {}
     const operation = Promise.resolve().then(async () => {
+      let firstFailure: unknown
       for (let retry = 0; ; retry++) {
-        const reservation = await admission.reserve(model, kind, units, priority)
+        let reservation: string
+        try {
+          reservation = await admission.reserve(model, kind, units, priority)
+        } catch (error) {
+          // A retry that is not admitted reports the original transient cause, not the denial.
+          if (firstFailure !== undefined) throw firstFailure
+          throw error instanceof ProviderError ? error : new ProviderError('unavailable', undefined, 'admission')
+        }
         attempt.transportFailed = false
         try {
           if (signal.aborted) throw new ProviderError('timeout')
@@ -100,6 +108,7 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
           // ai.md permits one transient HTTP/connection retry within the deadline.
           // Both attempts consume full quota; cancellation, 429 and invalid output never retry.
           if (retry || signal.aborted || (!attempt.transportFailed && ![500, 502, 503, 504].includes(statusOf(error) ?? 0))) throw error
+          firstFailure = error
         } finally {
           await admission.release(reservation).catch(() => {})
         }
@@ -113,7 +122,11 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
         throw new ProviderError('quota', seconds)
       }
       if (error instanceof ProviderError) throw error
-      throw new ProviderError(signal.aborted ? 'timeout' : 'unavailable')
+      if (signal.aborted) throw new ProviderError('timeout')
+      // Only the bounded status class is kept; provider error text never leaves the adapter.
+      const status = statusOf(error) ?? 0
+      throw new ProviderError('unavailable', undefined,
+        attempt.transportFailed ? 'network' : status >= 500 ? 'http_5xx' : status >= 400 ? 'http_4xx' : undefined)
     }).finally(async () => {
       active -= 1
     })

@@ -3,6 +3,7 @@ import { CHAT_PATH, chatRequestSchema } from '@reliefcheck/contracts'
 import { sendError } from '../http/errors.js'
 import { answerQuestion, type AnswerDeps } from '../services/generation/answerQuestion.js'
 import { annotate, stageObserver } from '../services/observability/requestTelemetry.js'
+import { recordGenerationFailure } from '../services/operations.js'
 import { RegistryError } from '../services/registry/context.js'
 
 /** POST /api/v1/chat — US03 grounded factual answers. `deps` is null until retrieval is wired. */
@@ -34,6 +35,8 @@ export function chatRouter(deps: AnswerDeps | null): Router {
     })
     try {
       const outcome = await answerQuestion(input.data.evidenceOnly ? { ...deps, generator: null } : deps, input.data, controller.signal, stageObserver(response))
+      // Evaluation traffic must not read as degraded user answers in Analytics/Usage logs.
+      if (input.data.evidenceOnly) recordGenerationFailure('evidence_only')
       switch (outcome.kind) {
         case 'answered': {
           const { mode, status, retrievalMode, snapshot } = outcome.response
