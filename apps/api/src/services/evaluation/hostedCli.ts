@@ -4,7 +4,7 @@ import {resolve,dirname} from 'node:path'
 import {createHash,randomUUID} from 'node:crypto'
 import {setTimeout as delay} from 'node:timers/promises'
 import {chatResponseSchema,appealReviewResponseSchema,comparisonResponseSchema,corpusSnapshotSchema} from '@reliefcheck/contracts'
-import {aiEvaluationSetSchema,assessCase} from './evaluate.js'
+import {aiEvaluationSetSchema,supplementalHeldoutSetSchema,assessCase,type EvaluationLabel} from './evaluate.js'
 
 const args=process.argv.slice(2),[origin,input,output]=args.filter(a=>!a.startsWith('--'))
 if(!origin||!input||!output)throw new Error('Usage: eval:hosted <origin> <AI-labels.json> <new-results.json> --split=development|heldout [--baseline=development.json]')
@@ -12,9 +12,15 @@ const base=new URL(origin)
 if(base.origin!==origin||!['https:','http:'].includes(base.protocol))throw new Error('Use an exact HTTP(S) origin without a trailing slash or path')
 const split=args.find(a=>a.startsWith('--split='))?.slice(8)??'development'
 if(!['development','heldout'].includes(split))throw new Error('Invalid split')
-const raw=await readFile(input,'utf8'),labels=aiEvaluationSetSchema.parse(JSON.parse(raw)),labelHash=createHash('sha256').update(raw).digest('hex')
+const raw=await readFile(input,'utf8'),parsedLabels=JSON.parse(raw),labelHash=createHash('sha256').update(raw).digest('hex')
+// A human-authored supplement is held-out only and binds to the development labels' hash.
+const supplemental=parsedLabels?.kind==='supplemental-heldout'?supplementalHeldoutSetSchema.parse(parsedLabels):null
+const labels=supplemental??aiEvaluationSetSchema.parse(parsedLabels)
+if(supplemental&&split!=='heldout')throw new Error('Supplemental labels are held-out only; measure development with the labels they bind to')
+const baselineLabelHash=supplemental?supplemental.developmentLabelsSha256:labelHash
 const retrievalOnly=args.includes('--retrieval-only')
-const selectedCases=labels.cases.filter(c=>c.split===split&&(!retrievalOnly||(c.answerable&&c.workflow.kind==='chat'&&(c.workflow.request.mode??'factual')==='factual')))
+const allCases:EvaluationLabel[]=labels.cases
+const selectedCases=allCases.filter(c=>c.split===split&&(!retrievalOnly||(c.answerable&&c.workflow.kind==='chat'&&(c.workflow.request.mode??'factual')==='factual')))
 if(retrievalOnly&&!selectedCases.length)throw new Error('No answerable factual cases to measure')
 const resumePath=args.find(a=>a.startsWith('--resume-from='))?.slice(14)
 let resumedRows: unknown[]=[]
@@ -37,7 +43,8 @@ if(split==='heldout'){
  const path=args.find(a=>a.startsWith('--baseline='))?.slice(11)
  if(!path)throw new Error('Held-out evaluation requires a frozen development baseline')
  const baseline=JSON.parse(await readFile(path,'utf8'))
- if(baseline.split!=='development'||baseline.origin!==origin||baseline.labelHash!==labelHash||!baseline.completed)throw new Error('Baseline is incomplete or uses different labels/origin')
+ if(baseline.split!=='development'||baseline.origin!==origin||baseline.labelHash!==baselineLabelHash||!baseline.completed)throw new Error('Baseline is incomplete or uses different labels/origin')
+ if(baseline.releaseId!==labels.releaseId||baseline.epoch!==labels.epoch)throw new Error('Baseline measured a different release')
  if(retrievalOnly&&!baseline.independentRetrievalMeasured)throw new Error('Retrieval-only held-out runs need a retrieval-only development baseline')
 }
 let cookie=''
@@ -68,7 +75,7 @@ async function checkSnapshot(){
 await checkSnapshot()
 const target=resolve(output)
 await mkdir(dirname(target),{recursive:true})
-const report:{[key:string]:unknown;rows:unknown[]}={origin,split,labelHash,releaseId:labels.releaseId,epoch:labels.epoch,labelReview:'ai',startedAt:new Date().toISOString(),completed:false,
+const report:{[key:string]:unknown;rows:unknown[]}={origin,split,labelHash,releaseId:labels.releaseId,epoch:labels.epoch,labelReview:supplemental?'human':'ai',...(supplemental?{developmentLabelsSha256:supplemental.developmentLabelsSha256}:{}),startedAt:new Date().toISOString(),completed:false,
  measurement:retrievalOnly?'selected published passages with generation disabled; exact passage hashes checked when labeled':'public response evidence after generation',
  declaredModels:{embedding:labels.embeddingModel,generation:labels.generationModel},modelIdentityVerified:false,
  independentRetrievalMeasured:retrievalOnly,statusChecksApplicable:!retrievalOnly,humanSupportReviewComplete:false,releaseAccepted:false,...(resumeMetadata?{resumedFrom:resumeMetadata}:{}),rows:resumedRows}

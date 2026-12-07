@@ -32,6 +32,8 @@
     "dataset:registry": "node --env-file-if-exists=.env --import tsx apps/api/src/services/registry/importCli.ts",
     "eval": "node --env-file-if-exists=.env --import tsx apps/api/src/services/evaluation/cli.ts",
     "eval:hosted": "node --import tsx apps/api/src/services/evaluation/hostedCli.ts",
+    "eval:unseen": "node --import tsx apps/api/src/services/evaluation/unseenCli.ts",
+    "test:live": "playwright test --config playwright.live.config.ts",
     "acceptance:smoke": "node scripts/acceptance-smoke.mjs",
     "dataset:e2e": "playwright test --config playwright.dataset.config.ts",
     "check:dataset-package": "node scripts/check-dataset-package.mjs"
