@@ -82,22 +82,30 @@ const post = (url: string, body: string) =>
   fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body })
 
 describe('US10 request telemetry', () => {
-  for (const failure of ['quota', 'validation'] as const) {
-    it(`distinguishes ${failure} generation fallback without recording model or request content`, async () => {
+  const fallbackCases: Array<{ name: string; errorCode: string; generate?: () => Promise<unknown>; evidenceOnly?: boolean }> = [
+    { name: 'quota', errorCode: 'GENERATION_QUOTA', generate: async () => { throw new ProviderError('quota') } },
+    { name: 'provider 5xx', errorCode: 'GENERATION_UNAVAILABLE_HTTP_5XX', generate: async () => { throw new ProviderError('unavailable', undefined, 'http_5xx') } },
+    { name: 'admission failure', errorCode: 'GENERATION_UNAVAILABLE_ADMISSION', generate: async () => { throw new ProviderError('unavailable', undefined, 'admission') } },
+    { name: 'invented citation', errorCode: 'GENERATION_VALIDATION_CITATION',
+      generate: async () => ({ answerability: 'supported', claims: [{ text: MARKER, citationIds: ['invented'] }], limitations: [] }) },
+    { name: 'donation instruction', errorCode: 'GENERATION_VALIDATION_DONATION',
+      generate: async () => ({ answerability: 'supported', claims: [{ text: `Donate now. ${MARKER}`, citationIds: ['S1'] }], limitations: [] }) },
+    { name: 'schema', errorCode: 'GENERATION_VALIDATION_SCHEMA', generate: async () => ({ answer: MARKER }) },
+    { name: 'no generator configured', errorCode: 'GENERATION_NOT_CONFIGURED' },
+    { name: 'evidence-only evaluation request', errorCode: 'GENERATION_EVIDENCE_ONLY', evidenceOnly: true,
+      generate: async () => { throw new Error('evidence-only requests must not call the generator') } },
+  ]
+  for (const { name, errorCode, generate, evidenceOnly } of fallbackCases) {
+    it(`records ${errorCode} for ${name} without recording model or request content`, async () => {
       const deps = chatDeps()
-      deps.generator = {
-        model: 'synthetic-generator',
-        generate: async () => {
-          if (failure === 'quota') throw new ProviderError('quota')
-          return { answerability: 'supported', claims: [{ text: MARKER, citationIds: ['invented'] }], limitations: [] }
-        },
-      }
+      if (generate) deps.generator = { model: 'synthetic-generator', generate }
       await withTelemetry({ chat: deps }, {}, async ({ url, events, flush }) => {
-        const response = await post(`${url}/api/v1/chat`, chatBody())
+        const body = evidenceOnly ? JSON.stringify({ ...JSON.parse(chatBody()), evidenceOnly: true }) : chatBody()
+        const response = await post(`${url}/api/v1/chat`, body)
         assert.equal(response.status, 200)
         assert.equal((await response.json()).status, 'extractive_fallback')
         await flush()
-        assert.equal(events[0].errorCode, `GENERATION_${failure.toUpperCase()}`)
+        assert.equal(events[0].errorCode, errorCode)
         assert.equal(events[0].outcome, 'extractive_fallback')
         assert.doesNotMatch(JSON.stringify(events), /PRIVATE-MARKER|example\.test|invented/)
       })
@@ -117,7 +125,8 @@ describe('US10 request telemetry', () => {
       assert.equal(event.endpoint, '/chat')
       assert.equal(event.method, 'POST')
       assert.equal(event.statusCode, 200)
-      assert.equal(event.errorCode, null)
+      // HTTP success, but the excerpt answer carries why generation did not run.
+      assert.equal(event.errorCode, 'GENERATION_NOT_CONFIGURED')
       assert.equal(event.mode, 'factual')
       assert.equal(event.outcome, 'extractive_fallback')
       assert.equal(event.retrievalMode, 'lexical_only')

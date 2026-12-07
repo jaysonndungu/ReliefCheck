@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 import type pg from 'pg'
-import { ProviderError, type ProviderFailure } from './generation/provider.js'
+import { ProviderError, type ProviderErrorDetail, type ProviderFailure } from './generation/provider.js'
+import type { ValidationCode } from './generation/outputValidator.js'
 
 export type OperationsRepository = { command(operation: string, actor: string | null, data?: Record<string, unknown>): Promise<unknown> }
 export function createPgOperations(pool: Pick<pg.Pool, 'query'>): OperationsRepository {
@@ -18,10 +19,20 @@ export type ProviderAdmission = {
   cooldown(model: string, seconds: number): Promise<void>
 }
 export type AdmissionResult = { ok: boolean; code?: string; retryAfter?: number }
-export type RequestProviderContext = { usage: Record<string, number>; generationFailure?: ProviderFailure | 'validation' }
+/**
+ * Why a request returned without a generated answer. Telemetry writes `GENERATION_<CODE>`.
+ * Skips are deliberate (no provider call was due); failures are provider or validation outcomes.
+ */
+export type GenerationSkip = 'evidence_only' | 'not_configured' | 'ineligible' | 'model_insufficient'
+export type GenerationFailureCode =
+  | ProviderFailure
+  | `${ProviderFailure}_${ProviderErrorDetail}`
+  | `validation_${ValidationCode}`
+  | GenerationSkip
+export type RequestProviderContext = { usage: Record<string, number>; generationFailure?: GenerationFailureCode }
 export const providerContext = new AsyncLocalStorage<RequestProviderContext>()
 /** Only bounded categories cross into telemetry, never SDK errors or model output. */
-export function recordGenerationFailure(failure: ProviderFailure | 'validation') {
+export function recordGenerationFailure(failure: GenerationFailureCode) {
   const context = providerContext.getStore()
   if (context) context.generationFailure = failure
 }

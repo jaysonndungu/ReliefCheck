@@ -11,9 +11,12 @@ export const generatedAnswerSchema = z.strictObject({
 })
 export type GeneratedAnswer = z.infer<typeof generatedAnswerSchema>
 
+/** Bounded rejection reasons; recorded in telemetry as GENERATION_VALIDATION_<CODE>. */
+export type ValidationCode = 'schema' | 'structure' | 'citation' | 'link' | 'markup' | 'donation' | 'certification' | 'ranking'
+
 export type ValidationResult =
   | { ok: true; answer: GeneratedAnswer }
-  | { ok: false; reason: string }
+  | { ok: false; reason: ValidationCode }
 
 // Bare hostnames are allowed: warning sources legitimately name lookalike domains, and claims
 // render as plain, non-clickable text. Scheme URLs and markdown links are rejected.
@@ -22,12 +25,12 @@ const MARKUP = /<\s*\/?\s*[a-z!][^>]*>|javascript:/iu
 const DONATION_INSTRUCTION =
   /(^|[.!?]\s+)(please\s+)?(donate|send|transfer|wire|give|pay)\b|\b(you should|we recommend|we urge you to|go ahead and)\s+(donate|give|send|transfer|wire|pay)\b/iu
 
-function unsafeText(text: string, mode: string): string | null {
-  if (LINK.test(text)) return 'raw link'
+function unsafeText(text: string, mode: string): ValidationCode | null {
+  if (LINK.test(text)) return 'link'
   if (MARKUP.test(text)) return 'markup'
-  if (DONATION_INSTRUCTION.test(text)) return 'donation instruction'
-  if (mode !== 'factual' && /\b(guaranteed|verified safe|safe to donate|definitely legitimate|confirmed fraud)\b/iu.test(text)) return 'unsupported certification'
-  if (mode === 'comparison' && /\b(best charity|most effective|we recommend|ranked first|lowest overhead)\b/iu.test(text)) return 'unsupported ranking'
+  if (DONATION_INSTRUCTION.test(text)) return 'donation'
+  if (mode !== 'factual' && /\b(guaranteed|verified safe|safe to donate|definitely legitimate|confirmed fraud)\b/iu.test(text)) return 'certification'
+  if (mode === 'comparison' && /\b(best charity|most effective|we recommend|ranked first|lowest overhead)\b/iu.test(text)) return 'ranking'
   return null
 }
 
@@ -41,13 +44,13 @@ export function validateGeneratedAnswer(candidate: unknown, allowedCitationIds: 
   const answer = parsed.data
 
   if (answer.answerability === 'insufficient' && answer.claims.length > 0) {
-    return { ok: false, reason: 'insufficient answer with claims' }
+    return { ok: false, reason: 'structure' }
   }
   if (answer.answerability !== 'insufficient' && answer.claims.length === 0) {
-    return { ok: false, reason: 'answer without claims' }
+    return { ok: false, reason: 'structure' }
   }
   for (const claim of answer.claims) {
-    if (claim.citationIds.some((id) => !allowedCitationIds.has(id))) return { ok: false, reason: 'unknown citation' }
+    if (claim.citationIds.some((id) => !allowedCitationIds.has(id))) return { ok: false, reason: 'citation' }
     const unsafe = unsafeText(claim.text,mode)
     if (unsafe) return { ok: false, reason: unsafe }
   }

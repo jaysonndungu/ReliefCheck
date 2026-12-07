@@ -10,6 +10,7 @@ import { buildRegistryPrompt, type PromptEvidence } from './promptBuilder.js'
 import { contextHash } from '../registry/context.js'
 import { finalizeAnswer } from './finalize.js'
 import { generateAnswer } from './generate.js'
+import { recordGenerationFailure } from '../operations.js'
 import { waitForAbortable } from '../../abortable.js'
 import { type StageObserver } from '../observability/requestTelemetry.js'
 import type { AnswerDeps, AnswerOutcome } from './answerQuestion.js'
@@ -213,7 +214,10 @@ export async function answerWorkflow(
             : 'The explanation is unavailable. The reviewed result and supporting excerpts remain available.',
       ],
     })
-  if (!generate || !selected?.length || !deps.generator) return fallback()
+  if (!generate || !selected?.length || !deps.generator) {
+    recordGenerationFailure(deps.generator ? 'ineligible' : 'not_configured')
+    return fallback()
+  }
   const evidence: PromptEvidence[] = citations.map((c) => ({
     citationId: c.id,
     title: c.title,
@@ -231,7 +235,11 @@ export async function answerWorkflow(
     deps.deadlines?.generateMs ?? 15_000,
     observe,
   )
-  if (!answer || answer.answerability === 'insufficient') return fallback()
+  if (!answer) return fallback()
+  if (answer.answerability === 'insufficient') {
+    recordGenerationFailure('model_insufficient')
+    return fallback()
+  }
   return finish({
     status: answer.answerability === 'supported' ? 'supported' : 'partial',
     claims: answer.claims,
