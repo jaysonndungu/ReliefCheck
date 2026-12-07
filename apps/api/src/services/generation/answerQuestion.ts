@@ -20,6 +20,7 @@ import {
 } from '../retrieval/disasterOverview.js'
 import { buildFactualPrompt, type PromptEvidence } from './promptBuilder.js'
 import { generateAnswer } from './generate.js'
+import { recordGenerationFailure } from '../operations.js'
 import { ProviderError, type AnswerGenerator, type QueryEmbedder } from './provider.js'
 import { redactPersonalData } from './redact.js'
 import { timeStage, type StageObserver } from '../observability/requestTelemetry.js'
@@ -284,7 +285,10 @@ export async function answerQuestion(
       limitations: [limitation, ...baseLimitations],
     })
 
-  if (!deps.generator) return extractive()
+  if (!deps.generator) {
+    recordGenerationFailure('not_configured')
+    return extractive()
+  }
 
   const evidence: PromptEvidence[] = citations.map((citation) => ({
     citationId: citation.id,
@@ -313,6 +317,8 @@ export async function answerQuestion(
   if (!answer) return extractive()
 
   if (answer.answerability === 'insufficient') {
+    // Separates a model abstention over retrieved evidence from a retrieval-only insufficient result.
+    recordGenerationFailure('model_insufficient')
     if (overview) return extractive(LIMITATION_TEXT.overviewAbstained)
     return finish({
       status: 'insufficient_evidence',

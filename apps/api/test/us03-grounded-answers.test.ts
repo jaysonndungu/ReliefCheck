@@ -6,7 +6,8 @@ import {
   type RetrievalRepository, type RetrievedChunk, type SemanticHit, type Snapshot,
 } from '../src/services/retrieval/retriever.js'
 import { LIMITATION_TEXT, answerQuestion, type AnswerDeps } from '../src/services/generation/answerQuestion.js'
-import { validateGeneratedAnswer } from '../src/services/generation/outputValidator.js'
+import { ANSWER_LIMITS, validateGeneratedAnswer } from '../src/services/generation/outputValidator.js'
+import { generatedAnswerResponseSchema } from '../src/adapters/gemini/geminiClient.js'
 import { buildFactualPrompt } from '../src/services/generation/promptBuilder.js'
 import {
   ProviderError, normalizeVector,
@@ -379,6 +380,44 @@ describe('US03 provider vector and output validation', () => {
   ] as const) {
     it(`rejects ${name}`, () => assert.equal(validateGeneratedAnswer(candidate, allowed).ok, false))
   }
+
+  for (const [reason, candidate] of [
+    ['schema_citations', { ...ok, claims: [{ text: 'Claim.', citationIds: [] }] }],
+    ['schema_citations', { ...ok, claims: [{ text: 'Claim.', citationIds: ['S1', 'S2', 'S1', 'S2', 'S1', 'S2', 'S1'] }] }],
+    ['schema_empty', { ...ok, claims: [{ text: '   ', citationIds: ['S1'] }] }],
+    ['schema_length', { ...ok, claims: [{ text: 'x'.repeat(2_001), citationIds: ['S1'] }] }],
+    ['schema_keys', { ...ok, status: 'documented_official_channel' }],
+    ['schema', 'just text'],
+  ] as const) {
+    it(`names the schema rule: ${reason}`, () => {
+      const result = validateGeneratedAnswer(candidate, allowed)
+      assert.equal(result.ok, false)
+      if (!result.ok) assert.equal(result.reason, reason)
+    })
+  }
+
+  it('drops blank limitation strings instead of discarding a cited answer', () => {
+    const result = validateGeneratedAnswer({ ...ok, limitations: ['', '  ', 'Dates are not stated.'] }, allowed)
+    assert.ok(result.ok)
+    if (result.ok) assert.deepEqual(result.answer.limitations, ['Dates are not stated.'])
+  })
+
+  it('still rejects an uncited claim even when limitations are blank', () => {
+    assert.equal(validateGeneratedAnswer({ ...ok, claims: [{ text: 'Claim.', citationIds: [] }], limitations: [''] }, allowed).ok, false)
+  })
+
+  it('bounds the provider response schema exactly like the validator', () => {
+    const claims = generatedAnswerResponseSchema.properties!.claims!
+    const citationIds = claims.items!.properties!.citationIds!
+    const limitations = generatedAnswerResponseSchema.properties!.limitations!
+    assert.equal(claims.maxItems, String(ANSWER_LIMITS.claims))
+    assert.equal(claims.items!.properties!.text!.minLength, '1')
+    assert.equal(claims.items!.properties!.text!.maxLength, String(ANSWER_LIMITS.claimText))
+    assert.equal(citationIds.minItems, '1')
+    assert.equal(citationIds.maxItems, String(ANSWER_LIMITS.citationIds))
+    assert.equal(limitations.maxItems, String(ANSWER_LIMITS.limitations))
+    assert.equal(limitations.items!.maxLength, String(ANSWER_LIMITS.limitationText))
+  })
 })
 
 describe('US03 prompt construction and privacy', () => {

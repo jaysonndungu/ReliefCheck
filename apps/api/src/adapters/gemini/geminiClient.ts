@@ -4,30 +4,47 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { GoogleGenAI, Type, type Schema } from '@google/genai'
 import type { GeminiConfig } from '../../config/env.js'
 import { recordProviderUsage, type ProviderAdmission } from '../../services/operations.js'
+import { ANSWER_LIMITS } from '../../services/generation/outputValidator.js'
 import {
   ProviderError, normalizeVector,
   type AnswerGenerator, type BuiltPrompt, type QueryEmbedder,
 } from '../../services/generation/provider.js'
 
-/** Structured output schema for GeneratedAnswer (ai.md §8). The server still validates it. */
-const generatedAnswerResponseSchema: Schema = {
+/**
+ * Structured output schema for GeneratedAnswer (ai.md §8). The server still validates it.
+ * Bounds mirror ANSWER_LIMITS so the model is not steered toward output the validator rejects
+ * (an unbounded schema allowed `citationIds: []`, which became an excerpt fallback).
+ */
+export const generatedAnswerResponseSchema: Schema = {
   type: Type.OBJECT,
   properties: {
     answerability: { type: Type.STRING, enum: ['supported', 'partial', 'insufficient'] },
     claims: {
       type: Type.ARRAY,
+      maxItems: String(ANSWER_LIMITS.claims),
       items: {
         type: Type.OBJECT,
         properties: {
-          text: { type: Type.STRING },
-          citationIds: { type: Type.ARRAY, items: { type: Type.STRING } },
+          text: { type: Type.STRING, minLength: '1', maxLength: String(ANSWER_LIMITS.claimText) },
+          citationIds: {
+            type: Type.ARRAY,
+            minItems: '1',
+            maxItems: String(ANSWER_LIMITS.citationIds),
+            items: { type: Type.STRING, minLength: '1', maxLength: String(ANSWER_LIMITS.citationId) },
+          },
         },
         required: ['text', 'citationIds'],
+        propertyOrdering: ['text', 'citationIds'],
       },
     },
-    limitations: { type: Type.ARRAY, items: { type: Type.STRING } },
+    limitations: {
+      type: Type.ARRAY,
+      maxItems: String(ANSWER_LIMITS.limitations),
+      items: { type: Type.STRING, minLength: '1', maxLength: String(ANSWER_LIMITS.limitationText) },
+    },
   },
   required: ['answerability', 'claims', 'limitations'],
+  propertyOrdering: ['answerability', 'claims', 'limitations'],
 }
 
 const MAX_CONCURRENT_CALLS = 2
@@ -90,8 +107,16 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
     // Cancellation ends the caller's wait. The slot stays occupied until the SDK settles.
     const attempt: { retryAfterSeconds?: number; transportFailed?: boolean } = {}
     const operation = Promise.resolve().then(async () => {
+      let firstFailure: unknown
       for (let retry = 0; ; retry++) {
-        const reservation = await admission.reserve(model, kind, units, priority)
+        let reservation: string
+        try {
+          reservation = await admission.reserve(model, kind, units, priority)
+        } catch (error) {
+          // A retry that is not admitted reports the original transient cause, not the denial.
+          if (firstFailure !== undefined) throw firstFailure
+          throw error instanceof ProviderError ? error : new ProviderError('unavailable', undefined, 'admission')
+        }
         attempt.transportFailed = false
         try {
           if (signal.aborted) throw new ProviderError('timeout')
@@ -100,6 +125,7 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
           // ai.md permits one transient HTTP/connection retry within the deadline.
           // Both attempts consume full quota; cancellation, 429 and invalid output never retry.
           if (retry || signal.aborted || (!attempt.transportFailed && ![500, 502, 503, 504].includes(statusOf(error) ?? 0))) throw error
+          firstFailure = error
         } finally {
           await admission.release(reservation).catch(() => {})
         }
@@ -113,7 +139,11 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
         throw new ProviderError('quota', seconds)
       }
       if (error instanceof ProviderError) throw error
-      throw new ProviderError(signal.aborted ? 'timeout' : 'unavailable')
+      if (signal.aborted) throw new ProviderError('timeout')
+      // Only the bounded status class is kept; provider error text never leaves the adapter.
+      const status = statusOf(error) ?? 0
+      throw new ProviderError('unavailable', undefined,
+        attempt.transportFailed ? 'network' : status >= 500 ? 'http_5xx' : status >= 400 ? 'http_4xx' : undefined)
     }).finally(async () => {
       active -= 1
     })
