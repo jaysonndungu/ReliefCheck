@@ -203,7 +203,7 @@ export function MetricsDashboard({ metrics, disasterNames }: {
           <CountTable caption="Prompt mode" heading="Mode" total={total}
             rows={metrics.byMode.map((row) => ({ label: MODE_LABELS[row.mode] ?? row.mode, count: row.count }))} />
           <CountTable caption="Selected disaster" heading="Disaster" total={total}
-            rows={metrics.byDisaster.map((row) => ({ label: disasterNames[row.disasterId] ?? 'Unknown or retired event', count: row.count }))} />
+            rows={metrics.byDisaster.map((row) => ({ label: disasterNames[row.disasterId] ?? `Event ${row.disasterId}`, count: row.count }))} />
         </div>
         <p className="metrics-footnote">
           Share is out of all {count(total)} requests in the window, so rows in a table need not add up to 100%.

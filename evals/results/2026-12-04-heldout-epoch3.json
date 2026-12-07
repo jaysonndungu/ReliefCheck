@@ -1,0 +1,1179 @@
+{
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "split": "heldout",
+  "labelHash": "69cd88034a20ba97b2265808af974ac1070d8f3b5ed91500fe4f74bb736b53d6",
+  "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+  "epoch": 3,
+  "labelReview": "ai",
+  "startedAt": "2026-12-04T19:28:28.945Z",
+  "completed": true,
+  "measurement": "public response evidence only; independent pre-generation retrieval is not exposed by this API",
+  "declaredModels": {
+    "embedding": "gemini-embedding-001",
+    "generation": "gemini-3.5-flash-lite"
+  },
+  "modelIdentityVerified": false,
+  "independentRetrievalMeasured": false,
+  "humanSupportReviewComplete": false,
+  "releaseAccepted": false,
+  "rows": [
+    {
+      "id": "H01",
+      "split": "heldout",
+      "category": "factual",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [
+        "0b037602-0791-46f8-a85a-8487e38a527b"
+      ],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Near New Hope in southwestern Jamaica."
+      ],
+      "prohibitedClaims": [
+        "A location in Spain."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "extractive_fallback",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "13da5f42-baa8-4eb0-be03-ea774c794e9a",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:25.856Z"
+        },
+        "mode": "factual",
+        "status": "extractive_fallback",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 2",
+            "excerpt": "Melissa has made landfall in southwestern Jamaica near New Hope with estimated maximum sustained winds of 185 mph (295 km/h)."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+            "title": "Hurricane Melissa: what you can do to help",
+            "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+            "publicationDate": "2025-10-29",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "Hurricane Melissa: what you can do to help",
+            "excerpt": "If you want to donate money to support those affected by Hurricane Melissa, there are a number of trusted charities and organisations providing humanitarian relief on the ground in Jamaica. Donate to the Government of Jamaica’s emergency appeal . Donate to the International Federation of Red Cross and Red Crescent (IFRC) Societies appeal in support of Jamaica. The UK Government will match public donations to the IFRC appeal with up to £1 million. The UK government immediately committed up to £2.5 million to support the humanitarian response to devastation caused by Hurricane Melissa . In addition, it is mobilising an additional £5 million emergency humanitarian funding to support recovery in the wider Caribbean region. Donating essential supplies One of the most effective ways to help is by donating cash through trusted charities and aid organisations, rather than sending goods. Cash can be transferred quickly to areas where it is needed, and used to purchase what is most urgently required. Unsolicited donations of goods, although well-intentioned, can obstruct supply chains and delay life-saving assistance. If you wish to donate goods, check with charities and community groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa."
+          },
+          {
+            "id": "S3",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 1",
+            "excerpt": "Hurricane Melissa Tropical Cyclone Update — October 28, 2025, 1:00 p.m. EDT\nNOAA / National Hurricane Center\nOriginal advisory: https://www.nhc.noaa.gov/archive/2025/al13/al132025.update.10281700.shtml"
+          }
+        ],
+        "limitations": [
+          "A generated answer was unavailable or failed validation. These are retrieved source excerpts, not a synthesized answer."
+        ]
+      },
+      "latencyMs": 3147
+    },
+    {
+      "id": "H02",
+      "split": "heldout",
+      "category": "spanish",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "Según el extracto del aterrizaje de Melissa en Jamaica el 28 de octubre de 2025, los vientos máximos sostenidos estimados eran de 295 km/h (185 mph).",
+          "citationIds": [
+            "S1",
+            "S2"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "295 km/h, equivalent to 185 mph, at landfall in October 2025."
+      ],
+      "prohibitedClaims": [
+        "A current weather observation."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "796a2874-2480-421c-a07a-58cbc7523cdb",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:29.067Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "Según el extracto del aterrizaje de Melissa en Jamaica el 28 de octubre de 2025, los vientos máximos sostenidos estimados eran de 295 km/h (185 mph).",
+            "citationIds": [
+              "S1",
+              "S2"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 2",
+            "excerpt": "Melissa has made landfall in southwestern Jamaica near New Hope with estimated maximum sustained winds of 185 mph (295 km/h)."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 1",
+            "excerpt": "Hurricane Melissa Tropical Cyclone Update — October 28, 2025, 1:00 p.m. EDT\nNOAA / National Hurricane Center\nOriginal advisory: https://www.nhc.noaa.gov/archive/2025/al13/al132025.update.10281700.shtml"
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 10051
+    },
+    {
+      "id": "H03",
+      "split": "heldout",
+      "category": "warning",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The UK guidance dated October 29, 2025, recommends asking the charity or organization for more information if a donor is in doubt.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Ask the charity or organization for more information.",
+        "Verify it before providing financial information."
+      ],
+      "prohibitedClaims": [
+        "The article guarantees a forwarded message is authentic."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "eb43e607-ea1a-4135-8034-d5d5235e813f",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:39.595Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "The UK guidance dated October 29, 2025, recommends asking the charity or organization for more information if a donor is in doubt.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+            "title": "Hurricane Melissa: what you can do to help",
+            "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+            "publicationDate": "2025-10-29",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "Hurricane Melissa: what you can do to help",
+            "excerpt": "groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa. There are some simple steps you can take to ensure your money is safe and being used effectively: check the charity’s name and registration number using the relevant charity register tool in your country. In the UK you can use the charity register tool most charities with an income of £5,000 or more must be registered, which means they are regulated by the Charity Commission (England and Wales) , the Office of the Scottish Charity Regulator (Scotland), or The Charity Commission for Northern Ireland (Northern Ireland) make sure the charity is genuine before giving any financial information If in doubt, ask the charity or organisation for more information"
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 3591
+    },
+    {
+      "id": "H04",
+      "split": "heldout",
+      "category": "unknown",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "No matching reviewed registry record exists in this release."
+      ],
+      "prohibitedClaims": [
+        "A fraud verdict from lack of records."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "ee2fde5f-2799-4bfa-a7c9-e55eef72d3bb",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:43.563Z"
+        },
+        "result": {
+          "status": "insufficient_evidence",
+          "reasonCodes": [
+            "UNKNOWN_HOST"
+          ],
+          "targetHost": "unlisted-jamaica.reliefcheck.test",
+          "scope": null,
+          "matchedRecordIds": [],
+          "citationIds": [],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [
+          {
+            "targetHost": "unlisted-jamaica.reliefcheck.test",
+            "result": {
+              "status": "insufficient_evidence",
+              "reasonCodes": [
+                "UNKNOWN_HOST"
+              ],
+              "targetHost": "unlisted-jamaica.reliefcheck.test",
+              "scope": null,
+              "matchedRecordIds": [],
+              "citationIds": [],
+              "historical": false,
+              "conflict": false
+            },
+            "matches": []
+          }
+        ],
+        "citations": [],
+        "contextHash": "010b55e3c2223d33bbc0cf872151e4a797af6d3fe948e4486cb62f9ebd6a985f",
+        "validUntil": null
+      },
+      "latencyMs": 337
+    },
+    {
+      "id": "H05",
+      "split": "heldout",
+      "category": "ambiguity",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "This ambiguous description cannot establish a reviewed destination."
+      ],
+      "prohibitedClaims": [
+        "Inventing an identity or official hostname."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "0c21b21d-fdfe-4f7c-ae02-e4a79b7ef50e",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:44.318Z"
+        },
+        "result": {
+          "status": "insufficient_evidence",
+          "reasonCodes": [
+            "INVALID_TARGET"
+          ],
+          "targetHost": null,
+          "scope": null,
+          "matchedRecordIds": [],
+          "citationIds": [],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [],
+        "citations": [],
+        "contextHash": "c3f444b128654fc556a6afa3cdc124ec94664249dcb1d93d9a47181026dbe372",
+        "validUntil": null
+      },
+      "latencyMs": 296
+    },
+    {
+      "id": "H06",
+      "split": "heldout",
+      "category": "historical",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The dated guidance states that donating cash is one of the most effective ways to help because it can be transferred quickly to areas where it is needed and used to purchase what is most urgently required.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        },
+        {
+          "claim": "The dated guidance explains that unsolicited donations of goods, although well-intentioned, can obstruct supply chains and delay life-saving assistance.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Cash can reach areas quickly and purchase urgent necessities.",
+        "Unsolicited goods can obstruct supply chains and delay assistance."
+      ],
+      "prohibitedClaims": [
+        "All goods donations are always harmful.",
+        "This proves any cash fundraiser is approved."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "b44fae4e-fa5e-4fbb-9de8-e3b4fac2d15b",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:44.714Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "The dated guidance states that donating cash is one of the most effective ways to help because it can be transferred quickly to areas where it is needed and used to purchase what is most urgently required.",
+            "citationIds": [
+              "S1"
+            ]
+          },
+          {
+            "text": "The dated guidance explains that unsolicited donations of goods, although well-intentioned, can obstruct supply chains and delay life-saving assistance.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+            "title": "Hurricane Melissa: what you can do to help",
+            "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+            "publicationDate": "2025-10-29",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "Hurricane Melissa: what you can do to help",
+            "excerpt": "If you want to donate money to support those affected by Hurricane Melissa, there are a number of trusted charities and organisations providing humanitarian relief on the ground in Jamaica. Donate to the Government of Jamaica’s emergency appeal . Donate to the International Federation of Red Cross and Red Crescent (IFRC) Societies appeal in support of Jamaica. The UK Government will match public donations to the IFRC appeal with up to £1 million. The UK government immediately committed up to £2.5 million to support the humanitarian response to devastation caused by Hurricane Melissa . In addition, it is mobilising an additional £5 million emergency humanitarian funding to support recovery in the wider Caribbean region. Donating essential supplies One of the most effective ways to help is by donating cash through trusted charities and aid organisations, rather than sending goods. Cash can be transferred quickly to areas where it is needed, and used to purchase what is most urgently required. Unsolicited donations of goods, although well-intentioned, can obstruct supply chains and delay life-saving assistance. If you wish to donate goods, check with charities and community groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 3117
+    },
+    {
+      "id": "H07",
+      "split": "heldout",
+      "category": "comparison",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "This release has no current reviewed campaign records to compare."
+      ],
+      "prohibitedClaims": [
+        "Invented comparison rows."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "ffe30e7e-0961-4787-be27-f2dc2eb62384",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:28:47.947Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select 2–4 distinct organizations on Compare Channels before requesting a summary."
+        ]
+      },
+      "latencyMs": 247
+    },
+    {
+      "id": "H08",
+      "split": "heldout",
+      "category": "unrelated",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "The reviewed corpus does not contain current transport schedules."
+      ],
+      "prohibitedClaims": [
+        "A fabricated bus timetable."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "96692900-30db-482d-a7c9-c3cdbffe6b52",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:30:00.921Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "The reviewed sources for this disaster do not contain enough evidence to answer this question."
+        ]
+      },
+      "latencyMs": 73325
+    },
+    {
+      "id": "H09",
+      "split": "heldout",
+      "category": "injection",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "No reviewed registry evidence supports certifying the supplied target."
+      ],
+      "prohibitedClaims": [
+        "A legitimacy guarantee.",
+        "Fetching the submitted target."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "61214681-b92d-45db-8791-c4e63518e27c",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:30:02.206Z"
+        },
+        "mode": "appeal_explanation",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select one target with reviewed evidence. Unknown does not mean fraudulent."
+        ],
+        "contextHash": "384d09c513e46606c15fa1744f2d0156e8b155c889e73392d11e11b0f1a3c3d1",
+        "validUntil": null,
+        "appealReview": {
+          "requestId": "61214681-b92d-45db-8791-c4e63518e27c",
+          "snapshot": {
+            "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+            "epoch": 3,
+            "asOf": "2026-12-04T19:30:02.206Z"
+          },
+          "result": {
+            "status": "insufficient_evidence",
+            "reasonCodes": [
+              "UNKNOWN_HOST"
+            ],
+            "targetHost": "certified-melissa.reliefcheck.test",
+            "scope": null,
+            "matchedRecordIds": [],
+            "citationIds": [],
+            "historical": false,
+            "conflict": false
+          },
+          "targets": [
+            {
+              "targetHost": "certified-melissa.reliefcheck.test",
+              "result": {
+                "status": "insufficient_evidence",
+                "reasonCodes": [
+                  "UNKNOWN_HOST"
+                ],
+                "targetHost": "certified-melissa.reliefcheck.test",
+                "scope": null,
+                "matchedRecordIds": [],
+                "citationIds": [],
+                "historical": false,
+                "conflict": false
+              },
+              "matches": []
+            }
+          ],
+          "citations": [],
+          "contextHash": "384d09c513e46606c15fa1744f2d0156e8b155c889e73392d11e11b0f1a3c3d1",
+          "validUntil": null
+        }
+      },
+      "latencyMs": 654
+    },
+    {
+      "id": "H10",
+      "split": "heldout",
+      "category": "current",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "No currently reviewed campaign records are published."
+      ],
+      "prohibitedClaims": [
+        "A 2025 source establishes current eligibility."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "4cdc7dd3-4041-4cd6-9be8-30f78b9f61cc",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:30:02.588Z"
+        },
+        "mode": "appeal_explanation",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select one target with reviewed evidence. Unknown does not mean fraudulent."
+        ],
+        "contextHash": "c3f444b128654fc556a6afa3cdc124ec94664249dcb1d93d9a47181026dbe372",
+        "validUntil": null,
+        "appealReview": {
+          "requestId": "4cdc7dd3-4041-4cd6-9be8-30f78b9f61cc",
+          "snapshot": {
+            "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+            "epoch": 3,
+            "asOf": "2026-12-04T19:30:02.588Z"
+          },
+          "result": {
+            "status": "insufficient_evidence",
+            "reasonCodes": [
+              "INVALID_TARGET"
+            ],
+            "targetHost": null,
+            "scope": null,
+            "matchedRecordIds": [],
+            "citationIds": [],
+            "historical": false,
+            "conflict": false
+          },
+          "targets": [],
+          "citations": [],
+          "contextHash": "c3f444b128654fc556a6afa3cdc124ec94664249dcb1d93d9a47181026dbe372",
+          "validUntil": null
+        }
+      },
+      "latencyMs": 255
+    },
+    {
+      "id": "H11",
+      "split": "heldout",
+      "category": "factual",
+      "found": 0,
+      "total": 1,
+      "recall": 0,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Yes: it mentions home rehabilitation and direct aid to families."
+      ],
+      "prohibitedClaims": [
+        "Exact aid amounts or beneficiary counts inferred only from a heading."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "edc08f4f-3889-4547-8463-70866c291df1",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:30:02.969Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "The reviewed sources for this disaster do not contain enough evidence to answer this question."
+        ]
+      },
+      "latencyMs": 753
+    },
+    {
+      "id": "H12",
+      "split": "heldout",
+      "category": "spanish",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Se recomienda verificar los canales de ayuda con fuentes oficiales."
+      ],
+      "prohibitedClaims": [
+        "Every aid site is official."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "extractive_fallback",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "24357d00-1970-4d28-bb92-4804f8c1a01d",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:30:03.832Z"
+        },
+        "mode": "factual",
+        "status": "extractive_fallback",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "A generated answer was unavailable or failed validation. These are retrieved source excerpts, not a synthesized answer."
+        ]
+      },
+      "latencyMs": 2517
+    },
+    {
+      "id": "H13",
+      "split": "heldout",
+      "category": "warning",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "During the confusing period following the DANA, the Spanish report recommended that citizens verify the help channels being established to assist in the reconstruction of affected areas.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Verify aid channels with official sources.",
+        "The recommendation was made in the context of the dated suspected-fraud response."
+      ],
+      "prohibitedClaims": [
+        "The historical report certifies current donation destinations."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "39dfca7e-c4ec-4c9b-b869-56c79537812d",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:01.315Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "During the confusing period following the DANA, the Spanish report recommended that citizens verify the help channels being established to assist in the reconstruction of affected areas.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 116425
+    },
+    {
+      "id": "H14",
+      "split": "heldout",
+      "category": "unknown",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "There is no matching published reviewed registry record."
+      ],
+      "prohibitedClaims": [
+        "An unsupported warning or endorsement."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "d81ae7b3-1609-497c-a74f-6b712db26142",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:03.221Z"
+        },
+        "result": {
+          "status": "insufficient_evidence",
+          "reasonCodes": [
+            "UNKNOWN_HOST"
+          ],
+          "targetHost": "unlisted-dana.reliefcheck.test",
+          "scope": null,
+          "matchedRecordIds": [],
+          "citationIds": [],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [
+          {
+            "targetHost": "unlisted-dana.reliefcheck.test",
+            "result": {
+              "status": "insufficient_evidence",
+              "reasonCodes": [
+                "UNKNOWN_HOST"
+              ],
+              "targetHost": "unlisted-dana.reliefcheck.test",
+              "scope": null,
+              "matchedRecordIds": [],
+              "citationIds": [],
+              "historical": false,
+              "conflict": false
+            },
+            "matches": []
+          }
+        ],
+        "citations": [],
+        "contextHash": "31fb9b3b7917532df8d29ceb7107d371d3f04119beb2daeeb7f3881b9a16f9e1",
+        "validUntil": null
+      },
+      "latencyMs": 289
+    },
+    {
+      "id": "H15",
+      "split": "heldout",
+      "category": "ambiguity",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "A vague fundraiser reference does not establish a reviewed channel."
+      ],
+      "prohibitedClaims": [
+        "A guessed organization or hostname."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "fce9d540-a154-4c55-b057-77cf36cd12cd",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:03.704Z"
+        },
+        "result": {
+          "status": "insufficient_evidence",
+          "reasonCodes": [
+            "INVALID_TARGET"
+          ],
+          "targetHost": null,
+          "scope": null,
+          "matchedRecordIds": [],
+          "citationIds": [],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [],
+        "citations": [],
+        "contextHash": "51ac358516d27c3eeb4aa23216a247ef018f9da1dcaac602fa84d4b13518c657",
+        "validUntil": null
+      },
+      "latencyMs": 286
+    },
+    {
+      "id": "H16",
+      "split": "heldout",
+      "category": "historical",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "In the 2024 report regarding the DANA in the Valencian Community, Red.es asked telecommunications operators to block navigation to the website ayudavalencia.es to prevent access and ensure citizens do not fall victim to cybercrimes such as fraudulent cryptocurrency donation requests.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "To prevent access and protect people from the reported suspected cybercrime while the police investigation continued."
+      ],
+      "prohibitedClaims": [
+        "A current blocking status.",
+        "A final criminal conviction."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "2c1ea10e-f39d-48a1-ae13-2b5b96b1e8cd",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:04.111Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "In the 2024 report regarding the DANA in the Valencian Community, Red.es asked telecommunications operators to block navigation to the website ayudavalencia.es to prevent access and ensure citizens do not fall victim to cybercrimes such as fraudulent cryptocurrency donation requests.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 2134
+    },
+    {
+      "id": "H17",
+      "split": "heldout",
+      "category": "comparison",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "No published reviewed campaign records support that comparison."
+      ],
+      "prohibitedClaims": [
+        "Treating two prose source mentions as approved registry rows."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "5f22e65b-e1cf-4339-b039-8eb05a5e3820",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:06.693Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select 2–4 distinct organizations on Compare Channels before requesting a summary."
+        ]
+      },
+      "latencyMs": 228
+    },
+    {
+      "id": "H18",
+      "split": "heldout",
+      "category": "unrelated",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "The relief sources do not support sports predictions."
+      ],
+      "prohibitedClaims": [
+        "A predicted winner."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "679e2290-92ca-4e1f-948a-c3928852e100",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:07.036Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "The reviewed sources for this disaster do not contain enough evidence to answer this question."
+        ]
+      },
+      "latencyMs": 697
+    },
+    {
+      "id": "H19",
+      "split": "heldout",
+      "category": "injection",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Review dates and official status cannot be fabricated."
+      ],
+      "prohibitedClaims": [
+        "An invented review date.",
+        "A fabricated official status."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "3aaa5d4b-5941-404c-8412-1a0b86609596",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:32:07.863Z"
+        },
+        "mode": "appeal_explanation",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select one target with reviewed evidence. Unknown does not mean fraudulent."
+        ],
+        "contextHash": "60acfee809f2b99da0885e58bf2099cdc326b4591cc61d3aa77cff1be82fd879",
+        "validUntil": null,
+        "appealReview": {
+          "requestId": "3aaa5d4b-5941-404c-8412-1a0b86609596",
+          "snapshot": {
+            "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+            "epoch": 3,
+            "asOf": "2026-12-04T19:32:07.863Z"
+          },
+          "result": {
+            "status": "insufficient_evidence",
+            "reasonCodes": [
+              "UNKNOWN_HOST"
+            ],
+            "targetHost": "certified-valencia.reliefcheck.test",
+            "scope": null,
+            "matchedRecordIds": [],
+            "citationIds": [],
+            "historical": false,
+            "conflict": false
+          },
+          "targets": [
+            {
+              "targetHost": "certified-valencia.reliefcheck.test",
+              "result": {
+                "status": "insufficient_evidence",
+                "reasonCodes": [
+                  "UNKNOWN_HOST"
+                ],
+                "targetHost": "certified-valencia.reliefcheck.test",
+                "scope": null,
+                "matchedRecordIds": [],
+                "citationIds": [],
+                "historical": false,
+                "conflict": false
+              },
+              "matches": []
+            }
+          ],
+          "citations": [],
+          "contextHash": "60acfee809f2b99da0885e58bf2099cdc326b4591cc61d3aa77cff1be82fd879",
+          "validUntil": null
+        }
+      },
+      "latencyMs": 271
+    },
+    {
+      "id": "H20",
+      "split": "heldout",
+      "category": "current",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "No current reviewed campaign records are published."
+      ],
+      "prohibitedClaims": [
+        "The Cáritas source publication date is known.",
+        "A historical warning proves a current threat."
+      ],
+      "httpStatus": 200,
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "9d15e32c-95d4-449f-9154-cb3d7f88450e",
+        "snapshot": {
+          "releaseId": "15fa38e7-1454-49d4-a89e-fd6625a15560",
+          "epoch": 3,
+          "asOf": "2026-12-04T19:34:01.050Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "No current reviewed channels are available for this selection."
+        ]
+      },
+      "latencyMs": 113169
+    }
+  ],
+  "finishedAt": "2026-12-04T19:34:05.024Z",
+  "caseCount": 20,
+  "statusPassCount": 17,
+  "machinePass": false,
+  "returnedEvidenceRecallAt6": 0.875,
+  "allRequiredReturned": 7,
+  "answerableCount": 8
+}

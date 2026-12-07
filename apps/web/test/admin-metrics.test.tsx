@@ -93,6 +93,7 @@ describe('US10 performance page', () => {
 
   it('loads real metrics with the current admin token and clears them on sign-out', async () => {
     const fetcher = vi.fn(async (url: string, init: RequestInit) => {
+      if (String(url).endsWith('/disasters')) return Response.json({ disasters: [{ id: DISASTER, name: 'Synthetic named disaster', slug: 'synthetic' }] })
       expect((init.headers as Record<string,string>).Authorization).toBe('Bearer synthetic-admin')
       if (String(url).includes('/admin/operations')) return Response.json({}, { status: 503 })
       return Response.json(metrics())
@@ -101,6 +102,7 @@ describe('US10 performance page', () => {
     const admin: StaffSession = { ...session, token: 'synthetic-admin', staff: { userId: DISASTER, role: 'admin', capabilities: ['metrics'] } }
     const view = render(page('/admin/performance', admin))
     expect(await screen.findByText('Total requests')).toBeTruthy()
+    expect(await screen.findByText('Synthetic named disaster')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Time window'), { target: { value: '1h' } })
     expect(await screen.findByText('Total requests')).toBeTruthy()
     view.rerender(page())

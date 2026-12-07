@@ -35,7 +35,7 @@ async function request(path:string,body?:unknown){
    while(remaining>0){const chunk=Math.min(20000,remaining);await delay(chunk);remaining-=chunk}
    continue
   }
-  return {httpStatus:response.status,value}
+  return {httpStatus:response.status,transportRequestId:response.headers.get('x-request-id'),value}
  }
  throw new Error('Admission retry limit reached')
 }
@@ -58,12 +58,12 @@ try{
   const path=workflow.kind==='chat'?'/api/v1/chat':workflow.kind==='appeal'?'/api/v1/appeals/review':'/api/v1/channels/compare'
   const body=workflow.kind==='comparison'?workflow.request:{...workflow.request,requestId:randomUUID()}
   const result=await request(path,body)
-  if(result.httpStatus!==200){report.rows.push({id:label.id,httpStatus:result.httpStatus,errorCode:result.value?.error?.code??'UNKNOWN',statusPass:false,latencyMs:Math.round(performance.now()-started)})}
+  if(result.httpStatus!==200){report.rows.push({id:label.id,httpStatus:result.httpStatus,transportRequestId:result.transportRequestId,errorCode:result.value?.error?.code??'UNKNOWN',statusPass:false,latencyMs:Math.round(performance.now()-started)})}
   else {
    const answer=workflow.kind==='chat'?chatResponseSchema.parse(result.value):workflow.kind==='appeal'?appealReviewResponseSchema.parse(result.value):comparisonResponseSchema.parse(result.value)
    if(answer.snapshot.releaseId!==labels.releaseId||answer.snapshot.epoch!==labels.epoch)throw new Error('A case returned a different snapshot')
    const status='status' in answer?answer.status:'result' in answer?answer.result.status:'comparison'
-   report.rows.push({...assessCase(label,{status,citations:answer.citations,...('claims' in answer?{claims:answer.claims}:{})}),httpStatus:200,actualStatus:status,retrievalMode:'retrievalMode' in answer?answer.retrievalMode:'registry',answer,latencyMs:Math.round(performance.now()-started)})
+   report.rows.push({...assessCase(label,{status,citations:answer.citations,...('claims' in answer?{claims:answer.claims}:{})}),httpStatus:200,transportRequestId:result.transportRequestId,actualStatus:status,retrievalMode:'retrievalMode' in answer?answer.retrievalMode:'registry',answer,latencyMs:Math.round(performance.now()-started)})
   }
   await checkSnapshot()
   await writeFile(target,JSON.stringify(report,null,2)+'\n')

@@ -5,6 +5,7 @@ import { MetricsDashboard } from '../features/admin/MetricsDashboard'
 import { useStaffSession } from '../features/admin/StaffSession'
 import { fetchAdminMetrics } from '../features/admin/adminApi'
 import { OperationsPanel } from '../features/admin/OperationsPanel'
+import { getDisasters } from '../features/chat/chatApi'
 
 const WINDOWS = [
   { value: '1h', label: 'Last hour', hours: 1 },
@@ -33,8 +34,20 @@ export function AdminPerformancePage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [refresh, setRefresh] = useState(0)
+  const [disasterNames, setDisasterNames] = useState<Record<string, string>>({})
   const previewRequested = PREVIEW_AVAILABLE && searchParams.get('preview') === '1'
   const authorized = staff?.role === 'admin' && !!token
+
+  useEffect(() => {
+    setDisasterNames({})
+    if (previewRequested || !authorized) return
+    const controller = new AbortController()
+    // Names are public metadata; failure must not hide otherwise valid metrics.
+    void getDisasters(controller.signal)
+      .then(disasters => { if (!controller.signal.aborted) setDisasterNames(Object.fromEntries(disasters.map(disaster => [disaster.id, disaster.name]))) })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [previewRequested, authorized, refresh])
 
   useEffect(() => {
     setLoaded(null); setError(null); setLoading(false)
@@ -104,7 +117,7 @@ export function AdminPerformancePage() {
           <OperationsPanel token={token!} />
           {loading ? <p role="status">Loading metrics…</p> : null}
           {error ? <div className="notice notice-error" role="alert"><p>{error}</p><button className="button" onClick={() => setRefresh(value => value + 1)}>Retry metrics</button></div> : null}
-          {loaded?.token === token && !error ? <MetricsDashboard metrics={loaded.metrics} disasterNames={{}} /> : null}
+          {loaded?.token === token && !error ? <MetricsDashboard metrics={loaded.metrics} disasterNames={disasterNames} /> : null}
         </>
       ) : staff ? <p className="notice notice-error" role="alert">This page is limited to administrators.</p> : (
         <div className="notice">
