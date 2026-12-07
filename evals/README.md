@@ -1,5 +1,9 @@
 # ReliefCheck evaluation
 
+December 7: the original development and held-out reports are preserved under `results/2026-12-04-*-epoch3.json`, with [AI claim review](results/2026-12-07-epoch3-claim-review.md). The expanded corpus is release `9a52f112-7ad1-4843-ae58-741e8089536d`, epoch 6. `ai-reviewed-epoch6-regression.json` freezes forty transferred regression cases, adding actual positive campaign, historical warning, comparison and optional explanation workflows before running them. Its development/heldout fields retain the harness's twenty-case partition format; the old questions and their outputs have already been exposed. **Neither partition is a new unseen held-out benchmark.** The selected-disaster published sources are allowed, while expected supporting source/locator labels remain explicit. Shared HTML heading locators limit passage discrimination. No threshold tuning or human approval is implied. Original epoch 3 labels and scores remain unchanged.
+
+The four-case `results/2026-12-07-epoch6-targeted-regression.json` records the earlier deployed follow-up with criteria frozen before calls and explicit exposed-case provenance. The blocking answer preserves requested cooperation and the Cáritas miss now returns supporting expanded-source evidence. The precautions answer still omits a required registry check; a supported status alone does not pass completeness.
+
 December 4: [live acceptance report](../docs/verification/2026-12-04-live-acceptance.md) and `results/2026-12-04-development-epoch3.json` record actual hosted results. The public-API runner needs no database credentials:
 
 ```text
@@ -8,6 +12,8 @@ npm run eval:hosted -- https://reliefcheck-mu.vercel.app evals/ai-reviewed-label
 ```
 
 Each invocation uses one anonymous test session, checks the pinned release around every case, records full answers and honors admission cooldowns. Output paths must be new. Held-out runs require a completed development baseline with the exact label-file hash and origin. This black-box measurement is returned-evidence recall; it does not expose independent pre-generation retrieval or verify the server's model IDs. Failures stay failures in the artifact, even when all expected passages were returned.
+
+For an interrupted matching run, `--resume-from=<incomplete-report.json>` writes a new report, preserves the recorded prefix and binds it to the prior report's SHA-256. It does **not** resend the uncertain request: that row is marked `UNCERTAIN_REQUEST_NOT_RETRIED`, fails status acceptance and counts absent returned evidence conservatively as zero. Remaining cases continue normally. `completed` then means every case has a recorded outcome, including uncertainty; `uncertainCaseCount` and `machinePass` expose the unresolved case. Original checkpoint files remain unchanged. Network/provider uncertainty is never silently converted into success.
 
 `ai-reviewed-labels.json` contains 40 completed cases labeled by Codex at the user's request: 20 development and 20 held-out, 16 answerable factual cases and 24 abstention/registry/security cases. Expected passages were checked against the deployed public evidence API at release epoch 3. The reviewer is explicitly `Codex (AI)` and `humanReviewed` remains false. See [label rationale and coverage](label-review.md). These labels can be used with `--ai-reviewed`; they do not count as human-reviewed gold or release acceptance.
 

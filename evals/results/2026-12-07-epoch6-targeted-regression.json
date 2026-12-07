@@ -1,0 +1,273 @@
+{
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "commit": "4b13dc21c16ada7be7ea49a624888329968e333d",
+  "startedAt": "2026-12-07T14:55:10.727Z",
+  "exposedRegressionCases": true,
+  "unseenHeldout": false,
+  "releaseAccepted": false,
+  "criteriaFrozenBeforeRequests": [
+    {
+      "id": "D03-followup",
+      "disasterId": "298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+      "question": "What precautions did the UK guidance give donors before sharing financial information?",
+      "required": [
+        "Check charity name and registration number.",
+        "Verify genuineness before sharing financial information."
+      ]
+    },
+    {
+      "id": "D16-followup",
+      "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+      "question": "What blocking action did Spain describe in its November 8, 2024 DANA fraud report?",
+      "required": [
+        "Formal blocking activated.",
+        "Red.es requested operator cooperation; do not assert all operators completed blocking.",
+        "Keep suspicion and investigation provisional."
+      ]
+    },
+    {
+      "id": "H11-exposed-followup",
+      "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+      "question": "Did the Cáritas excerpt mention rehabilitating homes as well as helping families?",
+      "required": [
+        "Yes, direct family aid and rehabilitated homes.",
+        "A valid published Caritas passage may differ from the old tiny excerpt."
+      ]
+    },
+    {
+      "id": "D12-followup",
+      "disasterId": "fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+      "question": "¿Qué tipos de ayuda describe el extracto de Cáritas para las familias tras las inundaciones?",
+      "required": [
+        "Direct family aid, rehabilitated homes and educational centers."
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "D03-followup",
+      "httpStatus": 200,
+      "transportRequestId": "850e4dce-b6ba-4347-aa48-5bc5f982a62a",
+      "body": {
+        "requestId": "97b0293c-a84b-49b9-883a-c7209414c488",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T14:55:11.906Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "UK guidance advises donors to make sure a charity is genuine before giving any financial information.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+            "title": "Hurricane Melissa: what you can do to help",
+            "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+            "publicationDate": "2025-10-29",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "Hurricane Melissa: what you can do to help",
+            "excerpt": "groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa. There are some simple steps you can take to ensure your money is safe and being used effectively: check the charity’s name and registration number using the relevant charity register tool in your country. In the UK you can use the charity register tool most charities with an income of £5,000 or more must be registered, which means they are regulated by the Charity Commission (England and Wales) , the Office of the Scottish Charity Regulator (Scotland), or The Charity Commission for Northern Ireland (Northern Ireland) make sure the charity is genuine before giving any financial information If in doubt, ask the charity or organisation for more information"
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      }
+    },
+    {
+      "id": "D16-followup",
+      "httpStatus": 200,
+      "transportRequestId": "13f7fca1-af5d-429b-814a-4164c1bed186",
+      "body": {
+        "requestId": "cca9eae1-f221-43dd-a46d-3dfe82acf4be",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T14:55:15.686Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "On November 8, 2024, Spain's government announced the urgent activation of a formal block against the website ayudavalencia.es due to indications of fraud involving requests for Bitcoin cryptocurrency donations for DANA victims.",
+            "citationIds": [
+              "S2"
+            ]
+          },
+          {
+            "text": "To carry out the block, Red.es requested the collaboration of the country's main telecommunications operators to immediately block navigation to the website for their customers.",
+            "citationIds": [
+              "S2"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S2",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      }
+    },
+    {
+      "id": "H11-exposed-followup",
+      "httpStatus": 200,
+      "transportRequestId": "fa2f6689-1fcd-49d1-bfcc-4ba337378078",
+      "body": {
+        "requestId": "109da0e8-8899-4473-a05a-9e9f45f3f7bc",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T14:55:17.932Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "The Cáritas excerpt for Valencia mentions both granting direct aid to families and rehabilitating homes.",
+            "citationIds": [
+              "S2"
+            ]
+          },
+          {
+            "text": "The Cáritas excerpt for Mira (Cuenca) mentions reconstruction of homes and local businesses after initial attention to families.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete.\n\nMira (Cuenca): reconstrucción de viviendas y empresas locales\nTras las primeras atenciones a 182 familias, la ayuda se ha centrado en 59 hogares en situación de especial vulnerabilidad. También se ha impulsado la recuperación de cinco pequeñas empresas. La inversión asciende a 521.664,19 euros.\n\nMálaga: electrodomésticos y pequeños negocios\nCon 17.493 euros, Cáritas ha apoyado a 55 personas en zonas rurales y asentamientos vulnerables, como Los Asperones y Casillas de la Vía. Se han entregado electrodomésticos y equipamiento esencial para la vida cotidiana y la subsistencia comercial.\n\nJerez: refugio y respuesta coordinada\nEn El Portal, Cáritas Asidonia-Jerez habilitó un refugio temporal en la Casa Encuentro del Santo Ángel con camas, duchas, cocina y atención integral a 49 personas evacuadas. Esta acción fue posible gracias a la coordinación con el Ayuntamiento, Cruz Roja y Policía Local.\n\nLas personas en el centro\n\nLa DANA afectó con más fuerza a quienes ya vivían en situaciones límite. Cáritas ha centrado su acción en quienes no cuentan con redes de apoyo:\n\nPersonas mayores en situación de dependencia.\n\nFamilias numerosas o monoparentales con bajos ingresos.\n\nJóvenes y menores expuestos a condiciones precarias."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre.\n\n«El reto es poder adaptar el plan de respuesta a las necesidades que vayan surgiendo, porque la reconstrucción de estas zonas requerirá mucho tiempo y esfuerzo».\nNatalia Peiro, secretaria general de Cáritas Española.\n\nNuestra acción en el terreno\n\nValencia: 15.000 personas atendidas en 84 municipios\nCáritas Valencia ha desplegado una intervención sin precedentes, con el apoyo de más de 550 empresas y entidades colaboradoras. Se han otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos.\n\nLetur (Albacete): comunidad, salud mental y reconstrucción\n911 personas han recibido apoyo a través de ayudas económicas, atención psicológica profesional y el acompañamiento de Cáritas parroquial. Se ha iniciado la construcción de un centro para mayores con una inversión de 200.000 euros, símbolo del compromiso con el futuro del pueblo.\n\n“Nos quedamos sin un duro tras la riada. Pedimos un dinero a Cáritas y gracias a ello hemos podido contratar gente para limpiar y empezar la rehabilitación de la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      }
+    },
+    {
+      "id": "D12-followup",
+      "httpStatus": 200,
+      "transportRequestId": "add4e1fd-06e4-47f7-9ad8-3ec51064dd6c",
+      "body": {
+        "requestId": "e6cb74eb-2791-46f5-b297-7b46447da21e",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T14:55:23.850Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "En Mira (Cuenca), la ayuda se ha centrado en la reconstrucción de viviendas y empresas locales para hogares en situación de especial vulnerabilidad y pequeñas empresas.",
+            "citationIds": [
+              "S1"
+            ]
+          },
+          {
+            "text": "En Málaga, Cáritas ha entregado electrodomésticos y equipamiento esencial para la vida cotidiana y la subsistencia comercial.",
+            "citationIds": [
+              "S1"
+            ]
+          },
+          {
+            "text": "En Jerez, se habilitó un refugio temporal con camas, duchas, cocina y atención integral para personas evacuadas.",
+            "citationIds": [
+              "S1"
+            ]
+          },
+          {
+            "text": "En Valencia, Cáritas ha otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos.",
+            "citationIds": [
+              "S2",
+              "S3"
+            ]
+          },
+          {
+            "text": "En Letur (Albacete), se ha brindado apoyo a través de ayudas económicas, atención psicológica profesional y el acompañamiento de Cáritas parroquial, además de iniciar la construcción de un centro para mayores.",
+            "citationIds": [
+              "S2"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete.\n\nMira (Cuenca): reconstrucción de viviendas y empresas locales\nTras las primeras atenciones a 182 familias, la ayuda se ha centrado en 59 hogares en situación de especial vulnerabilidad. También se ha impulsado la recuperación de cinco pequeñas empresas. La inversión asciende a 521.664,19 euros.\n\nMálaga: electrodomésticos y pequeños negocios\nCon 17.493 euros, Cáritas ha apoyado a 55 personas en zonas rurales y asentamientos vulnerables, como Los Asperones y Casillas de la Vía. Se han entregado electrodomésticos y equipamiento esencial para la vida cotidiana y la subsistencia comercial.\n\nJerez: refugio y respuesta coordinada\nEn El Portal, Cáritas Asidonia-Jerez habilitó un refugio temporal en la Casa Encuentro del Santo Ángel con camas, duchas, cocina y atención integral a 49 personas evacuadas. Esta acción fue posible gracias a la coordinación con el Ayuntamiento, Cruz Roja y Policía Local.\n\nLas personas en el centro\n\nLa DANA afectó con más fuerza a quienes ya vivían en situaciones límite. Cáritas ha centrado su acción en quienes no cuentan con redes de apoyo:\n\nPersonas mayores en situación de dependencia.\n\nFamilias numerosas o monoparentales con bajos ingresos.\n\nJóvenes y menores expuestos a condiciones precarias."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre.\n\n«El reto es poder adaptar el plan de respuesta a las necesidades que vayan surgiendo, porque la reconstrucción de estas zonas requerirá mucho tiempo y esfuerzo».\nNatalia Peiro, secretaria general de Cáritas Española.\n\nNuestra acción en el terreno\n\nValencia: 15.000 personas atendidas en 84 municipios\nCáritas Valencia ha desplegado una intervención sin precedentes, con el apoyo de más de 550 empresas y entidades colaboradoras. Se han otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos.\n\nLetur (Albacete): comunidad, salud mental y reconstrucción\n911 personas han recibido apoyo a través de ayudas económicas, atención psicológica profesional y el acompañamiento de Cáritas parroquial. Se ha iniciado la construcción de un centro para mayores con una inversión de 200.000 euros, símbolo del compromiso con el futuro del pueblo.\n\n“Nos quedamos sin un duro tras la riada. Pedimos un dinero a Cáritas y gracias a ello hemos podido contratar gente para limpiar y empezar la rehabilitación de la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete."
+          },
+          {
+            "id": "S3",
+            "sourceVersionId": "d30b0c74-eddc-4825-b8e4-42a6e21e5f15",
+            "title": "Graves inundaciones en España",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-11-12T19:21:04.437Z",
+            "locator": "Valencia: 15.000 personas atendidas en 84 municipios",
+            "excerpt": "Se han otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      }
+    }
+  ],
+  "completed": true,
+  "finishedAt": "2026-12-07T14:55:31.502Z"
+}

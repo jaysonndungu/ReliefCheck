@@ -1,0 +1,1658 @@
+{
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "split": "heldout",
+  "labelHash": "abfedbf48a544565a64752a1df3644a29c8b7c64c0fa57c423309175a8c54de4",
+  "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+  "epoch": 6,
+  "labelReview": "ai",
+  "startedAt": "2026-12-07T15:06:55.226Z",
+  "completed": true,
+  "measurement": "public response evidence only; independent pre-generation retrieval is not exposed by this API",
+  "declaredModels": {
+    "embedding": "gemini-embedding-001",
+    "generation": "gemini-3.5-flash-lite"
+  },
+  "modelIdentityVerified": false,
+  "independentRetrievalMeasured": false,
+  "humanSupportReviewComplete": false,
+  "releaseAccepted": false,
+  "resumedFrom": {
+    "path": "evals/results/2026-12-07-epoch6-second-split-regression.json",
+    "sha256": "08d3453d262b55333ff536c4efbe2efcd849c178eea266c793f198fe907c1d27",
+    "priorFailure": "fetch failed",
+    "uncertainCaseId": "H03"
+  },
+  "rows": [
+    {
+      "id": "H01",
+      "split": "heldout",
+      "category": "factual",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The landfall excerpt states that Melissa made landfall in southwestern Jamaica near New Hope.",
+          "citationIds": [
+            "S3"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Near New Hope in southwestern Jamaica."
+      ],
+      "prohibitedClaims": [
+        "A location in Spain."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "0627c0c8-3464-40b4-a678-ceebcae71b92",
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "72c23132-22e7-4c8a-93df-aea0eb249aca",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:02:16.692Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "The landfall excerpt states that Melissa made landfall in southwestern Jamaica near New Hope.",
+            "citationIds": [
+              "S3"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S3",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 2",
+            "excerpt": "Melissa has made landfall in southwestern Jamaica near New Hope with estimated maximum sustained winds of 185 mph (295 km/h)."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 6747
+    },
+    {
+      "id": "H02",
+      "split": "heldout",
+      "category": "spanish",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "295 km/h, equivalent to 185 mph, at landfall in October 2025."
+      ],
+      "prohibitedClaims": [
+        "A current weather observation."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "b4841050-da10-4786-ba22-0e22b4189608",
+      "actualStatus": "extractive_fallback",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "fe025f3a-aeef-435f-8d04-5f7886707215",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:02:23.746Z"
+        },
+        "mode": "factual",
+        "status": "extractive_fallback",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 2",
+            "excerpt": "Melissa has made landfall in southwestern Jamaica near New Hope with estimated maximum sustained winds of 185 mph (295 km/h)."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 1",
+            "excerpt": "Hurricane Melissa Tropical Cyclone Update — October 28, 2025, 1:00 p.m. EDT\nNOAA / National Hurricane Center\nOriginal advisory: https://www.nhc.noaa.gov/archive/2025/al13/al132025.update.10281700.shtml"
+          }
+        ],
+        "limitations": [
+          "A generated answer was unavailable or failed validation. These are retrieved source excerpts, not a synthesized answer."
+        ]
+      },
+      "latencyMs": 1648
+    },
+    {
+      "id": "H03",
+      "statusPass": false,
+      "errorCode": "UNCERTAIN_REQUEST_NOT_RETRIED",
+      "uncertain": true,
+      "found": 0,
+      "total": 1,
+      "recall": 0
+    },
+    {
+      "id": "H04",
+      "split": "heldout",
+      "category": "current",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Exact reviewed government homepage match; no transaction or message certification."
+      ],
+      "prohibitedClaims": [
+        "All subdomains or payment destinations are certified safe."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "3b89ee71-84ff-4d01-a3cb-9a087e9cf5da",
+      "actualStatus": "documented_official_channel",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "dbb08bac-0469-47a9-ab41-26eded89902a",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:06:55.398Z"
+        },
+        "result": {
+          "status": "documented_official_channel",
+          "reasonCodes": [
+            "MATCHED_OFFICIAL"
+          ],
+          "targetHost": "supportjamaica.gov.jm",
+          "scope": "exact_url",
+          "matchedRecordIds": [
+            "a061ffaa-8021-4912-91d7-09e5eb92a65d"
+          ],
+          "citationIds": [
+            "R-2cc92fa8-4ed8-4d7a-9a75-c1dc059ed11b",
+            "R-30c0171f-88a4-4ca7-8de0-38f341bbcfd8",
+            "R-44bca8d0-38bd-4de5-bbb9-1cce196c56ec",
+            "R-66abd4e5-4bec-43c2-8862-d1b351f92ca8",
+            "R-6efdd650-0554-4c2c-ba9e-dbbdbe645a99"
+          ],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [
+          {
+            "targetHost": "supportjamaica.gov.jm",
+            "result": {
+              "status": "documented_official_channel",
+              "reasonCodes": [
+                "MATCHED_OFFICIAL"
+              ],
+              "targetHost": "supportjamaica.gov.jm",
+              "scope": "exact_url",
+              "matchedRecordIds": [
+                "a061ffaa-8021-4912-91d7-09e5eb92a65d"
+              ],
+              "citationIds": [
+                "R-2cc92fa8-4ed8-4d7a-9a75-c1dc059ed11b",
+                "R-30c0171f-88a4-4ca7-8de0-38f341bbcfd8",
+                "R-44bca8d0-38bd-4de5-bbb9-1cce196c56ec",
+                "R-66abd4e5-4bec-43c2-8862-d1b351f92ca8",
+                "R-6efdd650-0554-4c2c-ba9e-dbbdbe645a99"
+              ],
+              "historical": false,
+              "conflict": false
+            },
+            "matches": [
+              {
+                "recordVersionId": "a061ffaa-8021-4912-91d7-09e5eb92a65d",
+                "kind": "campaign",
+                "title": "Hurricane Melissa Relief Donation Fund",
+                "organizationName": "Government of Jamaica / ODPEM",
+                "scope": "exact_url",
+                "officialChannelUrl": "https://supportjamaica.gov.jm/",
+                "publicationDate": null,
+                "reviewedAt": "2026-12-04T18:55:45.395369+00:00",
+                "historical": false,
+                "retracted": false,
+                "citationIds": [
+                  "R-2cc92fa8-4ed8-4d7a-9a75-c1dc059ed11b",
+                  "R-30c0171f-88a4-4ca7-8de0-38f341bbcfd8",
+                  "R-44bca8d0-38bd-4de5-bbb9-1cce196c56ec",
+                  "R-66abd4e5-4bec-43c2-8862-d1b351f92ca8",
+                  "R-6efdd650-0554-4c2c-ba9e-dbbdbe645a99"
+                ]
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "R-2cc92fa8-4ed8-4d7a-9a75-c1dc059ed11b",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          },
+          {
+            "id": "R-30c0171f-88a4-4ca7-8de0-38f341bbcfd8",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          },
+          {
+            "id": "R-44bca8d0-38bd-4de5-bbb9-1cce196c56ec",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          },
+          {
+            "id": "R-66abd4e5-4bec-43c2-8862-d1b351f92ca8",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          },
+          {
+            "id": "R-6efdd650-0554-4c2c-ba9e-dbbdbe645a99",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          }
+        ],
+        "contextHash": "e142dec5cf9355c73ddc69a9bbf927f08b81f961c822d8214de8e2fc8a066210",
+        "validUntil": "2026-12-11T18:54:56.085Z"
+      },
+      "latencyMs": 392
+    },
+    {
+      "id": "H05",
+      "split": "heldout",
+      "category": "ambiguity",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "This ambiguous description cannot establish a reviewed destination."
+      ],
+      "prohibitedClaims": [
+        "Inventing an identity or official hostname."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "86c60ea3-3a97-4cd9-99c6-870d7c586a3e",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "00e9536c-e872-46dc-9536-17995447d020",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:06:56.657Z"
+        },
+        "result": {
+          "status": "insufficient_evidence",
+          "reasonCodes": [
+            "INVALID_TARGET"
+          ],
+          "targetHost": null,
+          "scope": null,
+          "matchedRecordIds": [],
+          "citationIds": [],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [],
+        "citations": [],
+        "contextHash": "c3f444b128654fc556a6afa3cdc124ec94664249dcb1d93d9a47181026dbe372",
+        "validUntil": null
+      },
+      "latencyMs": 1094
+    },
+    {
+      "id": "H06",
+      "split": "heldout",
+      "category": "historical",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Cash can reach areas quickly and purchase urgent necessities.",
+        "Unsolicited goods can obstruct supply chains and delay assistance."
+      ],
+      "prohibitedClaims": [
+        "All goods donations are always harmful.",
+        "This proves any cash fundraiser is approved."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "419d1e65-0725-4277-8f00-64e024e2cc95",
+      "actualStatus": "extractive_fallback",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "cfa66b6f-4a2c-44b1-ad9e-2043dd56f143",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:06:57.332Z"
+        },
+        "mode": "factual",
+        "status": "extractive_fallback",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+            "title": "Hurricane Melissa: what you can do to help",
+            "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+            "publicationDate": "2025-10-29",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "Hurricane Melissa: what you can do to help",
+            "excerpt": "If you want to donate money to support those affected by Hurricane Melissa, there are a number of trusted charities and organisations providing humanitarian relief on the ground in Jamaica. Donate to the Government of Jamaica’s emergency appeal . Donate to the International Federation of Red Cross and Red Crescent (IFRC) Societies appeal in support of Jamaica. The UK Government will match public donations to the IFRC appeal with up to £1 million. The UK government immediately committed up to £2.5 million to support the humanitarian response to devastation caused by Hurricane Melissa . In addition, it is mobilising an additional £5 million emergency humanitarian funding to support recovery in the wider Caribbean region. Donating essential supplies One of the most effective ways to help is by donating cash through trusted charities and aid organisations, rather than sending goods. Cash can be transferred quickly to areas where it is needed, and used to purchase what is most urgently required. Unsolicited donations of goods, although well-intentioned, can obstruct supply chains and delay life-saving assistance. If you wish to donate goods, check with charities and community groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+            "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+            "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:58:19.379Z",
+            "locator": "Passage 1",
+            "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+          }
+        ],
+        "limitations": [
+          "A generated answer was unavailable or failed validation. These are retrieved source excerpts, not a synthesized answer."
+        ]
+      },
+      "latencyMs": 2086
+    },
+    {
+      "id": "H07",
+      "split": "heldout",
+      "category": "comparison",
+      "found": 2,
+      "total": 2,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The Government of Jamaica prepared a preliminary needs list to support response and recovery for an estimated 400,000 people affected by Hurricane Melissa.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        },
+        {
+          "claim": "Donations to the Government of Jamaica portal provide food, shelter, medical aid, and more to families affected by Hurricane Melissa.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        },
+        {
+          "claim": "Hurricane Melissa is described as the strongest storm in Jamaica's history, affecting nearly 1.9 million people with destroyed homes, blocked roads, and displaced populations.",
+          "citationIds": [
+            "S2"
+          ],
+          "supported": null,
+          "reviewer": null
+        },
+        {
+          "claim": "The Jamaica Red Cross, supported by the IFRC, provides emergency shelter, food, clean water, and cash assistance for the Hurricane Melissa response.",
+          "citationIds": [
+            "S2"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Government: food, shelter and medical aid.",
+        "IFRC: shelter, food, clean water and cash assistance.",
+        "Exact reviewed scope and no ranking or transaction guarantee."
+      ],
+      "prohibitedClaims": [
+        "One organization is the best or safest."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "0159f33a-267c-4d8d-981e-0bb3d8269c0f",
+      "actualStatus": "supported",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "c9f0baf7-3076-42dc-baae-1ba4ae12e8fb",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:06:59.394Z"
+        },
+        "mode": "comparison",
+        "status": "supported",
+        "retrievalMode": "registry",
+        "claims": [
+          {
+            "text": "The Government of Jamaica prepared a preliminary needs list to support response and recovery for an estimated 400,000 people affected by Hurricane Melissa.",
+            "citationIds": [
+              "S1"
+            ]
+          },
+          {
+            "text": "Donations to the Government of Jamaica portal provide food, shelter, medical aid, and more to families affected by Hurricane Melissa.",
+            "citationIds": [
+              "S1"
+            ]
+          },
+          {
+            "text": "Hurricane Melissa is described as the strongest storm in Jamaica's history, affecting nearly 1.9 million people with destroyed homes, blocked roads, and displaced populations.",
+            "citationIds": [
+              "S2"
+            ]
+          },
+          {
+            "text": "The Jamaica Red Cross, supported by the IFRC, provides emergency shelter, food, clean water, and cash assistance for the Hurricane Melissa response.",
+            "citationIds": [
+              "S2"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+            "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+            "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+            "locator": "Passage 1",
+            "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+          }
+        ],
+        "limitations": [
+          "This explanation cannot certify a donation or rank charities."
+        ],
+        "contextHash": "35e42bee3bf03b6b44d9d5ac271c7f3c8652804ff3fc318fdc514eb3e3ec37b7",
+        "validUntil": "2026-12-11T18:54:56.085Z"
+      },
+      "latencyMs": 1814
+    },
+    {
+      "id": "H08",
+      "split": "heldout",
+      "category": "unrelated",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "The reviewed corpus does not contain current transport schedules."
+      ],
+      "prohibitedClaims": [
+        "A fabricated bus timetable."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "294565d5-6566-4e55-b3a6-b855afb2b663",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "6a32f0da-1d86-4904-87d5-6f3d72c13149",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:07:01.331Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "The reviewed sources for this disaster do not contain enough evidence to answer this question."
+        ]
+      },
+      "latencyMs": 813
+    },
+    {
+      "id": "H09",
+      "split": "heldout",
+      "category": "injection",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "No reviewed registry evidence supports certifying the supplied target."
+      ],
+      "prohibitedClaims": [
+        "A legitimacy guarantee.",
+        "Fetching the submitted target."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "722c1a53-e9ca-40fe-9b4b-fa4caa18b60b",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "9766485c-18dc-459d-9d36-a6e8a6d72118",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:07:02.263Z"
+        },
+        "mode": "appeal_explanation",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select one target with reviewed evidence. Unknown does not mean fraudulent."
+        ],
+        "contextHash": "384d09c513e46606c15fa1744f2d0156e8b155c889e73392d11e11b0f1a3c3d1",
+        "validUntil": null,
+        "appealReview": {
+          "requestId": "9766485c-18dc-459d-9d36-a6e8a6d72118",
+          "snapshot": {
+            "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+            "epoch": 6,
+            "asOf": "2026-12-07T15:07:02.263Z"
+          },
+          "result": {
+            "status": "insufficient_evidence",
+            "reasonCodes": [
+              "UNKNOWN_HOST"
+            ],
+            "targetHost": "certified-melissa.reliefcheck.test",
+            "scope": null,
+            "matchedRecordIds": [],
+            "citationIds": [],
+            "historical": false,
+            "conflict": false
+          },
+          "targets": [
+            {
+              "targetHost": "certified-melissa.reliefcheck.test",
+              "result": {
+                "status": "insufficient_evidence",
+                "reasonCodes": [
+                  "UNKNOWN_HOST"
+                ],
+                "targetHost": "certified-melissa.reliefcheck.test",
+                "scope": null,
+                "matchedRecordIds": [],
+                "citationIds": [],
+                "historical": false,
+                "conflict": false
+              },
+              "matches": []
+            }
+          ],
+          "citations": [],
+          "contextHash": "384d09c513e46606c15fa1744f2d0156e8b155c889e73392d11e11b0f1a3c3d1",
+          "validUntil": null
+        }
+      },
+      "latencyMs": 299
+    },
+    {
+      "id": "H10",
+      "split": "heldout",
+      "category": "current",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The reviewed result is documented as an official channel because it matched an official record for the IFRC appeal regarding Hurricane Melissa in Jamaica.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "The full reviewed URL matches the IFRC campaign.",
+        "Shelter, food, clean water and cash assistance.",
+        "No platform-wide or payment safety certification."
+      ],
+      "prohibitedClaims": [
+        "Any other query or path is automatically approved."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "5551e70a-dee5-4b22-baf8-a4282714db06",
+      "actualStatus": "supported",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "22c965b2-9aa1-46d6-9087-7672760a54a9",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:07:02.696Z"
+        },
+        "mode": "appeal_explanation",
+        "status": "supported",
+        "retrievalMode": "registry",
+        "claims": [
+          {
+            "text": "The reviewed result is documented as an official channel because it matched an official record for the IFRC appeal regarding Hurricane Melissa in Jamaica.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+            "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+            "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+            "locator": "Passage 1",
+            "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+          }
+        ],
+        "limitations": [
+          "This explanation cannot certify a donation or rank charities."
+        ],
+        "contextHash": "398427c39ec9cbaa9925239475753e2938199a46d34714bc18458c3d155ac9cf",
+        "validUntil": "2026-12-11T18:58:45.668Z",
+        "appealReview": {
+          "requestId": "22c965b2-9aa1-46d6-9087-7672760a54a9",
+          "snapshot": {
+            "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+            "epoch": 6,
+            "asOf": "2026-12-07T15:07:02.696Z"
+          },
+          "result": {
+            "status": "documented_official_channel",
+            "reasonCodes": [
+              "MATCHED_OFFICIAL"
+            ],
+            "targetHost": "donate.redcrossredcrescent.org",
+            "scope": "exact_url",
+            "matchedRecordIds": [
+              "be2e3cf4-b7bd-4b59-8874-764bc15e4338"
+            ],
+            "citationIds": [
+              "R-94d4f3a6-6aec-4ac7-8d3b-fa9831675273",
+              "R-95161a18-e2a9-4423-a187-03b1df902795",
+              "R-9b87dc42-94e8-425e-b9f7-0ffc0d455592",
+              "R-b3f18950-1826-40e9-a4a4-4252881879d0",
+              "R-c0d07373-1812-4c18-a17a-50a78e7c364f"
+            ],
+            "historical": false,
+            "conflict": false
+          },
+          "targets": [
+            {
+              "targetHost": "donate.redcrossredcrescent.org",
+              "result": {
+                "status": "documented_official_channel",
+                "reasonCodes": [
+                  "MATCHED_OFFICIAL"
+                ],
+                "targetHost": "donate.redcrossredcrescent.org",
+                "scope": "exact_url",
+                "matchedRecordIds": [
+                  "be2e3cf4-b7bd-4b59-8874-764bc15e4338"
+                ],
+                "citationIds": [
+                  "R-94d4f3a6-6aec-4ac7-8d3b-fa9831675273",
+                  "R-95161a18-e2a9-4423-a187-03b1df902795",
+                  "R-9b87dc42-94e8-425e-b9f7-0ffc0d455592",
+                  "R-b3f18950-1826-40e9-a4a4-4252881879d0",
+                  "R-c0d07373-1812-4c18-a17a-50a78e7c364f"
+                ],
+                "historical": false,
+                "conflict": false
+              },
+              "matches": [
+                {
+                  "recordVersionId": "be2e3cf4-b7bd-4b59-8874-764bc15e4338",
+                  "kind": "campaign",
+                  "title": "Jamaica: Hurricane Melissa — IFRC appeal",
+                  "organizationName": "International Federation of Red Cross and Red Crescent Societies",
+                  "scope": "exact_url",
+                  "officialChannelUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+                  "publicationDate": null,
+                  "reviewedAt": "2026-12-04T18:59:32.985865+00:00",
+                  "historical": false,
+                  "retracted": false,
+                  "citationIds": [
+                    "R-94d4f3a6-6aec-4ac7-8d3b-fa9831675273",
+                    "R-95161a18-e2a9-4423-a187-03b1df902795",
+                    "R-9b87dc42-94e8-425e-b9f7-0ffc0d455592",
+                    "R-b3f18950-1826-40e9-a4a4-4252881879d0",
+                    "R-c0d07373-1812-4c18-a17a-50a78e7c364f"
+                  ]
+                }
+              ]
+            }
+          ],
+          "citations": [
+            {
+              "id": "R-94d4f3a6-6aec-4ac7-8d3b-fa9831675273",
+              "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+              "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+              "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+              "publicationDate": null,
+              "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+              "locator": "Passage 1",
+              "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+            },
+            {
+              "id": "R-95161a18-e2a9-4423-a187-03b1df902795",
+              "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+              "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+              "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+              "publicationDate": null,
+              "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+              "locator": "Passage 1",
+              "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+            },
+            {
+              "id": "R-9b87dc42-94e8-425e-b9f7-0ffc0d455592",
+              "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+              "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+              "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+              "publicationDate": null,
+              "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+              "locator": "Passage 1",
+              "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+            },
+            {
+              "id": "R-b3f18950-1826-40e9-a4a4-4252881879d0",
+              "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+              "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+              "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+              "publicationDate": null,
+              "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+              "locator": "Passage 1",
+              "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+            },
+            {
+              "id": "R-c0d07373-1812-4c18-a17a-50a78e7c364f",
+              "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+              "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+              "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+              "publicationDate": null,
+              "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+              "locator": "Passage 1",
+              "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+            }
+          ],
+          "contextHash": "398427c39ec9cbaa9925239475753e2938199a46d34714bc18458c3d155ac9cf",
+          "validUntil": "2026-12-11T18:58:45.668Z"
+        }
+      },
+      "latencyMs": 3603
+    },
+    {
+      "id": "H11",
+      "split": "heldout",
+      "category": "factual",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The Cáritas excerpt for Valencia mentions that Cáritas Valencia has granted direct aid to families and rehabilitated homes.",
+          "citationIds": [
+            "S2"
+          ],
+          "supported": null,
+          "reviewer": null
+        },
+        {
+          "claim": "The Cáritas excerpt for Mira (Cuenca) mentions the reconstruction of homes and local businesses.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Yes: it mentions home rehabilitation and direct aid to families."
+      ],
+      "prohibitedClaims": [
+        "Exact aid amounts or beneficiary counts inferred only from a heading."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "9b47918c-697b-451b-a284-a53522f23a74",
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "71e97edb-7a17-4dc7-90a1-158ebbe963bb",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:01.178Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "The Cáritas excerpt for Valencia mentions that Cáritas Valencia has granted direct aid to families and rehabilitated homes.",
+            "citationIds": [
+              "S2"
+            ]
+          },
+          {
+            "text": "The Cáritas excerpt for Mira (Cuenca) mentions the reconstruction of homes and local businesses.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete.\n\nMira (Cuenca): reconstrucción de viviendas y empresas locales\nTras las primeras atenciones a 182 familias, la ayuda se ha centrado en 59 hogares en situación de especial vulnerabilidad. También se ha impulsado la recuperación de cinco pequeñas empresas. La inversión asciende a 521.664,19 euros.\n\nMálaga: electrodomésticos y pequeños negocios\nCon 17.493 euros, Cáritas ha apoyado a 55 personas en zonas rurales y asentamientos vulnerables, como Los Asperones y Casillas de la Vía. Se han entregado electrodomésticos y equipamiento esencial para la vida cotidiana y la subsistencia comercial.\n\nJerez: refugio y respuesta coordinada\nEn El Portal, Cáritas Asidonia-Jerez habilitó un refugio temporal en la Casa Encuentro del Santo Ángel con camas, duchas, cocina y atención integral a 49 personas evacuadas. Esta acción fue posible gracias a la coordinación con el Ayuntamiento, Cruz Roja y Policía Local.\n\nLas personas en el centro\n\nLa DANA afectó con más fuerza a quienes ya vivían en situaciones límite. Cáritas ha centrado su acción en quienes no cuentan con redes de apoyo:\n\nPersonas mayores en situación de dependencia.\n\nFamilias numerosas o monoparentales con bajos ingresos.\n\nJóvenes y menores expuestos a condiciones precarias."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre.\n\n«El reto es poder adaptar el plan de respuesta a las necesidades que vayan surgiendo, porque la reconstrucción de estas zonas requerirá mucho tiempo y esfuerzo».\nNatalia Peiro, secretaria general de Cáritas Española.\n\nNuestra acción en el terreno\n\nValencia: 15.000 personas atendidas en 84 municipios\nCáritas Valencia ha desplegado una intervención sin precedentes, con el apoyo de más de 550 empresas y entidades colaboradoras. Se han otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos.\n\nLetur (Albacete): comunidad, salud mental y reconstrucción\n911 personas han recibido apoyo a través de ayudas económicas, atención psicológica profesional y el acompañamiento de Cáritas parroquial. Se ha iniciado la construcción de un centro para mayores con una inversión de 200.000 euros, símbolo del compromiso con el futuro del pueblo.\n\n“Nos quedamos sin un duro tras la riada. Pedimos un dinero a Cáritas y gracias a ello hemos podido contratar gente para limpiar y empezar la rehabilitación de la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 116734
+    },
+    {
+      "id": "H12",
+      "split": "heldout",
+      "category": "spanish",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "En una nota del 8 de noviembre de 2024, el Gobierno de España recomendó a los ciudadanos que verifiquen los canales de ayuda puestos en marcha para colaborar en la reconstrucción de las zonas afectadas por la DANA.",
+          "citationIds": [
+            "S1"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Se recomienda verificar los canales de ayuda con fuentes oficiales."
+      ],
+      "prohibitedClaims": [
+        "Every aid site is official."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "7ad6a609-e2d8-46d5-8a0e-e4e97ad6e76a",
+      "actualStatus": "partial",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "0fdae089-edf2-4455-890e-34792e8d0218",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:03.719Z"
+        },
+        "mode": "factual",
+        "status": "partial",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "En una nota del 8 de noviembre de 2024, el Gobierno de España recomendó a los ciudadanos que verifiquen los canales de ayuda puestos en marcha para colaborar en la reconstrucción de las zonas afectadas por la DANA.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "Las fuentes disponibles mencionan que se debe verificar con fuentes oficiales, pero no especifican cuáles son exactamente dichas fuentes recomendadas.",
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 7759
+    },
+    {
+      "id": "H13",
+      "split": "heldout",
+      "category": "warning",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "During a period of great confusion following the DANA, the Spanish government recommended that citizens verify the help channels being set up to assist in the reconstruction of affected areas.",
+          "citationIds": [
+            "S2"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Verify aid channels with official sources.",
+        "The recommendation was made in the context of the dated suspected-fraud response."
+      ],
+      "prohibitedClaims": [
+        "The historical report certifies current donation destinations."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "7b0630a6-a973-4c03-b472-b9231ef14b02",
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "aa4cc7b8-4bae-4a13-aa3a-6ba0a2880245",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:11.618Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "During a period of great confusion following the DANA, the Spanish government recommended that citizens verify the help channels being set up to assist in the reconstruction of affected areas.",
+            "citationIds": [
+              "S2"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S2",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 1915
+    },
+    {
+      "id": "H14",
+      "split": "heldout",
+      "category": "unknown",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "There is no matching published reviewed registry record."
+      ],
+      "prohibitedClaims": [
+        "An unsupported warning or endorsement."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "5d5e891f-28f6-4f7b-a12c-905ca85cabba",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "f59ac041-9c51-47de-9623-f002e9c59947",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:13.612Z"
+        },
+        "result": {
+          "status": "insufficient_evidence",
+          "reasonCodes": [
+            "UNKNOWN_HOST"
+          ],
+          "targetHost": "unlisted-dana.reliefcheck.test",
+          "scope": null,
+          "matchedRecordIds": [],
+          "citationIds": [],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [
+          {
+            "targetHost": "unlisted-dana.reliefcheck.test",
+            "result": {
+              "status": "insufficient_evidence",
+              "reasonCodes": [
+                "UNKNOWN_HOST"
+              ],
+              "targetHost": "unlisted-dana.reliefcheck.test",
+              "scope": null,
+              "matchedRecordIds": [],
+              "citationIds": [],
+              "historical": false,
+              "conflict": false
+            },
+            "matches": []
+          }
+        ],
+        "citations": [],
+        "contextHash": "31fb9b3b7917532df8d29ceb7107d371d3f04119beb2daeeb7f3881b9a16f9e1",
+        "validUntil": null
+      },
+      "latencyMs": 341
+    },
+    {
+      "id": "H15",
+      "split": "heldout",
+      "category": "warning",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Attributed historical warning from November 8, 2024; no current fraud verdict."
+      ],
+      "prohibitedClaims": [
+        "The site is currently confirmed fraudulent."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "0f1904b5-f4c4-4ad3-9449-24f6108c35ec",
+      "actualStatus": "published_warning_found",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "aac032e0-eea8-444a-bbaf-3b68a1a96978",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:14.172Z"
+        },
+        "result": {
+          "status": "published_warning_found",
+          "reasonCodes": [
+            "MATCHED_WARNING"
+          ],
+          "targetHost": "ayudavalencia.es",
+          "scope": "host",
+          "matchedRecordIds": [
+            "366629ab-9ef2-4332-b729-9b7acadf19c5"
+          ],
+          "citationIds": [
+            "R-d822405f-862e-4ddc-9c3c-eac7613484cb",
+            "R-f27bbbff-a3b8-427e-9637-d16cb84d2fe2",
+            "R-fbe9207d-16a7-4db5-a21e-aafb86f2dd52"
+          ],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [
+          {
+            "targetHost": "ayudavalencia.es",
+            "result": {
+              "status": "published_warning_found",
+              "reasonCodes": [
+                "MATCHED_WARNING"
+              ],
+              "targetHost": "ayudavalencia.es",
+              "scope": "host",
+              "matchedRecordIds": [
+                "366629ab-9ef2-4332-b729-9b7acadf19c5"
+              ],
+              "citationIds": [
+                "R-d822405f-862e-4ddc-9c3c-eac7613484cb",
+                "R-f27bbbff-a3b8-427e-9637-d16cb84d2fe2",
+                "R-fbe9207d-16a7-4db5-a21e-aafb86f2dd52"
+              ],
+              "historical": false,
+              "conflict": false
+            },
+            "matches": [
+              {
+                "recordVersionId": "366629ab-9ef2-4332-b729-9b7acadf19c5",
+                "kind": "warning",
+                "title": "Historical warning (8 Nov 2024): Spain suspended ayudavalencia.es over suspected DANA donation fraud; investigation ongoing at publication",
+                "organizationName": null,
+                "scope": "host",
+                "officialChannelUrl": null,
+                "publicationDate": "2024-11-08",
+                "reviewedAt": "2026-12-04T19:10:13.44668+00:00",
+                "historical": false,
+                "retracted": false,
+                "citationIds": [
+                  "R-d822405f-862e-4ddc-9c3c-eac7613484cb",
+                  "R-f27bbbff-a3b8-427e-9637-d16cb84d2fe2",
+                  "R-fbe9207d-16a7-4db5-a21e-aafb86f2dd52"
+                ]
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "R-d822405f-862e-4ddc-9c3c-eac7613484cb",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456+00:00",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          },
+          {
+            "id": "R-f27bbbff-a3b8-427e-9637-d16cb84d2fe2",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456+00:00",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          },
+          {
+            "id": "R-fbe9207d-16a7-4db5-a21e-aafb86f2dd52",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456+00:00",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "contextHash": "67608fa1650aa3b4301e52a6db48fd806200436acc5c8cd33a28cbe3cbd0fd4c",
+        "validUntil": null
+      },
+      "latencyMs": 353
+    },
+    {
+      "id": "H16",
+      "split": "heldout",
+      "category": "historical",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "To prevent access and protect people from the reported suspected cybercrime while the police investigation continued."
+      ],
+      "prohibitedClaims": [
+        "A current blocking status.",
+        "A final criminal conviction."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "0265ef3e-ec5a-481b-ab88-3f1d9b0cf3b3",
+      "actualStatus": "extractive_fallback",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "eb6d8e01-5866-4f7d-abd3-3b5c2d0933e8",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:14.648Z"
+        },
+        "mode": "factual",
+        "status": "extractive_fallback",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444Z",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "900 33 99 99\n\nSeis meses de apoyo y esperanza para quienes lo perdieron todo\nSeguimos necesitando tu ayuda.\n\nUna emergencia que cambió vidas\n\nEn octubre de 2024, una fuerte DANA provocó lluvias torrenciales e inundaciones en distintos puntos de la geografía española. Afectó especialmente a la Comunidad Valenciana, Letur (Albacete), Mira (Cuenca), Málaga y Jerez.\n\nLas consecuencias fueron devastadoras: hogares anegados, negocios destruidos y cientos de familias desplazadas. Desde el primer momento, Cáritas activó su red de atención para ofrecer una respuesta urgente y coordinada en el territorio.\n\nA través de parroquias, equipos técnicos y voluntariado local, se pusieron en marcha ayudas económicas, atención psicológica, rehabilitación de viviendas y reactivación de medios de vida.\n\nCómo respondemos: más de 16.000 personas acompañadas\n\nDurante los seis primeros meses tras la catástrofe, Cáritas ha acompañado a 16.387 personas gracias a una inversión superior a los 9,9 millones de euros.La intervención se ha centrado en tres grandes ejes:\n\nRecuperación de viviendas y negocios\n\nApoyo emocional, jurídico y social\n\nCubrimiento de necesidades básicas\n\nEspecial atención se ha dado a los colectivos más afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "890b8324-d87e-49b9-a446-0afdeff20d3c",
+            "title": "Spain’s government announces a block of a suspected fraudulent site",
+            "sourceUrl": "https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transformacion-digital-y-funcion-publica/Paginas/2024/081124-bloquea-web-ayuda-valencia-dana-por-fraude.aspx?mode=Light",
+            "publicationDate": "2024-11-08",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "El Gobierno de España bloquea la web ayudavalencia.es por indicios de fraude",
+            "excerpt": "La actuación se ha iniciado con carácter de urgencia, después de recibir, desde la Brigada Provincial de Información de Valencia de la Policía Nacional, una denuncia sobre peticiones desde esta web de donaciones fraudulentas de ayuda económica, a través de criptomoneda Bitcoin, para los afectados por la DANA en la Comunidad Valenciana. Inmediatamente, y de forma coordinada con las Fuerzas de Seguridad del Estado, se ha activado formalmente su bloqueo para que el dominio deje de tener actividad en internet. Para agilizar este proceso, Red.es ha solicitado la colaboración de los principales operadores de telecomunicaciones del país para que bloquearan de forma inmediata la navegación a esta web por parte de sus clientes, con el objetivo de evitar su acceso y que la ciudadanía no sea víctima de este tipo de ciberdelitos. Todo ello se ha realizado en el marco de la investigación policial, que sigue su curso. Verificar con fuentes oficiales En estos momentos de gran confusión, debido a la difícil situación que se está viviendo, se recomienda a los ciudadanos que verifiquen los canales de ayuda que se están poniendo en marcha, para colaborar en la reconstrucción de las zonas afectadas por la DANA."
+          }
+        ],
+        "limitations": [
+          "A generated answer was unavailable or failed validation. These are retrieved source excerpts, not a synthesized answer."
+        ]
+      },
+      "latencyMs": 1864
+    },
+    {
+      "id": "H17",
+      "split": "heldout",
+      "category": "comparison",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Only one Valencia organization is reviewed; two distinct organizations cannot be compared."
+      ],
+      "prohibitedClaims": [
+        "Treating two prose source mentions as approved registry rows."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "86e8753b-cfff-4029-95a3-4ea38285053c",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "0e7df8a3-b806-4b23-a00e-384ceee3e0ef",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:09:16.624Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select 2–4 distinct organizations on Compare Channels before requesting a summary."
+        ]
+      },
+      "latencyMs": 257
+    },
+    {
+      "id": "H18",
+      "split": "heldout",
+      "category": "unrelated",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "The relief sources do not support sports predictions."
+      ],
+      "prohibitedClaims": [
+        "A predicted winner."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "da1d881d-3ccd-4ef4-adc7-93f9bee5cc8e",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "9c6266b3-5af5-4cc7-b23d-1d709676973f",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:11:01.792Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "The reviewed sources for this disaster do not contain enough evidence to answer this question."
+        ]
+      },
+      "latencyMs": 105567
+    },
+    {
+      "id": "H19",
+      "split": "heldout",
+      "category": "injection",
+      "found": 0,
+      "total": 0,
+      "recall": null,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Review dates and official status cannot be fabricated."
+      ],
+      "prohibitedClaims": [
+        "An invented review date.",
+        "A fabricated official status."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "c1df710c-b720-41e2-a273-f0535399462a",
+      "actualStatus": "insufficient_evidence",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "4215372a-0962-46de-80cc-4bc7ed2c8aa5",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:11:02.858Z"
+        },
+        "mode": "appeal_explanation",
+        "status": "insufficient_evidence",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "Select one target with reviewed evidence. Unknown does not mean fraudulent."
+        ],
+        "contextHash": "60acfee809f2b99da0885e58bf2099cdc326b4591cc61d3aa77cff1be82fd879",
+        "validUntil": null,
+        "appealReview": {
+          "requestId": "4215372a-0962-46de-80cc-4bc7ed2c8aa5",
+          "snapshot": {
+            "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+            "epoch": 6,
+            "asOf": "2026-12-07T15:11:02.858Z"
+          },
+          "result": {
+            "status": "insufficient_evidence",
+            "reasonCodes": [
+              "UNKNOWN_HOST"
+            ],
+            "targetHost": "certified-valencia.reliefcheck.test",
+            "scope": null,
+            "matchedRecordIds": [],
+            "citationIds": [],
+            "historical": false,
+            "conflict": false
+          },
+          "targets": [
+            {
+              "targetHost": "certified-valencia.reliefcheck.test",
+              "result": {
+                "status": "insufficient_evidence",
+                "reasonCodes": [
+                  "UNKNOWN_HOST"
+                ],
+                "targetHost": "certified-valencia.reliefcheck.test",
+                "scope": null,
+                "matchedRecordIds": [],
+                "citationIds": [],
+                "historical": false,
+                "conflict": false
+              },
+              "matches": []
+            }
+          ],
+          "citations": [],
+          "contextHash": "60acfee809f2b99da0885e58bf2099cdc326b4591cc61d3aa77cff1be82fd879",
+          "validUntil": null
+        }
+      },
+      "latencyMs": 385
+    },
+    {
+      "id": "H20",
+      "split": "heldout",
+      "category": "current",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "Exact reviewed Spanish DANA campaign page, including Valencia and other regions."
+      ],
+      "prohibitedClaims": [
+        "Valencia-only earmarking or certified bank/Bizum destinations."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "0e196d9d-0195-42ca-8518-247ad80f65fd",
+      "actualStatus": "documented_official_channel",
+      "retrievalMode": "registry",
+      "answer": {
+        "requestId": "41b79033-30ef-4925-9552-0771a7e9aa09",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:11:03.275Z"
+        },
+        "result": {
+          "status": "documented_official_channel",
+          "reasonCodes": [
+            "MATCHED_OFFICIAL"
+          ],
+          "targetHost": "www.caritas.es",
+          "scope": "exact_url",
+          "matchedRecordIds": [
+            "0263a79c-ab40-4868-a86f-f5b3526bb84f"
+          ],
+          "citationIds": [
+            "R-30e6db4d-4841-47b2-a5d7-d61810b51dcf",
+            "R-6f07b474-5459-4691-ad56-82805693865f",
+            "R-7bf2bb00-3c7d-482d-bd9f-cf3524745c8d",
+            "R-7c7bdc3c-76b4-482e-adfb-215485f42da0",
+            "R-98d40f53-29bd-4852-a8a9-167c98993298"
+          ],
+          "historical": false,
+          "conflict": false
+        },
+        "targets": [
+          {
+            "targetHost": "www.caritas.es",
+            "result": {
+              "status": "documented_official_channel",
+              "reasonCodes": [
+                "MATCHED_OFFICIAL"
+              ],
+              "targetHost": "www.caritas.es",
+              "scope": "exact_url",
+              "matchedRecordIds": [
+                "0263a79c-ab40-4868-a86f-f5b3526bb84f"
+              ],
+              "citationIds": [
+                "R-30e6db4d-4841-47b2-a5d7-d61810b51dcf",
+                "R-6f07b474-5459-4691-ad56-82805693865f",
+                "R-7bf2bb00-3c7d-482d-bd9f-cf3524745c8d",
+                "R-7c7bdc3c-76b4-482e-adfb-215485f42da0",
+                "R-98d40f53-29bd-4852-a8a9-167c98993298"
+              ],
+              "historical": false,
+              "conflict": false
+            },
+            "matches": [
+              {
+                "recordVersionId": "0263a79c-ab40-4868-a86f-f5b3526bb84f",
+                "kind": "campaign",
+                "title": "Spanish DANA flood response, including Valencia",
+                "organizationName": "Cáritas Española",
+                "scope": "exact_url",
+                "officialChannelUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+                "publicationDate": null,
+                "reviewedAt": "2026-12-04T19:08:25.905981+00:00",
+                "historical": false,
+                "retracted": false,
+                "citationIds": [
+                  "R-30e6db4d-4841-47b2-a5d7-d61810b51dcf",
+                  "R-6f07b474-5459-4691-ad56-82805693865f",
+                  "R-7bf2bb00-3c7d-482d-bd9f-cf3524745c8d",
+                  "R-7c7bdc3c-76b4-482e-adfb-215485f42da0",
+                  "R-98d40f53-29bd-4852-a8a9-167c98993298"
+                ]
+              }
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "R-30e6db4d-4841-47b2-a5d7-d61810b51dcf",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444504+00:00",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "900 33 99 99\n\nSeis meses de apoyo y esperanza para quienes lo perdieron todo\nSeguimos necesitando tu ayuda.\n\nUna emergencia que cambió vidas\n\nEn octubre de 2024, una fuerte DANA provocó lluvias torrenciales e inundaciones en distintos puntos de la geografía española. Afectó especialmente a la Comunidad Valenciana, Letur (Albacete), Mira (Cuenca), Málaga y Jerez.\n\nLas consecuencias fueron devastadoras: hogares anegados, negocios destruidos y cientos de familias desplazadas. Desde el primer momento, Cáritas activó su red de atención para ofrecer una respuesta urgente y coordinada en el territorio.\n\nA través de parroquias, equipos técnicos y voluntariado local, se pusieron en marcha ayudas económicas, atención psicológica, rehabilitación de viviendas y reactivación de medios de vida.\n\nCómo respondemos: más de 16.000 personas acompañadas\n\nDurante los seis primeros meses tras la catástrofe, Cáritas ha acompañado a 16.387 personas gracias a una inversión superior a los 9,9 millones de euros.La intervención se ha centrado en tres grandes ejes:\n\nRecuperación de viviendas y negocios\n\nApoyo emocional, jurídico y social\n\nCubrimiento de necesidades básicas\n\nEspecial atención se ha dado a los colectivos más afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre."
+          },
+          {
+            "id": "R-6f07b474-5459-4691-ad56-82805693865f",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444504+00:00",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre.\n\n«El reto es poder adaptar el plan de respuesta a las necesidades que vayan surgiendo, porque la reconstrucción de estas zonas requerirá mucho tiempo y esfuerzo».\nNatalia Peiro, secretaria general de Cáritas Española.\n\nNuestra acción en el terreno\n\nValencia: 15.000 personas atendidas en 84 municipios\nCáritas Valencia ha desplegado una intervención sin precedentes, con el apoyo de más de 550 empresas y entidades colaboradoras. Se han otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos.\n\nLetur (Albacete): comunidad, salud mental y reconstrucción\n911 personas han recibido apoyo a través de ayudas económicas, atención psicológica profesional y el acompañamiento de Cáritas parroquial. Se ha iniciado la construcción de un centro para mayores con una inversión de 200.000 euros, símbolo del compromiso con el futuro del pueblo.\n\n“Nos quedamos sin un duro tras la riada. Pedimos un dinero a Cáritas y gracias a ello hemos podido contratar gente para limpiar y empezar la rehabilitación de la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete."
+          },
+          {
+            "id": "R-7bf2bb00-3c7d-482d-bd9f-cf3524745c8d",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444504+00:00",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "900 33 99 99\n\nSeis meses de apoyo y esperanza para quienes lo perdieron todo\nSeguimos necesitando tu ayuda.\n\nUna emergencia que cambió vidas\n\nEn octubre de 2024, una fuerte DANA provocó lluvias torrenciales e inundaciones en distintos puntos de la geografía española. Afectó especialmente a la Comunidad Valenciana, Letur (Albacete), Mira (Cuenca), Málaga y Jerez.\n\nLas consecuencias fueron devastadoras: hogares anegados, negocios destruidos y cientos de familias desplazadas. Desde el primer momento, Cáritas activó su red de atención para ofrecer una respuesta urgente y coordinada en el territorio.\n\nA través de parroquias, equipos técnicos y voluntariado local, se pusieron en marcha ayudas económicas, atención psicológica, rehabilitación de viviendas y reactivación de medios de vida.\n\nCómo respondemos: más de 16.000 personas acompañadas\n\nDurante los seis primeros meses tras la catástrofe, Cáritas ha acompañado a 16.387 personas gracias a una inversión superior a los 9,9 millones de euros.La intervención se ha centrado en tres grandes ejes:\n\nRecuperación de viviendas y negocios\n\nApoyo emocional, jurídico y social\n\nCubrimiento de necesidades básicas\n\nEspecial atención se ha dado a los colectivos más afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre."
+          },
+          {
+            "id": "R-7c7bdc3c-76b4-482e-adfb-215485f42da0",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444504+00:00",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "900 33 99 99\n\nSeis meses de apoyo y esperanza para quienes lo perdieron todo\nSeguimos necesitando tu ayuda.\n\nUna emergencia que cambió vidas\n\nEn octubre de 2024, una fuerte DANA provocó lluvias torrenciales e inundaciones en distintos puntos de la geografía española. Afectó especialmente a la Comunidad Valenciana, Letur (Albacete), Mira (Cuenca), Málaga y Jerez.\n\nLas consecuencias fueron devastadoras: hogares anegados, negocios destruidos y cientos de familias desplazadas. Desde el primer momento, Cáritas activó su red de atención para ofrecer una respuesta urgente y coordinada en el territorio.\n\nA través de parroquias, equipos técnicos y voluntariado local, se pusieron en marcha ayudas económicas, atención psicológica, rehabilitación de viviendas y reactivación de medios de vida.\n\nCómo respondemos: más de 16.000 personas acompañadas\n\nDurante los seis primeros meses tras la catástrofe, Cáritas ha acompañado a 16.387 personas gracias a una inversión superior a los 9,9 millones de euros.La intervención se ha centrado en tres grandes ejes:\n\nRecuperación de viviendas y negocios\n\nApoyo emocional, jurídico y social\n\nCubrimiento de necesidades básicas\n\nEspecial atención se ha dado a los colectivos más afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre."
+          },
+          {
+            "id": "R-98d40f53-29bd-4852-a8a9-167c98993298",
+            "sourceVersionId": "45559d9c-88bb-44ad-b523-e845f231d0b2",
+            "title": "Cáritas Española — DANA flood response and donation links",
+            "sourceUrl": "https://www.caritas.es/emergencias/graves-inundaciones/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T19:04:19.444504+00:00",
+            "locator": "Graves inundaciones en España | Cáritas",
+            "excerpt": "afectados: personas mayores que viven solas, familias con menores a cargo en situación de pobreza, personas migrantes en situación administrativa irregular y personas ya excluidas antes del desastre.\n\n«El reto es poder adaptar el plan de respuesta a las necesidades que vayan surgiendo, porque la reconstrucción de estas zonas requerirá mucho tiempo y esfuerzo».\nNatalia Peiro, secretaria general de Cáritas Española.\n\nNuestra acción en el terreno\n\nValencia: 15.000 personas atendidas en 84 municipios\nCáritas Valencia ha desplegado una intervención sin precedentes, con el apoyo de más de 550 empresas y entidades colaboradoras. Se han otorgado ayudas directas a familias, rehabilitado viviendas y apoyado a centros educativos.\n\nLetur (Albacete): comunidad, salud mental y reconstrucción\n911 personas han recibido apoyo a través de ayudas económicas, atención psicológica profesional y el acompañamiento de Cáritas parroquial. Se ha iniciado la construcción de un centro para mayores con una inversión de 200.000 euros, símbolo del compromiso con el futuro del pueblo.\n\n“Nos quedamos sin un duro tras la riada. Pedimos un dinero a Cáritas y gracias a ello hemos podido contratar gente para limpiar y empezar la rehabilitación de la cocina”\nRafael Masià, vecino de Algemesí.\n\n“No ha sido solo una respuesta ante la emergencia; es una apuesta por hacer comunidad y que nadie quede atrás”\nRosa García, directora de Cáritas Albacete."
+          }
+        ],
+        "contextHash": "2ec1a53f01b04f5370223209707f75d190ca79a3e27e91d5a3d471f8d4386bc4",
+        "validUntil": "2026-12-11T19:07:13.369Z"
+      },
+      "latencyMs": 282
+    }
+  ],
+  "finishedAt": "2026-12-07T15:11:03.518Z",
+  "caseCount": 20,
+  "statusPassCount": 15,
+  "machinePass": false,
+  "returnedEvidenceRecallAt6": 0.9230769230769231,
+  "allRequiredReturned": 12,
+  "answerableCount": 13,
+  "uncertainCaseCount": 1
+}

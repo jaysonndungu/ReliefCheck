@@ -2,6 +2,7 @@ import { waitForAbortable } from '../../abortable.js'
 import { timeStage, type StageObserver } from '../observability/requestTelemetry.js'
 import { ProviderError, type AnswerGenerator, type BuiltPrompt } from './provider.js'
 import { validateGeneratedAnswer, type GeneratedAnswer } from './outputValidator.js'
+import { recordGenerationFailure } from '../operations.js'
 
 /** One generation/validation path for every mode. Transport failures never cause regeneration. */
 export async function generateAnswer(
@@ -22,9 +23,11 @@ export async function generateAnswer(
   } catch (error) {
     signal.throwIfAborted()
     if (!(error instanceof ProviderError) && !stage.aborted) throw error
+    recordGenerationFailure(error instanceof ProviderError ? error.failure : 'timeout')
     return null
   }
   signal.throwIfAborted()
   const validated = validateGeneratedAnswer(candidate, citations, prompt.mode)
+  if (!validated.ok) recordGenerationFailure('validation')
   return validated.ok ? validated.answer : null
 }

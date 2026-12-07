@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express'
-import { providerContext } from '../operations.js'
+import { providerContext, type RequestProviderContext } from '../operations.js'
 import {
   ADMIN_METRICS_PATH, LIVENESS_PATH, READINESS_PATH,
   type ChatResponse, type RequestOutcome,
@@ -184,6 +184,7 @@ export function createRequestTelemetry(sink: RequestEventSink, options: RequestT
     const started = performance.now()
     const occurredAt = now()
     const usage: Record<string, number> = {}
+    const provider: RequestProviderContext = { usage }
     const state: TelemetryLocals = { annotation: { providerUsage: usage }, stages: {} }
     response.locals[LOCALS_KEY] = state
     let recorded = false
@@ -197,7 +198,8 @@ export function createRequestTelemetry(sink: RequestEventSink, options: RequestT
       if (!requestId) return
       const errorCode = closedEarly
         ? 'CLIENT_CLOSED'
-        : (response.locals.errorCode as string | undefined) ?? null
+        : (response.locals.errorCode as string | undefined) ??
+          (provider.generationFailure ? `GENERATION_${provider.generationFailure.toUpperCase()}` : null)
       const { annotation } = state
       write({
         requestId,
@@ -220,7 +222,7 @@ export function createRequestTelemetry(sink: RequestEventSink, options: RequestT
 
     response.once('finish', () => record(false))
     response.once('close', () => record(!response.writableFinished))
-    providerContext.run({ usage }, next)
+    providerContext.run(provider, next)
   }
 
   return {

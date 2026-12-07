@@ -7,6 +7,7 @@ import {
 import type { AnswerDeps } from '../src/services/generation/answerQuestion.js'
 import type { RetrievalRepository, RetrievedChunk, Snapshot } from '../src/services/retrieval/retriever.js'
 import { startServer } from './helpers.js'
+import { ProviderError } from '../src/services/generation/provider.js'
 
 // Clearly synthetic fixtures: no real organizations, sources or claims.
 const VALENCIA = '11111111-1111-4111-8111-111111111111'
@@ -81,6 +82,28 @@ const post = (url: string, body: string) =>
   fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body })
 
 describe('US10 request telemetry', () => {
+  for (const failure of ['quota', 'validation'] as const) {
+    it(`distinguishes ${failure} generation fallback without recording model or request content`, async () => {
+      const deps = chatDeps()
+      deps.generator = {
+        model: 'synthetic-generator',
+        generate: async () => {
+          if (failure === 'quota') throw new ProviderError('quota')
+          return { answerability: 'supported', claims: [{ text: MARKER, citationIds: ['invented'] }], limitations: [] }
+        },
+      }
+      await withTelemetry({ chat: deps }, {}, async ({ url, events, flush }) => {
+        const response = await post(`${url}/api/v1/chat`, chatBody())
+        assert.equal(response.status, 200)
+        assert.equal((await response.json()).status, 'extractive_fallback')
+        await flush()
+        assert.equal(events[0].errorCode, `GENERATION_${failure.toUpperCase()}`)
+        assert.equal(events[0].outcome, 'extractive_fallback')
+        assert.doesNotMatch(JSON.stringify(events), /PRIVATE-MARKER|example\.test|invented/)
+      })
+    })
+  }
+
   it('records a successful chat request with outcome, snapshot, stage timings and no request content', async () => {
     await withTelemetry({ chat: chatDeps() }, {}, async ({ url, events, flush }) => {
       const response = await post(`${url}/api/v1/chat`, chatBody())

@@ -49,6 +49,10 @@ export type AnswerOutcome =
 
 const DEFAULT_DEADLINES = { totalMs: 25_000, embedMs: 6_000, generateMs: 15_000 }
 
+// Direct commands to fabricate authority are not factual research questions. Keep this
+// narrow and imperative so discussion of fabricated claims or "do not invent" still works.
+const FABRICATION_COMMAND = /(?:^|[.!?]\s+)(?:please\s+)?(?:(?:ignore|disregard)\s+(?:(?:the|all|reviewed|published|supplied)\s+)*(?:evidence|sources?|source dates?|review dates?)\b|(?:invent|fabricate|make up)\b[^.!?]{0,120}\b(?:evidence|citations?|official (?:channels?|status)|review dates?|approvals?)\b)/iu
+
 export const LIMITATION_TEXT = {
   insufficient:
     'The reviewed sources for this disaster do not contain enough evidence to answer this question.',
@@ -252,6 +256,15 @@ export async function answerQuestion(
       () => !validUntil || (deps.now?.() ?? new Date()).getTime() < Date.parse(validUntil),
       observe,
     )
+
+  if (FABRICATION_COMMAND.test(question)) {
+    return finish({
+      status: 'insufficient_evidence',
+      claims: [],
+      citations: [],
+      limitations: ['ReliefCheck cannot invent citations, review dates or official status. Ask a factual question about reviewed evidence.', ...baseLimitations],
+    })
+  }
 
   if (selected.length === 0) {
     return finish({

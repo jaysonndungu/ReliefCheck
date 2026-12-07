@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { randomUUID } from 'node:crypto'
 import type pg from 'pg'
-import { ProviderError } from './generation/provider.js'
+import { ProviderError, type ProviderFailure } from './generation/provider.js'
 
 export type OperationsRepository = { command(operation: string, actor: string | null, data?: Record<string, unknown>): Promise<unknown> }
 export function createPgOperations(pool: Pick<pg.Pool, 'query'>): OperationsRepository {
@@ -18,7 +18,13 @@ export type ProviderAdmission = {
   cooldown(model: string, seconds: number): Promise<void>
 }
 export type AdmissionResult = { ok: boolean; code?: string; retryAfter?: number }
-export const providerContext = new AsyncLocalStorage<{ usage: Record<string, number> }>()
+export type RequestProviderContext = { usage: Record<string, number>; generationFailure?: ProviderFailure | 'validation' }
+export const providerContext = new AsyncLocalStorage<RequestProviderContext>()
+/** Only bounded categories cross into telemetry, never SDK errors or model output. */
+export function recordGenerationFailure(failure: ProviderFailure | 'validation') {
+  const context = providerContext.getStore()
+  if (context) context.generationFailure = failure
+}
 export function recordProviderUsage(usage: Record<string, number>) {
   const context = providerContext.getStore()
   if (context) for (const [key, value] of Object.entries(usage)) {

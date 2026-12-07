@@ -1,0 +1,22 @@
+# User-story status — December 7, 2026
+
+Implementation and acceptance are separate. The table records observed behavior and remaining limits, not peer or TA approval. Owners follow `ai.md`. The [live record](verification/2026-12-04-live-acceptance.md) and [operations handoff](remaining-stories-handoff.md) contain test scopes and exact release/job IDs.
+
+| Story | Owner | Status and evidence |
+| --- | --- | --- |
+| US01 Hosted access | Alex | Implemented; production URL, health, asset secret scan, desktop flow and hosted 390-pixel mobile form/source navigation verified. A mobile generated request degraded explicitly to excerpts. |
+| US02 Natural-language questions | Conor | Implemented; both disasters, real questions, input/error states and evidence navigation verified. Answer-quality limits remain under US03/US09. |
+| US03 Grounded answers | Kelechi | Implemented; published/disaster isolation, citation validation, quota admission and safe degradation tested. **Acceptance remains open:** generated fallback frequency and answer completeness need resolution; independent retrieval measurement is unavailable locally without the restricted app connection. |
+| US04 Visible sources | Conor | Implemented; actual source titles, locators, separate publication/review dates, private-original notice and mobile excerpts verified. Internal navigation preserves staff sessions. |
+| US05 Dataset management | Jayson | Implemented; actual source/registry review, captured build membership and atomic publication verified. Synthetic file drafts were explicitly rejected and never published. |
+| US06 Two ingestion methods | Anson | Implemented; approved HTTPS webpage intake and private TXT/text-PDF upload completed on the host. Original download hash matched; anonymous access returned 401. SSRF and parser failures are isolated tests. |
+| US07 Preparation | Jayson | Implemented; cleaned previews, metadata, immutable versions and resumable publication verified. Duplicate/retry/chunking integrity is covered by real SQL/local tests. Unknown publication dates remain unknown. |
+| US08 Dynamic prompts | Kelechi | Implemented; factual, appeal-explanation and comparison modes all generated actual cited hosted responses. Isolated tests verify deterministic results survive provider failure. Optional explanations also fell back during regression; those are recorded failures, not generated-mode passes. |
+| US09 Accuracy evaluation | Kelechi | Harness, forty-case AI labels and actual reports complete; **quality acceptance open**. Original held-out returned evidence was 7/8 (0.875); AI review found one unsupported overstatement among fifteen generated claims. Expanded-release regressions do not constitute an unseen held-out benchmark or independent retrieval measurement. |
+| US10 Monitoring | Alex | Implemented; actual admin counts, failure denominators, latency samples and telemetry-gap warning verified. Analytics event-name mapping fixed and component-tested. Generation failure categories distinguish safe fallback causes without raw output. |
+| US11 Recovery | Alex | Implemented; fresh backup/restore rehearsal and hosted retained reload, saved progress, identical publication and rollback verified. Current active release is restored at epoch 6. Clear, interrupted/failing replacements and concurrency remain isolated SQL/browser tests; no destructive production purge was used. |
+| US12 Usage logs | Anson | Implemented; actual safe metadata and two nonoverlapping fifty-row pages verified; anonymous denial tested. Retention preflight found no expired request/audit rows; live purge was not run. |
+| US13 Appeal review | Conor | Implemented; actual official/warning matches, exact query scope, lookalikes, multiple targets and cross-disaster isolation verified. Conflict/retraction/expiry and hostile URL cases use clearly synthetic isolated tests. Historical warnings are not current fraud verdicts. |
+| US14 Comparison | Anson | Implemented; real need filtering and two distinct Jamaica organizations verified, with dates, exact scope and limitations. Only one Valencia organization is reviewed. Mixed-disaster/invalid selection/historical edge cases remain isolated tests. |
+
+The live corpus contains seven reviewed sources, seventeen passages, three campaigns and one historical warning. No paid fallback, invented authority, synthetic published charity, or human-review identity was introduced. Do not mark all stories accepted while US03/US09 quality work remains open.

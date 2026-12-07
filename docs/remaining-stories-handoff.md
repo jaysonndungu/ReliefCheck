@@ -1,5 +1,9 @@
 # Remaining story implementation and acceptance
 
+December 7 update: the reviewed expanded corpus is live as release `9a52f112-7ad1-4843-ae58-741e8089536d`, epoch 6, with seven sources, seventeen passages, three campaigns and one historical warning. Signed-in browser checks now cover actual webpage/TXT/PDF extraction, review/publication, private original download and anonymous denial, all three prompt modes, exact/lookalike/query/multiple-target appeal matching, disaster isolation, need filtering, two-organization comparison, metrics, log pagination, retained reload, saved recovery progress, publication and rollback. The TXT/PDF fixtures were rejected and never published. See the [live acceptance record](verification/2026-12-04-live-acceptance.md) for exact IDs and limits. Destructive clear/archive and failure injection remain isolated tests.
+
+The original-release development and held-out evaluations completed, but did not pass acceptance: returned-evidence recall was 1.0 and 0.875 respectively. [AI claim review](../evals/results/2026-12-07-epoch3-claim-review.md) found one overstatement among fifteen generated claims and several completeness/status issues. Prompt precision and Analytics disaster names were corrected afterward; these fixes do not rewrite the historical scores. Independent retrieval measurement and a frozen evaluation of the expanded release remain open. The historical sections below describe the December 3 implementation and rollout.
+
 The December 3 work closes operational implementation gaps while preserving the reviewed corpus. The active release remains `15fa38e7-1454-49d4-a89e-fd6625a15560`, epoch 3, using `gemini-embedding-001` at 768 dimensions. It contains four reviewed sources and six passages across the two disasters. It has no published campaign or warning records. No source review dates were changed and no synthetic records were published to the shared database.
 
 ## Implemented changes

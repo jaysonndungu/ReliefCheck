@@ -1,0 +1,230 @@
+{
+  "checkedAt": "2026-12-07T14:58:02.585Z",
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "snapshot": {
+    "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+    "epoch": 6
+  },
+  "providerCalls": 0,
+  "authenticatedStaffChecked": false,
+  "sourceEvidenceChecked": true,
+  "results": [
+    {
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 216,
+      "requestId": null
+    },
+    {
+      "path": "/staff/login",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 140,
+      "requestId": null
+    },
+    {
+      "path": "/admin/logs",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 24,
+      "requestId": null
+    },
+    {
+      "path": "/admin/performance",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 53,
+      "requestId": null
+    },
+    {
+      "path": "/admin/recovery",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 24,
+      "requestId": null
+    },
+    {
+      "path": "/appeal",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 29,
+      "requestId": null
+    },
+    {
+      "path": "/compare",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 23,
+      "requestId": null
+    },
+    {
+      "path": "/api/v1/health/live",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 54,
+      "requestId": "ff7b1526-9a28-4fae-9c38-d4f60bb50302"
+    },
+    {
+      "path": "/api/v1/health/ready",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 169,
+      "requestId": "7ded2e85-d36c-49af-bdbf-c9e041e1003e"
+    },
+    {
+      "path": "/api/v1/corpus/snapshot",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 100,
+      "requestId": "550b3e4a-fb82-4c2a-99e6-4858aedfec51"
+    },
+    {
+      "path": "/api/v1/disasters",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 118,
+      "requestId": "1429950e-e0ba-4999-aa63-13488fba0cba"
+    },
+    {
+      "path": "/sources/0894274c-3616-4d04-b208-7f28554329ab",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 53,
+      "requestId": null
+    },
+    {
+      "path": "/api/v1/sources/0894274c-3616-4d04-b208-7f28554329ab?releaseId=9a52f112-7ad1-4843-ae58-741e8089536d&epoch=6",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 199,
+      "requestId": "ab275622-59de-4d79-856a-52a3519c6946"
+    },
+    {
+      "path": "/api/v1/admin/me",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "latencyMs": 60,
+      "requestId": "c4f8d2cc-474f-4363-971f-8260e6cc4527"
+    },
+    {
+      "path": "/api/v1/admin/metrics",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "latencyMs": 52,
+      "requestId": "a12a6da7-b971-437b-8b94-df7b4535ad8d"
+    },
+    {
+      "path": "/api/v1/admin/logs",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "latencyMs": 73,
+      "requestId": "872dbbaf-4332-4bd0-bdf9-a3cb2b07f85c"
+    },
+    {
+      "path": "/api/v1/admin/operations",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "latencyMs": 43,
+      "requestId": "13294aab-6e11-4d62-8ecd-98b1519132bc"
+    },
+    {
+      "path": "/api/v1/admin/kb",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "latencyMs": 48,
+      "requestId": "dcb67ffe-29d0-4fc3-85f7-d21539a53971"
+    },
+    {
+      "path": "/api/v1/admin/dataset/capabilities",
+      "method": "GET",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "latencyMs": 43,
+      "requestId": "87dd7dc4-dac5-4c81-aaae-2984352211ba"
+    },
+    {
+      "path": "/api/v1/channels?disasterId=298cbd0a-3be9-4a86-8e9d-9a6b273b0346",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 320,
+      "requestId": "f0e3ef38-6fe1-4fd3-88aa-aa64488853cb"
+    },
+    {
+      "path": "/api/v1/appeals/review",
+      "method": "POST",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 358,
+      "requestId": "147bd455-5a62-4bad-8dbd-3097593b4772"
+    },
+    {
+      "path": "/api/v1/channels?disasterId=fa63e5ce-8311-4b0b-9c0d-3fc7478971f7",
+      "method": "GET",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 279,
+      "requestId": "e1d0cca1-678b-4f13-83c0-5dbe54156d9e"
+    },
+    {
+      "path": "/api/v1/appeals/review",
+      "method": "POST",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "latencyMs": 683,
+      "requestId": "f2a4ae69-7882-4d25-be7d-9c11db12f429"
+    },
+    {
+      "path": "/api/v1/chat",
+      "method": "POST",
+      "status": 403,
+      "expected": 403,
+      "pass": true,
+      "latencyMs": 44,
+      "requestId": "c297b8e0-6b24-403f-9f7d-08a382870b57"
+    }
+  ],
+  "passed": true
+}

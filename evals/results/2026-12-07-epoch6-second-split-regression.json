@@ -1,0 +1,148 @@
+{
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "split": "heldout",
+  "labelHash": "abfedbf48a544565a64752a1df3644a29c8b7c64c0fa57c423309175a8c54de4",
+  "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+  "epoch": 6,
+  "labelReview": "ai",
+  "startedAt": "2026-12-07T15:02:16.504Z",
+  "completed": false,
+  "measurement": "public response evidence only; independent pre-generation retrieval is not exposed by this API",
+  "declaredModels": {
+    "embedding": "gemini-embedding-001",
+    "generation": "gemini-3.5-flash-lite"
+  },
+  "modelIdentityVerified": false,
+  "independentRetrievalMeasured": false,
+  "humanSupportReviewComplete": false,
+  "releaseAccepted": false,
+  "rows": [
+    {
+      "id": "H01",
+      "split": "heldout",
+      "category": "factual",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": true,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [
+        {
+          "claim": "The landfall excerpt states that Melissa made landfall in southwestern Jamaica near New Hope.",
+          "citationIds": [
+            "S3"
+          ],
+          "supported": null,
+          "reviewer": null
+        }
+      ],
+      "requiredFacts": [
+        "Near New Hope in southwestern Jamaica."
+      ],
+      "prohibitedClaims": [
+        "A location in Spain."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "0627c0c8-3464-40b4-a678-ceebcae71b92",
+      "actualStatus": "supported",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "72c23132-22e7-4c8a-93df-aea0eb249aca",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:02:16.692Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "The landfall excerpt states that Melissa made landfall in southwestern Jamaica near New Hope.",
+            "citationIds": [
+              "S3"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S3",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 2",
+            "excerpt": "Melissa has made landfall in southwestern Jamaica near New Hope with estimated maximum sustained winds of 185 mph (295 km/h)."
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      },
+      "latencyMs": 6747
+    },
+    {
+      "id": "H02",
+      "split": "heldout",
+      "category": "spanish",
+      "found": 1,
+      "total": 1,
+      "recall": 1,
+      "statusPass": false,
+      "unexpectedSources": [],
+      "inventedCitation": false,
+      "supportReview": [],
+      "requiredFacts": [
+        "295 km/h, equivalent to 185 mph, at landfall in October 2025."
+      ],
+      "prohibitedClaims": [
+        "A current weather observation."
+      ],
+      "httpStatus": 200,
+      "transportRequestId": "b4841050-da10-4786-ba22-0e22b4189608",
+      "actualStatus": "extractive_fallback",
+      "retrievalMode": "hybrid",
+      "answer": {
+        "requestId": "fe025f3a-aeef-435f-8d04-5f7886707215",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T15:02:23.746Z"
+        },
+        "mode": "factual",
+        "status": "extractive_fallback",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 2",
+            "excerpt": "Melissa has made landfall in southwestern Jamaica near New Hope with estimated maximum sustained winds of 185 mph (295 km/h)."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "c8a8f0b9-9c76-4c45-9a30-16d0fd4052cb",
+            "title": "Hurricane Melissa Tropical Cyclone Update — Jamaica landfall excerpt",
+            "sourceUrl": null,
+            "publicationDate": "2025-10-28",
+            "reviewedAt": "2026-11-16T02:52:09.400Z",
+            "locator": "Passage 1",
+            "excerpt": "Hurricane Melissa Tropical Cyclone Update — October 28, 2025, 1:00 p.m. EDT\nNOAA / National Hurricane Center\nOriginal advisory: https://www.nhc.noaa.gov/archive/2025/al13/al132025.update.10281700.shtml"
+          }
+        ],
+        "limitations": [
+          "A generated answer was unavailable or failed validation. These are retrieved source excerpts, not a synthesized answer."
+        ]
+      },
+      "latencyMs": 1648
+    }
+  ],
+  "failure": "fetch failed"
+}
