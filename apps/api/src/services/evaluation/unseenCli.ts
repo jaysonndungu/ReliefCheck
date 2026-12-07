@@ -11,6 +11,7 @@ import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { disastersResponseSchema, sourceEvidenceResponseSchema, corpusSnapshotSchema } from '@reliefcheck/contracts'
 import { aiEvaluationSetSchema, supplementalHeldoutSetSchema, questionSimilarity, NEAR_DUPLICATE } from './evaluate.js'
+import { RETRIEVAL_CONFIG } from '../retrieval/retriever.js'
 
 const questionsSchema = z.strictObject({
   author: z.string().trim().min(1),
@@ -135,7 +136,9 @@ async function build(origin: string, labelsPath: string, questionsPath: string, 
     }
   })
   if (problems.length) throw new Error(`Fix these before freezing:\n${problems.join('\n')}`)
-  const { releaseId, epoch, profileId, embeddingModel, generationModel, semanticSimilarityFloor } = labels
+  const { releaseId, epoch, profileId, embeddingModel, generationModel } = labels
+  // The floor actually being frozen is this checkout's configuration, not the older label file's value.
+  const { semanticSimilarityFloor } = RETRIEVAL_CONFIG
   const set = supplementalHeldoutSetSchema.parse({
     kind: 'supplemental-heldout', releaseId, epoch, profileId, embeddingModel, generationModel, semanticSimilarityFloor,
     developmentLabelsSha256: createHash('sha256').update(raw).digest('hex'), cases,
