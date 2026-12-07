@@ -33,7 +33,7 @@ export function chatRouter(deps: AnswerDeps | null): Router {
       if (!response.writableFinished) controller.abort()
     })
     try {
-      const outcome = await answerQuestion(deps, input.data, controller.signal, stageObserver(response))
+      const outcome = await answerQuestion(input.data.evidenceOnly ? { ...deps, generator: null } : deps, input.data, controller.signal, stageObserver(response))
       switch (outcome.kind) {
         case 'answered': {
           const { mode, status, retrievalMode, snapshot } = outcome.response
@@ -44,7 +44,7 @@ export function chatRouter(deps: AnswerDeps | null): Router {
             releaseId: snapshot.releaseId,
             epoch: snapshot.epoch,
           })
-          response.json(outcome.response)
+          response.json({ ...outcome.response, ...(input.data.evidenceOnly ? { evidenceOnly: true } : {}) })
           break
         }
         case 'corpus_unavailable':

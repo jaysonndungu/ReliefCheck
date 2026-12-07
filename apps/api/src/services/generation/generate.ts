@@ -4,7 +4,8 @@ import { ProviderError, type AnswerGenerator, type BuiltPrompt } from './provide
 import { validateGeneratedAnswer, type GeneratedAnswer } from './outputValidator.js'
 import { recordGenerationFailure } from '../operations.js'
 
-/** One generation/validation path for every mode. Transport failures never cause regeneration. */
+/** One validation path for every mode. Invalid output never causes regeneration;
+ * the provider adapter may retry one explicitly rejected transient HTTP request. */
 export async function generateAnswer(
   generator: AnswerGenerator,
   prompt: BuiltPrompt,

@@ -13,7 +13,8 @@ if(base.origin!==origin||!['https:','http:'].includes(base.protocol))throw new E
 const split=args.find(a=>a.startsWith('--split='))?.slice(8)??'development'
 if(!['development','heldout'].includes(split))throw new Error('Invalid split')
 const raw=await readFile(input,'utf8'),labels=aiEvaluationSetSchema.parse(JSON.parse(raw)),labelHash=createHash('sha256').update(raw).digest('hex')
-const selectedCases=labels.cases.filter(c=>c.split===split)
+const retrievalOnly=args.includes('--retrieval-only')
+const selectedCases=labels.cases.filter(c=>c.split===split&&(!retrievalOnly||(c.answerable&&c.workflow.kind==='chat'&&(c.workflow.request.mode??'factual')==='factual')))
 const resumePath=args.find(a=>a.startsWith('--resume-from='))?.slice(14)
 let resumedRows: unknown[]=[]
 let resumeMetadata: unknown
@@ -36,6 +37,7 @@ if(split==='heldout'){
  if(!path)throw new Error('Held-out evaluation requires a frozen development baseline')
  const baseline=JSON.parse(await readFile(path,'utf8'))
  if(baseline.split!=='development'||baseline.origin!==origin||baseline.labelHash!==labelHash||!baseline.completed)throw new Error('Baseline is incomplete or uses different labels/origin')
+ if(retrievalOnly&&!baseline.independentRetrievalMeasured)throw new Error('Retrieval-only held-out runs need a retrieval-only development baseline')
 }
 let cookie=''
 async function request(path:string,body?:unknown){
@@ -66,20 +68,21 @@ await checkSnapshot()
 const target=resolve(output)
 await mkdir(dirname(target),{recursive:true})
 const report:{[key:string]:unknown;rows:unknown[]}={origin,split,labelHash,releaseId:labels.releaseId,epoch:labels.epoch,labelReview:'ai',startedAt:new Date().toISOString(),completed:false,
- measurement:'public response evidence only; independent pre-generation retrieval is not exposed by this API',
+ measurement:retrievalOnly?'selected published passages with generation disabled; exact passage hashes checked when labeled':'public response evidence after generation',
  declaredModels:{embedding:labels.embeddingModel,generation:labels.generationModel},modelIdentityVerified:false,
- independentRetrievalMeasured:false,humanSupportReviewComplete:false,releaseAccepted:false,...(resumeMetadata?{resumedFrom:resumeMetadata}:{}),rows:resumedRows}
+ independentRetrievalMeasured:retrievalOnly,statusChecksApplicable:!retrievalOnly,humanSupportReviewComplete:false,releaseAccepted:false,...(resumeMetadata?{resumedFrom:resumeMetadata}:{}),rows:resumedRows}
 await writeFile(target,JSON.stringify(report,null,2)+'\n',{flag:'wx'})
 try{
  for(const label of selectedCases.slice(resumedRows.length)){
   report.inFlightCaseId=label.id
   const started=performance.now(),workflow=label.workflow
   const path=workflow.kind==='chat'?'/api/v1/chat':workflow.kind==='appeal'?'/api/v1/appeals/review':'/api/v1/channels/compare'
-  const body=workflow.kind==='comparison'?workflow.request:{...workflow.request,requestId:randomUUID()}
+  const body=workflow.kind==='comparison'?workflow.request:{...workflow.request,requestId:randomUUID(),...(retrievalOnly?{evidenceOnly:true}:{})}
   const result=await request(path,body)
   if(result.httpStatus!==200){report.rows.push({id:label.id,httpStatus:result.httpStatus,transportRequestId:result.transportRequestId,errorCode:result.value?.error?.code??'UNKNOWN',statusPass:false,latencyMs:Math.round(performance.now()-started)})}
   else {
    const answer=workflow.kind==='chat'?chatResponseSchema.parse(result.value):workflow.kind==='appeal'?appealReviewResponseSchema.parse(result.value):comparisonResponseSchema.parse(result.value)
+   if(retrievalOnly&&(!('evidenceOnly' in answer)||answer.evidenceOnly!==true||!('claims' in answer)||answer.claims.length))throw new Error('Server did not disable generation for retrieval measurement')
    if(answer.snapshot.releaseId!==labels.releaseId||answer.snapshot.epoch!==labels.epoch)throw new Error('A case returned a different snapshot')
    const status='status' in answer?answer.status:'result' in answer?answer.result.status:'comparison'
    report.rows.push({...assessCase(label,{status,citations:answer.citations,...('claims' in answer?{claims:answer.claims}:{})}),httpStatus:200,transportRequestId:result.transportRequestId,actualStatus:status,retrievalMode:'retrievalMode' in answer?answer.retrievalMode:'registry',answer,latencyMs:Math.round(performance.now()-started)})
@@ -87,7 +90,7 @@ try{
   await checkSnapshot()
   delete report.inFlightCaseId
   await writeFile(target,JSON.stringify(report,null,2)+'\n')
-  console.log(`Recorded ${label.id} (${report.rows.length}/20).`)
+  console.log(`Recorded ${label.id} (${report.rows.length}/${selectedCases.length}).`)
  }
  const rows=report.rows as Array<{id:string;statusPass:boolean;unexpectedSources?:string[];inventedCitation?:boolean;total?:number;recall?:number|null;found?:number;retrievalMode?:string;uncertain?:boolean}>
  const positives=rows.filter(r=>(r.total??0)>0)
@@ -97,7 +100,7 @@ try{
  })
  const registry=positives.filter(row=>!factual.includes(row))
  Object.assign(report,{completed:true,finishedAt:new Date().toISOString(),caseCount:rows.length,statusPassCount:rows.filter(r=>r.statusPass).length,
-  machinePass:rows.every(r=>r.statusPass&&!r.unexpectedSources?.length&&!r.inventedCitation),
+  machinePass:rows.every(r=>(retrievalOnly?r.total!>0&&r.found===r.total&&r.retrievalMode==='hybrid':r.statusPass)&&!r.unexpectedSources?.length&&!r.inventedCitation),
   returnedEvidenceRecallAt6:positives.length?positives.reduce((sum,r)=>sum+(r.recall??0),0)/positives.length:null,
   allRequiredReturned:positives.filter(r=>r.found===r.total).length,answerableCount:positives.length,
   factualExpectedCaseCount:factual.length,factualObservedCaseCount:factual.filter(r=>!r.uncertain).length,

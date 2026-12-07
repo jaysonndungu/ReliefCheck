@@ -72,6 +72,8 @@ export const chatRequestSchema = z.object({
   requestId: z.uuid(),
   disasterId: z.uuid(),
   question: z.string().trim().min(1).max(2_000),
+  /** Return selected published evidence without generating an answer. */
+  evidenceOnly: z.boolean().optional(),
   mode: chatModeSchema.optional(),
   campaignIds: z.array(z.uuid()).max(4).optional(),
   workflowContext: z.discriminatedUnion('kind', [
@@ -117,6 +119,7 @@ export const answerStatusSchema = z.enum([
   'extractive_fallback',
 ])
 export const chatResponseSchema = z.object({
+  evidenceOnly: z.literal(true).optional(),
   requestId: z.uuid(),
   snapshot: snapshotSchema,
   mode: chatModeSchema,

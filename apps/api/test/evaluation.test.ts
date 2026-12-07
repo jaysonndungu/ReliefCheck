@@ -1,8 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { passageRecall,evaluationCaseSchema,evaluationSetSchema,aiEvaluationSetSchema } from '../src/services/evaluation/evaluate.js'
 const source='11111111-1111-4111-8111-111111111111'
+
+test('shared heading locators cannot falsely match a different hashed passage',()=>{
+ const expected=[{sourceVersionId:source,locator:'Shared heading',excerptSha256:createHash('sha256').update('Required passage').digest('hex')}]
+ assert.equal(passageRecall(expected,[{sourceVersionId:source,locator:'Shared heading',excerpt:'Other passage'}]).recall,0)
+ assert.equal(passageRecall(expected,[{sourceVersionId:source,locator:'Shared heading',excerpt:'Required passage'}]).recall,1)
+})
 test('Recall@6 counts exact reviewed passages once, with the correct denominator',()=>{
  const result=passageRecall([{sourceVersionId:source,locator:'Page 1'},{sourceVersionId:source,locator:'Page 2'}],[{sourceVersionId:source,locator:'Page 1'},{sourceVersionId:source,locator:'Page 1'}])
  assert.deepEqual(result,{found:1,total:2,recall:.5})

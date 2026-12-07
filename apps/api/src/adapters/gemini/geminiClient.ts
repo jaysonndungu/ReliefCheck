@@ -1,5 +1,6 @@
 import { waitForAbortable } from '../../abortable.js'
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { setTimeout as delay } from 'node:timers/promises'
 import { GoogleGenAI, Type, type Schema } from '@google/genai'
 import type { GeminiConfig } from '../../config/env.js'
 import { recordProviderUsage, type ProviderAdmission } from '../../services/operations.js'
@@ -85,12 +86,22 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
     if (signal.aborted) throw new ProviderError('timeout')
     active += 1
     // Cancellation ends the caller's wait. The slot stays occupied until the SDK settles.
-    let reservation: string | undefined
     const attempt: { retryAfterSeconds?: number } = {}
     const operation = Promise.resolve().then(async () => {
-      reservation = await admission.reserve(model, kind, units, priority)
-      if (signal.aborted) throw new ProviderError('timeout')
-      return attempts.run(attempt, run)
+      for (let retry = 0; ; retry++) {
+        const reservation = await admission.reserve(model, kind, units, priority)
+        try {
+          if (signal.aborted) throw new ProviderError('timeout')
+          return await attempts.run(attempt, run)
+        } catch (error) {
+          // One explicit HTTP rejection can be retried within the same deadline.
+          // Unknown transport outcomes, cancellation, 429 and malformed output cannot.
+          if (retry || signal.aborted || ![500, 502, 503, 504].includes(statusOf(error) ?? 0)) throw error
+        } finally {
+          await admission.release(reservation).catch(() => {})
+        }
+        await delay(100 + Math.floor(Math.random() * 150), undefined, { signal })
+      }
     }).catch(async (error: unknown) => {
       if (statusOf(error) === 429) {
         const seconds = Math.max(attempt.retryAfterSeconds ?? 0, cooldownSeconds(error))
@@ -102,7 +113,6 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
       throw new ProviderError(signal.aborted ? 'timeout' : 'unavailable')
     }).finally(async () => {
       active -= 1
-      if (reservation) await admission.release(reservation).catch(() => {})
     })
     try {
       return await waitForAbortable(operation, signal)

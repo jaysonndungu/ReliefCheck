@@ -4,6 +4,21 @@ import { setImmediate } from 'node:timers/promises'
 import { createGeminiClient } from '../src/adapters/gemini/geminiClient.js'
 import { ProviderError } from '../src/services/generation/provider.js'
 
+for (const recovers of [true, false]) test(`explicit 503 retry is bounded and separately admitted (recovers=${recovers})`, async t => {
+  let calls=0, reserved=0, released=0
+  t.mock.method(globalThis,'fetch',async()=>{
+    calls++
+    return recovers&&calls===2 ? Response.json({embeddings:[{values:Array(768).fill(1)}]}) : Response.json({error:{code:503,status:'UNAVAILABLE'}},{status:503})
+  })
+  const client=createGeminiClient({apiKey:'synthetic',generationModel:'test-generation',embeddingModel:'test-embedding'},{
+    reserve:async()=>String(++reserved),release:async()=>{released++},cooldown:async()=>{},
+  })
+  const work=client.embedder.embedQuery('synthetic',AbortSignal.timeout(5000))
+  if(recovers)assert.equal((await work).length,768)
+  else await assert.rejects(work,error=>error instanceof ProviderError&&error.failure==='unavailable')
+  assert.equal(calls,2);assert.equal(reserved,2);assert.equal(released,2)
+})
+
 test('cancelled Gemini requests keep their slots until the underlying SDK calls settle', async t => {
   const pending: Array<(response: Response) => void> = []
   t.mock.method(globalThis, 'fetch', () => new Promise<Response>(resolve => { pending.push(resolve) }))

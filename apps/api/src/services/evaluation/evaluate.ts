@@ -1,7 +1,8 @@
 import { z } from 'zod'
+import { createHash } from 'node:crypto'
 import { chatRequestSchema, appealReviewRequestSchema, comparisonRequestSchema, type Citation } from '@reliefcheck/contracts'
 
-const passageSchema = z.strictObject({ sourceVersionId: z.uuid(), locator: z.string().min(1) })
+const passageSchema = z.strictObject({ sourceVersionId: z.uuid(), locator: z.string().min(1), excerptSha256: z.string().regex(/^[a-f0-9]{64}$/).optional() })
 const labeledCaseSchema = z.strictObject({
   id: z.string().regex(/^[DH]\d{2}$/), split: z.enum(['development','heldout']),
   category: z.enum(['factual','spanish','warning','unknown','ambiguity','historical','comparison','unrelated','injection','current']),
@@ -46,11 +47,10 @@ export type EvaluationSet=z.infer<typeof evaluationSetSchema>
 export const aiEvaluationCaseSchema=labeledCaseSchema.refine(value=>!value.review.humanReviewed&&value.review.reviewer==='Codex (AI)',{message:'Explicit AI provenance required'})
 export const aiEvaluationSetSchema=labeledSetSchema.refine(set=>set.cases.every(c=>aiEvaluationCaseSchema.safeParse(c).success),{message:'Explicit AI provenance required'})
 export type EvaluationLabel=EvaluationCase|z.infer<typeof aiEvaluationCaseSchema>
-export function passageRecall(expected: Array<z.infer<typeof passageSchema>>, actual: Pick<Citation,'sourceVersionId'|'locator'>[]) {
-  const key=(item:Pick<Citation,'sourceVersionId'|'locator'>)=>JSON.stringify([item.sourceVersionId,item.locator])
-  const gold=new Set(expected.map(key)), selected=new Set(actual.map(key))
-  const found=[...gold].filter(value=>selected.has(value)).length
-  return { found, total:gold.size, recall:gold.size ? found/gold.size : null }
+export function passageRecall(expected: Array<z.infer<typeof passageSchema>>, actual: Array<Pick<Citation,'sourceVersionId'|'locator'> & Partial<Pick<Citation,'excerpt'>>>) {
+  const gold=[...new Map(expected.map(item=>[JSON.stringify(item),item])).values()]
+  const found=gold.filter(item=>actual.some(hit=>hit.sourceVersionId===item.sourceVersionId&&hit.locator===item.locator&&(!item.excerptSha256||(hit.excerpt!==undefined&&createHash('sha256').update(hit.excerpt).digest('hex')===item.excerptSha256)))).length
+  return { found, total:gold.length, recall:gold.length ? found/gold.length : null }
 }
 export function assessCase(label:EvaluationLabel, actual:{status:string;citations:Citation[];claims?:Array<{text:string;citationIds:string[]}>}) {
   const recall=passageRecall(label.expectedPassages,actual.citations.slice(0,6))

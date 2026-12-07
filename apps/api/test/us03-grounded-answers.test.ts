@@ -83,6 +83,22 @@ function request(question = 'Which synthetic relief office distributes water kit
   return { requestId: REQUEST, disasterId: VALENCIA, question }
 }
 
+it('evidence-only HTTP requests expose selected published passages without generation', async () => {
+  const evidence=chunk()
+  const {deps,calls}=harness({semantic:[semanticHit(evidence)],generate:()=>assert.fail('must not generate')})
+  const server=await startServer({chat:deps})
+  try {
+    const response=await fetch(`${server.url}/api/v1/chat`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...request(),evidenceOnly:true})})
+    assert.equal(response.status,200)
+    const body=chatResponseSchema.parse(await response.json())
+    assert.equal(body.evidenceOnly,true)
+    assert.equal(body.retrievalMode,'hybrid')
+    assert.equal(body.citations[0]?.excerpt,evidence.text)
+    assert.deepEqual(body.claims,[])
+    assert.equal(calls.generate.length,0)
+  } finally {await server.close()}
+})
+
 it('uses the same retrieval and generation inputs with or without a trailing question mark', async () => {
   const evidence = chunk()
   const { deps, calls } = harness({
