@@ -4,6 +4,8 @@ December 7: the original development and held-out reports are preserved under `r
 
 The four-case `results/2026-12-07-epoch6-targeted-regression.json` records the earlier deployed follow-up with criteria frozen before calls and explicit exposed-case provenance. The blocking answer preserves requested cooperation and the Cáritas miss now returns supporting expanded-source evidence. The precautions answer still omits a required registry check; a supported status alone does not pass completeness.
 
+Later deployment `4f42a65` adds a general instruction to preserve every relevant procedural check. `results/2026-12-07-4f42a65-procedure-followup.json` verifies the previously omitted registration/name check alongside genuineness and asking for more information. This exposed single-case success does not rewrite either frozen evaluation or establish general completeness.
+
 December 4: [live acceptance report](../docs/verification/2026-12-04-live-acceptance.md) and `results/2026-12-04-development-epoch3.json` record actual hosted results. The public-API runner needs no database credentials:
 
 ```text

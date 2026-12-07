@@ -1,0 +1,67 @@
+{
+  "commit": "4f42a658f07420d30c299712afc589ca35282ebc",
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "question": "What precautions did the UK guidance give donors before sharing financial information?",
+  "exposedRegression": true,
+  "releaseAccepted": false,
+  "expectedFacts": [
+    "Check charity name and registration number using the relevant register.",
+    "Make sure the charity is genuine before sharing financial information."
+  ],
+  "startedAt": "2026-12-07T17:06:59.954Z",
+  "httpStatus": 200,
+  "transportRequestId": "fd26cf64-9043-4b60-9ba0-188c735af879",
+  "body": {
+    "requestId": "c549f6d2-14cd-49be-b5e9-d0c94672bf9b",
+    "snapshot": {
+      "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+      "epoch": 6,
+      "asOf": "2026-12-07T17:07:02.760Z"
+    },
+    "mode": "factual",
+    "status": "supported",
+    "retrievalMode": "hybrid",
+    "claims": [
+      {
+        "text": "UK guidance advises donors to check the charity's name and registration number using the relevant charity register tool in their country before giving any financial information.",
+        "citationIds": [
+          "S1"
+        ]
+      },
+      {
+        "text": "UK guidance states that most charities with an income of £5,000 or more must be registered and are regulated by the Charity Commission (England and Wales), the Office of the Scottish Charity Regulator (Scotland), or The Charity Commission for Northern Ireland (Northern Ireland).",
+        "citationIds": [
+          "S1"
+        ]
+      },
+      {
+        "text": "UK guidance advises donors to make sure the charity is genuine before giving any financial information.",
+        "citationIds": [
+          "S1"
+        ]
+      },
+      {
+        "text": "UK guidance advises that if in doubt, donors should ask the charity or organisation for more information.",
+        "citationIds": [
+          "S1"
+        ]
+      }
+    ],
+    "citations": [
+      {
+        "id": "S1",
+        "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+        "title": "Hurricane Melissa: what you can do to help",
+        "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+        "publicationDate": "2025-10-29",
+        "reviewedAt": "2026-11-11T19:36:45.456Z",
+        "locator": "Hurricane Melissa: what you can do to help",
+        "excerpt": "groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa. There are some simple steps you can take to ensure your money is safe and being used effectively: check the charity’s name and registration number using the relevant charity register tool in your country. In the UK you can use the charity register tool most charities with an income of £5,000 or more must be registered, which means they are regulated by the Charity Commission (England and Wales) , the Office of the Scottish Charity Regulator (Scotland), or The Charity Commission for Northern Ireland (Northern Ireland) make sure the charity is genuine before giving any financial information If in doubt, ask the charity or organisation for more information"
+      }
+    ],
+    "limitations": [
+      "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+    ]
+  },
+  "finishedAt": "2026-12-07T17:07:04.938Z"
+}
