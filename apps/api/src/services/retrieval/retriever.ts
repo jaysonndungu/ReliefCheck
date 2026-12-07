@@ -56,7 +56,7 @@ export const RETRIEVAL_CONFIG = {
   maxChunksPerSource: 2,
   maxEvidenceCharacters: 12_000,
   /** INITIAL, UNTUNED. Tune on the development set, freeze, then measure on held-out (ai.md §5). */
-  semanticSimilarityFloor: 0.65,
+  semanticSimilarityFloor: 0.7,
   minLexicalTermOverlap: 2,
 } as const
 
@@ -72,7 +72,11 @@ const STOPWORDS = new Set([
 ])
 
 export function contentTerms(text: string): Set<string> {
-  const terms = text.normalize('NFC').toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []
+  const normalized = text.normalize('NFC').toLowerCase()
+  const terms: string[] = normalized.match(/[\p{L}\p{N}]+/gu) ?? []
+  // PostgreSQL indexes dotted organization names as host tokens (e.g. Red.es).
+  // Preserve the exact identifier alongside its words for lexical search/overlap.
+  terms.push(...(normalized.match(/\b(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+[\p{L}]{2,63}\b/gu) ?? []))
   return new Set(terms.filter((term) => term.length >= 3 && !STOPWORDS.has(term)))
 }
 
