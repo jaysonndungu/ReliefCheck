@@ -317,10 +317,9 @@ export async function answerQuestion(
   if (!answer) return extractive()
 
   if (answer.answerability === 'insufficient') {
-    if (overview) {
-      recordGenerationFailure('model_insufficient')
-      return extractive(LIMITATION_TEXT.overviewAbstained)
-    }
+    // Separates a model abstention over retrieved evidence from a retrieval-only insufficient result.
+    recordGenerationFailure('model_insufficient')
+    if (overview) return extractive(LIMITATION_TEXT.overviewAbstained)
     return finish({
       status: 'insufficient_evidence',
       claims: [],
