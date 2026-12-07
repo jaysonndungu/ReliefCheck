@@ -84,6 +84,16 @@ function request(question = 'Which synthetic relief office distributes water kit
   return { requestId: REQUEST, disasterId: VALENCIA, question }
 }
 
+it('preserves dotted organization identifiers without matching nested lookalikes', () => {
+  const terms=contentTerms('What cooperation did Red.es request?')
+  assert.ok(terms.has('red.es'))
+  assert.ok(termOverlap(terms,'Red.es ha solicitado la colaboración de los operadores')>=2)
+  assert.equal(termOverlap(terms,'red.es.attacker.test'),1)
+  const evidence=chunk({text:'Red.es ha solicitado la colaboración de los operadores.'})
+  const selected=fuseAndSelect({semantic:[],lexical:[evidence],question:'What cooperation did Red.es request?',releaseId:RELEASE,disasterId:VALENCIA})
+  assert.equal(selected.length,1)
+})
+
 it('evidence-only HTTP requests expose selected published passages without generation', async () => {
   const evidence=chunk()
   const {deps,calls}=harness({semantic:[semanticHit(evidence)],generate:()=>assert.fail('must not generate')})
