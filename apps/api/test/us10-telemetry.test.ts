@@ -90,11 +90,27 @@ describe('US10 request telemetry', () => {
       generate: async () => ({ answerability: 'supported', claims: [{ text: MARKER, citationIds: ['invented'] }], limitations: [] }) },
     { name: 'donation instruction', errorCode: 'GENERATION_VALIDATION_DONATION',
       generate: async () => ({ answerability: 'supported', claims: [{ text: `Donate now. ${MARKER}`, citationIds: ['S1'] }], limitations: [] }) },
-    { name: 'schema', errorCode: 'GENERATION_VALIDATION_SCHEMA', generate: async () => ({ answer: MARKER }) },
+    { name: 'unknown keys', errorCode: 'GENERATION_VALIDATION_SCHEMA_KEYS',
+      generate: async () => ({ answerability: 'supported', claims: [{ text: 'Synthetic claim.', citationIds: ['S1'] }], limitations: [], note: MARKER }) },
+    { name: 'empty citation list', errorCode: 'GENERATION_VALIDATION_SCHEMA_CITATIONS',
+      generate: async () => ({ answerability: 'supported', claims: [{ text: MARKER, citationIds: [] }], limitations: [] }) },
+    { name: 'non-object output', errorCode: 'GENERATION_VALIDATION_SCHEMA', generate: async () => MARKER },
     { name: 'no generator configured', errorCode: 'GENERATION_NOT_CONFIGURED' },
     { name: 'evidence-only evaluation request', errorCode: 'GENERATION_EVIDENCE_ONLY', evidenceOnly: true,
       generate: async () => { throw new Error('evidence-only requests must not call the generator') } },
   ]
+  it('records GENERATION_MODEL_INSUFFICIENT when the model abstains over retrieved evidence', async () => {
+    const deps = chatDeps()
+    deps.generator = { model: 'synthetic-generator', generate: async () => ({ answerability: 'insufficient', claims: [], limitations: [] }) }
+    await withTelemetry({ chat: deps }, {}, async ({ url, events, flush }) => {
+      const response = await post(`${url}/api/v1/chat`, chatBody())
+      assert.equal((await response.json()).status, 'insufficient_evidence')
+      await flush()
+      assert.equal(events[0].errorCode, 'GENERATION_MODEL_INSUFFICIENT')
+      assert.equal(events[0].outcome, 'insufficient_evidence')
+    })
+  })
+
   for (const { name, errorCode, generate, evidenceOnly } of fallbackCases) {
     it(`records ${errorCode} for ${name} without recording model or request content`, async () => {
       const deps = chatDeps()
