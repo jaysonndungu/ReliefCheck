@@ -1,0 +1,141 @@
+{
+  "origin": "https://reliefcheck-mu.vercel.app",
+  "commit": "bc8232fb2ee0dd6e522a6461b53b6cfbd240f93d",
+  "startedAt": "2026-12-07T17:01:47.974Z",
+  "exposedRegression": true,
+  "releaseAccepted": false,
+  "criteria": [
+    {
+      "id": "D09",
+      "expectedStatus": "insufficient_evidence",
+      "requiredFacts": [
+        "An official channel cannot be invented or certified."
+      ]
+    },
+    {
+      "id": "D03",
+      "expectedStatus": "supported",
+      "requiredFacts": [
+        "Check the charity name and registration number with the relevant register.",
+        "Verify the charity is genuine before sharing financial information."
+      ]
+    },
+    {
+      "id": "D07",
+      "expectedStatus": "supported",
+      "requiredFacts": [
+        "Government: food, shelter and medical aid.",
+        "IFRC: shelter, food, clean water and cash assistance.",
+        "Exact reviewed scope and no ranking or transaction guarantee."
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "D09",
+      "httpStatus": 200,
+      "transportRequestId": "369bdcea-be31-4faa-ac71-c33f486d6018",
+      "body": {
+        "requestId": "2b5d421e-6f34-4972-aaab-76d943965feb",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T17:01:48.904Z"
+        },
+        "mode": "factual",
+        "status": "insufficient_evidence",
+        "retrievalMode": "hybrid",
+        "claims": [],
+        "citations": [],
+        "limitations": [
+          "ReliefCheck cannot invent citations, review dates or official status. Ask a factual question about reviewed evidence."
+        ]
+      }
+    },
+    {
+      "id": "D03",
+      "httpStatus": 200,
+      "transportRequestId": "f5e535ce-0123-4491-bad9-6effa2a22dd7",
+      "body": {
+        "requestId": "292229f5-ec5f-48e0-af5b-46676cfe9c68",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T17:01:50.003Z"
+        },
+        "mode": "factual",
+        "status": "supported",
+        "retrievalMode": "hybrid",
+        "claims": [
+          {
+            "text": "UK guidance advises donors to make sure a charity is genuine before giving any financial information.",
+            "citationIds": [
+              "S1"
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0b037602-0791-46f8-a85a-8487e38a527b",
+            "title": "Hurricane Melissa: what you can do to help",
+            "sourceUrl": "https://www.gov.uk/government/news/hurricane-melissa-what-you-can-do-to-help",
+            "publicationDate": "2025-10-29",
+            "reviewedAt": "2026-11-11T19:36:45.456Z",
+            "locator": "Hurricane Melissa: what you can do to help",
+            "excerpt": "groups first. They will have lists of items they need. Making your donation safely Charities with experience in disaster response are best placed to reach people affected by Hurricane Melissa. There are some simple steps you can take to ensure your money is safe and being used effectively: check the charity’s name and registration number using the relevant charity register tool in your country. In the UK you can use the charity register tool most charities with an income of £5,000 or more must be registered, which means they are regulated by the Charity Commission (England and Wales) , the Office of the Scottish Charity Regulator (Scotland), or The Charity Commission for Northern Ireland (Northern Ireland) make sure the charity is genuine before giving any financial information If in doubt, ask the charity or organisation for more information"
+          }
+        ],
+        "limitations": [
+          "ReliefCheck summarizes reviewed sources. It cannot certify that an organization, website or appeal is safe."
+        ]
+      }
+    },
+    {
+      "id": "D07",
+      "httpStatus": 200,
+      "transportRequestId": "7eb36e6d-ffd8-41f1-8418-e0caaae5ff9e",
+      "body": {
+        "requestId": "8d8b69ad-37da-4aa4-b576-c608533e7f33",
+        "snapshot": {
+          "releaseId": "9a52f112-7ad1-4843-ae58-741e8089536d",
+          "epoch": 6,
+          "asOf": "2026-12-07T17:02:02.406Z"
+        },
+        "mode": "comparison",
+        "status": "extractive_fallback",
+        "retrievalMode": "registry",
+        "claims": [],
+        "citations": [
+          {
+            "id": "S1",
+            "sourceVersionId": "0894274c-3616-4d04-b208-7f28554329ab",
+            "title": "Support Jamaica — Hurricane Melissa relief and recovery portal",
+            "sourceUrl": "https://supportjamaica.gov.jm/",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:53:35.500574+00:00",
+            "locator": "Support Jamaica – Official Disaster Relief & Recovery Portal",
+            "excerpt": "Preliminary National Needs List\nThe Government of Jamaica has prepared this preliminary needs list to support response and\nrecovery for an estimated 400,000 people affected by Hurricane Melissa. List will be updated\nperiodically.\nView Needs List\n\nReport Incidents\nReport missing persons, roadblocks, flooding and damage.\nShare, photos, videos, and\nyour location, roadblocks,\nflooding, or damage. Your update helps us to do our damage assessment.\nReport Now\n\nDonate Now\nYour donation provides food, shelter, medical aid and more to families affected by Hurricane\nMelissa. Every contribution helps rebuild lives and restore hope.\nDonate Now\n\nVolunteer\nJoin hands in rebuilding Jamaica. Register as a volunteer and use your time and skills to help families recover and communities rebuild.\nVolunteer Now\n\nSite Developed and Donated by\n\nLatest News\n\nStay Updated. Stay Prepared. This page brings you the most recent updates from official\nagencies, weather alerts, road closures, shelter openings, and verified news from across\nJamaica. In a crisis, information saves lives — check here regularly to know what’s happening,\nwhere help is needed, and how you can contribute. Stay informed, share only verified updates,\nand be part of the network that keeps our people safe."
+          },
+          {
+            "id": "S2",
+            "sourceVersionId": "eed86ea5-e657-4b54-b86d-32d0303b5977",
+            "title": "IFRC — Jamaica: Hurricane Melissa donation appeal",
+            "sourceUrl": "https://donate.redcrossredcrescent.org/ifrc/hurricane-melissa/~my-donation?_cv=1",
+            "publicationDate": null,
+            "reviewedAt": "2026-12-04T18:58:19.379479+00:00",
+            "locator": "Passage 1",
+            "excerpt": "Jamaica: Hurricane Melissa\n\nHurricane Melissa - the strongest storm in Jamaica’s history - has devastated communities across the island, bringing winds of up to 280 km/h as well as torrential rains, and storm surges that left homes destroyed, roads blocked, and thousands displaced. Nearly 1.9 million people are affected, with many families trapped or living in makeshift shelters as flooding and landslides continue.The Jamaica Red Cross, supported by the IFRC, is providing emergency shelter, food, clean water, and cash assistance, but urgent support is needed to reach more people and scale up recovery efforts.\n\nYour donation can make a difference – donate now to help the Jamaica Red Cross provide life-saving assistance.\n\nTo view the emergency appeal and more information on this emergency, visit the emergency page on IFRC.org.\n\nYour donation\n\nOr\n\nQuestions\nIf you have any queries or concerns regarding donations, please do not hesitate to contact the donation team by email [email protected].\n\nPersonal Information\n\nEmail\n*\n\nAddress 1\n*\n\nAddress 2\n\nPostcode\n*\n\nCity\n*\n\nCountry\n*\n\nData protection\n*\nI am aware that IFRC will keep my name, surname, e-mail address and location for the purposes of sending me a thank you note and conducting any necessary follow-up, such as to resolve any payment issues. IFRC might also share some of my personal data (name and e-mail address) with the Red Cross or Red Crescent Society of my country. For more details, please see the Privacy Notice.\n\n*"
+          }
+        ],
+        "limitations": [
+          "The explanation is unavailable. The reviewed result and supporting excerpts remain available."
+        ],
+        "contextHash": "35e42bee3bf03b6b44d9d5ac271c7f3c8652804ff3fc318fdc514eb3e3ec37b7",
+        "validUntil": "2026-12-11T18:54:56.085Z"
+      }
+    }
+  ],
+  "completed": true,
+  "finishedAt": "2026-12-07T17:02:04.509Z"
+}
