@@ -59,12 +59,14 @@ function cooldownSeconds(error: unknown): number {
  * Each SDK attempt requires a durable reservation. No configured admission means no calls.
  */
 export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmission | null = null): { embedder: QueryEmbedder; generator: AnswerGenerator; embedDocument: (text: string, signal: AbortSignal) => Promise<number[]> } {
-  const attempts = new AsyncLocalStorage<{ retryAfterSeconds?: number }>()
+  const attempts = new AsyncLocalStorage<{ retryAfterSeconds?: number; transportFailed?: boolean }>()
   const ai = new GoogleGenAI({ apiKey: config.apiKey, httpOptions: {
     timeout: 20_000, retryOptions: { attempts: 1 },
     async fetch(input, init) {
-      const response = await globalThis.fetch(input, init)
       const attempt = attempts.getStore()
+      let response: Response
+      try { response = await globalThis.fetch(input, init) }
+      catch (error) { if (attempt) attempt.transportFailed = true; throw error }
       if (response.status === 429 && attempt) {
         const header = response.headers.get('retry-after')
         if (header) {
@@ -86,17 +88,18 @@ export function createGeminiClient(config: GeminiConfig, admission: ProviderAdmi
     if (signal.aborted) throw new ProviderError('timeout')
     active += 1
     // Cancellation ends the caller's wait. The slot stays occupied until the SDK settles.
-    const attempt: { retryAfterSeconds?: number } = {}
+    const attempt: { retryAfterSeconds?: number; transportFailed?: boolean } = {}
     const operation = Promise.resolve().then(async () => {
       for (let retry = 0; ; retry++) {
         const reservation = await admission.reserve(model, kind, units, priority)
+        attempt.transportFailed = false
         try {
           if (signal.aborted) throw new ProviderError('timeout')
           return await attempts.run(attempt, run)
         } catch (error) {
-          // One explicit HTTP rejection can be retried within the same deadline.
-          // Unknown transport outcomes, cancellation, 429 and malformed output cannot.
-          if (retry || signal.aborted || ![500, 502, 503, 504].includes(statusOf(error) ?? 0)) throw error
+          // ai.md permits one transient HTTP/connection retry within the deadline.
+          // Both attempts consume full quota; cancellation, 429 and invalid output never retry.
+          if (retry || signal.aborted || (!attempt.transportFailed && ![500, 502, 503, 504].includes(statusOf(error) ?? 0))) throw error
         } finally {
           await admission.release(reservation).catch(() => {})
         }

@@ -15,6 +15,7 @@ if(!['development','heldout'].includes(split))throw new Error('Invalid split')
 const raw=await readFile(input,'utf8'),labels=aiEvaluationSetSchema.parse(JSON.parse(raw)),labelHash=createHash('sha256').update(raw).digest('hex')
 const retrievalOnly=args.includes('--retrieval-only')
 const selectedCases=labels.cases.filter(c=>c.split===split&&(!retrievalOnly||(c.answerable&&c.workflow.kind==='chat'&&(c.workflow.request.mode??'factual')==='factual')))
+if(retrievalOnly&&!selectedCases.length)throw new Error('No answerable factual cases to measure')
 const resumePath=args.find(a=>a.startsWith('--resume-from='))?.slice(14)
 let resumedRows: unknown[]=[]
 let resumeMetadata: unknown

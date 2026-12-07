@@ -48,7 +48,7 @@ export const aiEvaluationCaseSchema=labeledCaseSchema.refine(value=>!value.revie
 export const aiEvaluationSetSchema=labeledSetSchema.refine(set=>set.cases.every(c=>aiEvaluationCaseSchema.safeParse(c).success),{message:'Explicit AI provenance required'})
 export type EvaluationLabel=EvaluationCase|z.infer<typeof aiEvaluationCaseSchema>
 export function passageRecall(expected: Array<z.infer<typeof passageSchema>>, actual: Array<Pick<Citation,'sourceVersionId'|'locator'> & Partial<Pick<Citation,'excerpt'>>>) {
-  const gold=[...new Map(expected.map(item=>[JSON.stringify(item),item])).values()]
+  const gold=[...new Map(expected.map(item=>[JSON.stringify([item.sourceVersionId,item.locator,item.excerptSha256??null]),item])).values()]
   const found=gold.filter(item=>actual.some(hit=>hit.sourceVersionId===item.sourceVersionId&&hit.locator===item.locator&&(!item.excerptSha256||(hit.excerpt!==undefined&&createHash('sha256').update(hit.excerpt).digest('hex')===item.excerptSha256)))).length
   return { found, total:gold.length, recall:gold.length ? found/gold.length : null }
 }

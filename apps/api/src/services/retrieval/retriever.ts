@@ -56,7 +56,7 @@ export const RETRIEVAL_CONFIG = {
   maxChunksPerSource: 2,
   maxEvidenceCharacters: 12_000,
   /** INITIAL, UNTUNED. Tune on the development set, freeze, then measure on held-out (ai.md §5). */
-  semanticSimilarityFloor: 0.7,
+  semanticSimilarityFloor: 0.65,
   minLexicalTermOverlap: 2,
 } as const
 

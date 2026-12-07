@@ -4,6 +4,17 @@ import { setImmediate } from 'node:timers/promises'
 import { createGeminiClient } from '../src/adapters/gemini/geminiClient.js'
 import { ProviderError } from '../src/services/generation/provider.js'
 
+test('one connection retry consumes a second reservation', async t => {
+  let calls=0,reserved=0,released=0
+  t.mock.method(globalThis,'fetch',async()=>{
+    if(++calls===1)throw new TypeError('synthetic connection failure')
+    return Response.json({embeddings:[{values:Array(768).fill(1)}]})
+  })
+  const client=createGeminiClient({apiKey:'synthetic',generationModel:'test-generation',embeddingModel:'test-embedding'},{reserve:async()=>String(++reserved),release:async()=>{released++},cooldown:async()=>{}})
+  assert.equal((await client.embedder.embedQuery('synthetic',AbortSignal.timeout(5000))).length,768)
+  assert.equal(calls,2);assert.equal(reserved,2);assert.equal(released,2)
+})
+
 for (const recovers of [true, false]) test(`explicit 503 retry is bounded and separately admitted (recovers=${recovers})`, async t => {
   let calls=0, reserved=0, released=0
   t.mock.method(globalThis,'fetch',async()=>{
