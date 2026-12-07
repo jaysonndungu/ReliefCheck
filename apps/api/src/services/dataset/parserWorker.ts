@@ -43,7 +43,14 @@ async function extract(): Promise<ExtractedBlock[]> {
     ])
     const dom = new JSDOM(text)
     try {
-      const article = new Readability(dom.window.document).parse()
+      const { document } = dom.window
+      const checkout = document.querySelector('form#form-steps[action="/b/steps/save"]')
+      if (checkout) {
+        // This donation template nests help and tax guidance inside the checkout.
+        // Keep those sections before Readability flattens the rest of the form.
+        checkout.replaceWith(...checkout.querySelectorAll('.step-container > .step-info'))
+      }
+      const article = new Readability(document).parse()
       if (!article?.textContent?.trim()) throw new Error('EMPTY_DOCUMENT')
       return [
         {
