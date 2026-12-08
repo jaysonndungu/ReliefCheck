@@ -20,6 +20,8 @@ Read [ai.md](../ai.md) and the assigned story before changing a public workflow.
 
 ## Routes and API behavior
 
+Factual chat resolves the selected disaster's name from the server-side catalog for the retrieval query and generation prompt. Generic event references such as "this hurricane" and "when did it happen" use that selection immediately. Source retrieval remains filtered by the selected disaster ID; event dates must be supported by cited evidence. Conversation-history pronoun resolution remains outside this behavior.
+
 US03/US09 additive contract: `POST /api/v1/chat` accepts optional `evidenceOnly: true`. It runs the same scoped retrieval, capacity limits and epoch recheck with generation disabled, and tags the response `evidenceOnly: true`. Only already-public reviewed passages are returned. Normal browser requests remain unchanged. This supports independent retrieval evaluation without copying a privileged database credential into an API runtime; Conor/Kelechi's chat contract and Anson's retrieval boundary retain their existing ownership.
 
 Every response below uses the current shared contract. API failures use `errorEnvelopeSchema`; `lib/api.ts` parses API errors and reports network or unreadable response failures through the callers' existing handling.

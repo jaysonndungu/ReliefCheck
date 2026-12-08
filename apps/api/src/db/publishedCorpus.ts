@@ -25,6 +25,10 @@ function snapshot(row: { releaseId: string; epoch: number }): Snapshot {
 
 export function createPublishedCorpus(pool: Queryable) {
   const retrieval: RetrievalRepository = {
+    async disasterName(disasterId) {
+      const { rows } = await pool.query<{ name: string }>('SELECT name FROM relief.disasters WHERE id = $1', [disasterId])
+      return rows[0]?.name ?? null
+    },
     async activeCorpus() {
       const {
         rows: [row],

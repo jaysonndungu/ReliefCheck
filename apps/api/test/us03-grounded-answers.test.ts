@@ -195,6 +195,36 @@ async function answered(deps: AnswerDeps, req = request()) {
   return outcome.response
 }
 
+it('uses the selected event immediately for generic questions in retrieval and the answer prompt', async () => {
+  for (const [disasterId,name,question,resolved] of [
+    [MELISSA,'Hurricane Melissa','When did this hurricane happen?','When did Hurricane Melissa happen'],
+    [MELISSA,'Hurricane Melissa','When did it happen?','When did Hurricane Melissa happen'],
+    [VALENCIA,'Valencia DANA floods','When did this disaster happen?','When did Valencia DANA floods happen'],
+  ]) {
+    const evidence=chunk({disasterId,text:`Synthetic ${name} reference: the event happened in October.`})
+    const {deps,calls}=harness({semantic:[semanticHit(evidence)],generate:()=>({answerability:'supported',claims:[{text:'The synthetic event happened in October.',citationIds:['S1']}],limitations:[]})})
+    deps.retrieval.disasterName=async id=>{assert.equal(id,disasterId);return name}
+    const lexicalQueries:string[]=[]
+    deps.retrieval.lexicalSearch=async ({question,disasterId:id})=>{assert.equal(id,disasterId);lexicalQueries.push(question);return [evidence]}
+    const response=await answered(deps,{...request(question),disasterId})
+    assert.equal(response.status,'supported')
+    assert.equal(calls.embed[0],resolved)
+    assert.equal(lexicalQueries[0],resolved)
+    assert.ok(calls.generate[0]!.contents.includes(`"disaster": "${name}"`))
+    assert.ok(response.citations.every(c=>c.sourceVersionId===evidence.sourceVersionId))
+  }
+})
+
+it('provides selected-event context for a short question without replacing another explicitly named event', async () => {
+  const evidence=chunk({disasterId:MELISSA})
+  const {deps,calls}=harness({semantic:[semanticHit(evidence)],generate:()=>({answerability:'insufficient',claims:[],limitations:[]})})
+  deps.retrieval.disasterName=async()=> 'Hurricane Melissa'
+  await answered(deps,{...request('When did the hurricane Katrina happen?'),disasterId:MELISSA})
+  assert.equal(calls.embed[0],'Hurricane Melissa: When did the hurricane Katrina happen')
+  assert.ok(calls.generate[0]!.contents.includes('When did the hurricane Katrina happen'))
+  assert.ok(calls.generate[0]!.contents.includes('"disaster": "Hurricane Melissa"'))
+})
+
 it('routes the broad published-resources question to scoped, multi-source synthesis without embeddings', async () => {
   const passages = [
     chunk({ disasterId: MELISSA, text: 'Synthetic flooding damaged homes.' }),

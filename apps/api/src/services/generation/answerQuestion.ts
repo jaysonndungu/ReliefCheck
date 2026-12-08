@@ -117,7 +117,17 @@ export async function answerQuestion(
   // Normalize sentence endings without changing punctuation inside names, dates, or amounts.
   const normalized = request.question.normalize('NFC').replace(/\s+/gu, ' ').trim()
   const question = normalized.replace(/[.!?。！？؟]+$/u, '').trimEnd() || normalized
-  const providerQuestion = redactPersonalData(question)
+  const disasterName = deps.retrieval.disasterName
+    ? await waitForAbortable(deps.retrieval.disasterName(disasterId), signal)
+    : null
+  // Resolve references to the dropdown selection, not to previous chat messages.
+  // Keep explicitly named events and all URL/registry routing unchanged.
+  const retrievalQuestion = disasterName
+    ? question
+        .replace(/\b(?:this|that)\s+(?:hurricane|storm|disaster|event|floods?|flooding)\b/giu, () => disasterName)
+        .replace(/^(when|where) did it (?=(?:happen|occur|strike|hit|make landfall)\b)/iu, (_match, word: string) => `${word} did ${disasterName} `)
+    : question
+  const providerQuestion = redactPersonalData(retrievalQuestion)
   const overview = isDisasterOverview(question)
 
   let sourceVersionIds: string[] | undefined
@@ -184,7 +194,11 @@ export async function answerQuestion(
     const embedder = deps.embedder
     const embeddingSignal = stageSignal(signal, deadlines.embedMs)
     try {
-      const embeddingQuery = overview ? OVERVIEW_EMBEDDING_QUERY : providerQuestion
+      const embeddingQuery = overview
+        ? OVERVIEW_EMBEDDING_QUERY
+        : disasterName && !providerQuestion.toLocaleLowerCase().includes(disasterName.toLocaleLowerCase())
+          ? `${disasterName}: ${providerQuestion}`
+          : providerQuestion
       const vector = await timeStage(observe, 'embed', () =>
         waitForAbortable(embedder.embedQuery(embeddingQuery, embeddingSignal), embeddingSignal),
       )
@@ -222,11 +236,11 @@ export async function answerQuestion(
           {
             ...scope,
             semantic,
-            question,
+            question: retrievalQuestion,
             lexical: await waitForAbortable(
               deps.retrieval.lexicalSearch({
                 ...scope,
-                question,
+                question: retrievalQuestion,
                 limit: config.candidatesPerModality,
               }),
               signal,
@@ -300,7 +314,7 @@ export async function answerQuestion(
   }))
   const prompt = buildFactualPrompt({
     question: providerQuestion,
-    disasterName: null,
+    disasterName,
     evidence,
     overview,
     registryFacts,

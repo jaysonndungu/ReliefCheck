@@ -32,6 +32,8 @@ export type ActiveCorpus = {
  * return results ordered best-first. No pgvector ANN index is assumed.
  */
 export interface RetrievalRepository {
+  /** Trusted catalog label for the selected event; never supplied by the browser. */
+  disasterName?(disasterId: string): Promise<string | null>
   /** Active release + epoch, or null when the knowledge base is cleared. */
   activeCorpus(): Promise<ActiveCorpus | null>
   /** Exact cosine search: ORDER BY embedding <=> $vector, chunk id. */
